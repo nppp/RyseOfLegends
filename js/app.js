@@ -612,7 +612,7 @@ const App = (() => {
         <li>Una creatura <b>resta sempre nella riga</b> in cui la schieri: non cambia mai riga. Se un alleato le sta davanti, aspetta.</li>
         <li>I fanti avanzano di <b>2 caselle</b> per turno, la <b>Cavalleria</b> di <b>3</b>.</li>
         <li>Una creatura si ferma appena ha un nemico a tiro. Chi combatte corpo a corpo colpisce fino a <b>2 caselle</b>, anche oltre un alleato: un lanciere dietro a un soldato corazzato colpisce il nemico che gli sta davanti. Gli archi tirano più lontano: <b>Arco corto 3</b>, <b>Arco 4</b>, <b>Assedio 5</b>.</li>
-        <li>Solo alcune abilità colpiscono nelle righe vicine: <b>Fendente</b> (il bersaglio e chi gli sta sopra e sotto) e <b>Vigilanza</b> (i nemici nelle caselle accanto).</li>
+        <li>Solo alcune abilità colpiscono nelle righe vicine: <b>Fendente</b> (il bersaglio e chi gli sta sopra e sotto) e <b>Vigilanza</b> (i nemici nelle 8 caselle attorno, anche quelli che l'hanno superata: finché ne ha uno vicino resta ferma a colpirlo).</li>
         <li>Chi arriva in fondo alla riga colpisce l'<b>eroe nemico</b>. Rispondono agli attacchi solo le creature con <b>Contrattacco</b>.</li>
         <li><b>Le carte non tornano</b>: il mazzo si esaurisce e le creature morte sono perse per tutta la battaglia, per te e per il nemico. Se entrambi restano senza forze, vince chi ha più salute.</li>
       </ul>

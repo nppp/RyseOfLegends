@@ -146,8 +146,11 @@ const Engine = (() => {
      altrimenti l'eroe se è a tiro, altrimenti un nemico subito dietro */
   function autoTarget(G, u, row, col) {
     const d = dir(u.owner), hc = heroColOf(1 - u.owner), flying = has(u, 'volare');
-    if (has(u, 'vigilanza')) {   // qualsiasi nemico accanto, prima quelli alle spalle
-      const near = [[row, col - d], [row - 1, col], [row + 1, col], [row, col + d]];
+    if (has(u, 'vigilanza')) {
+      /* Vigilanza: qualsiasi nemico nelle 8 caselle attorno, anche nelle righe vicine.
+         Prima quelli che l'hanno superata (verso il proprio eroe), poi di lato, poi davanti.
+         Finché ne ha uno accanto non avanza e continua a colpirlo restando ferma. */
+      const near = [[row, col - d], [row - 1, col - d], [row + 1, col - d], [row - 1, col], [row + 1, col], [row, col + d], [row - 1, col + d], [row + 1, col + d]];
       for (const [r, c] of near) {
         if (r < 0 || r >= G.rows || c < 0 || c >= COLS) continue;
         const o = G.board[r][c];

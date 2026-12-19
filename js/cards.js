@@ -16,7 +16,7 @@ const KEYWORDS = {
   /* difesa e sopravvivenza */
   armatura:     { name: 'Armatura',       icon: '🛡️', group: 'Difesa', desc: 'Ogni danno che subisce viene ridotto di N.', valued: true },
   martire:      { name: 'Martire',        icon: '✝️', group: 'Difesa', desc: 'Assorbe al posto loro tutti i danni destinati alle creature alleate accanto a sé e al suo eroe, se gli è vicino.' },
-  vigilanza:    { name: 'Vigilanza',      icon: '👁️', group: 'Difesa', desc: 'Può attaccare qualsiasi nemico nelle caselle accanto, dando priorità a quelli alle sue spalle.' },
+  vigilanza:    { name: 'Vigilanza',      icon: '👁️', group: 'Difesa', desc: 'Sorveglia le 8 caselle attorno a sé, anche nelle righe vicine: se c\'è un nemico non avanza e lo colpisce restando ferma, a partire da quelli che l\'hanno superata.' },
   rigenera:     { name: 'Rigenerazione',  icon: '💚', group: 'Difesa', desc: 'All\'inizio del tuo turno recupera N salute.', valued: true },
   vampiro:      { name: 'Vampirismo',     icon: '🩸', group: 'Difesa', desc: 'Si cura della stessa quantità di danni che infligge in combattimento.' },
   scudo:        { name: 'Scudo',          icon: '🔰', group: 'Difesa', desc: 'Il primo danno subito viene annullato.' },
