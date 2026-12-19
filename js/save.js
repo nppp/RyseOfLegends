@@ -65,6 +65,9 @@ const Save = (() => {
     try { const raw = localStorage.getItem(KEY); if (raw) { const d = JSON.parse(raw); mem = Object.assign(blank(), d, { v: d.v || 2 }); } } catch (e) { /* */ }
     if (!mem) mem = blank();
     if (mem.v !== 3) migrate();
+    if (mem.hero && !mem.gotSpells) {   // regalo: i primi due incantesimi per chi aveva già una partita
+      mem.gotSpells = true; addCard('sp_freccia', 1); addCard('sp_pozione', 1); persist();
+    }
     return mem;
   }
   /* versione 3: nuove 60 creature. Si tengono eroe, livello, monete e progressi;
@@ -184,6 +187,8 @@ const Save = (() => {
     for (let i = 0; i < 4; i++) addCard(others[Math.floor(Math.random() * others.length)].id, 1);
     const normals = COLLECTIBLE.filter(c => c.faction === hero && c.rarity === 'normal');
     addCard(normals[Math.floor(Math.random() * normals.length)].id, 1);
+    addCard('sp_freccia', 1); addCard('sp_pozione', 1);
+    load().gotSpells = true;
   }
 
   /* ---- barchetta: combina, vendi, compra ---- */
