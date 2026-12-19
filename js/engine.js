@@ -54,6 +54,7 @@ const Engine = (() => {
     };
     for (let i = 0; i < 3; i++) draw(G, 0);
     for (let i = 0; i < 3; i++) draw(G, 1);
+    G.players[1].cd = 2;   // chi gioca per secondo vede già le mosse dell'avversario: il suo potere parte dal secondo turno
     for (let pi = 0; pi < 2; pi++) {
       const k = G.players[pi].kit;
       if (k.battleStart.length) runEffects(G, k.battleStart, { pi, self: null });
@@ -321,7 +322,12 @@ const Engine = (() => {
         case 'destroy': resolveRefs(G, e.to, ctx).forEach(r => { const f = refToUnit(G, r); if (!f) return; f.u.hp = 0; ev(G, { type: 'destroy', ref: r }); }); break;
         case 'shield': resolveRefs(G, e.to, ctx).forEach(r => { const f = refToUnit(G, r); if (!f) return; f.u.shield = true; ev(G, { type: 'shieldUp', ref: r }); }); break;
         case 'freeze': resolveRefs(G, e.to, ctx).forEach(r => { const f = refToUnit(G, r); if (!f) return; f.u.frozen = Math.max(f.u.frozen, 1); ev(G, { type: 'freeze', ref: r }); }); break;
-        case 'act': cleanup(G); autoOrder(G, ctx.pi).forEach(uid => unitAct(G, uid)); break;
+        case 'act': {   // fa avanzare e attaccare subito: tutte le creature oppure solo il bersaglio
+          cleanup(G);
+          if (e.to === 'allFriendlyUnits') autoOrder(G, ctx.pi).forEach(uid => unitAct(G, uid));
+          else resolveRefs(G, e.to, ctx).forEach(r => { if (r[0] === 'u') unitAct(G, +r.slice(1)); });
+          break;
+        }
         case 'draw': for (let i = 0; i < e.n; i++) draw(G, ctx.pi); break;
         case 'hurry': p.hand.forEach(h => { h.t = Math.max(0, (h.t || 0) - e.n); }); break;
         case 'maxhp': p.maxHp += e.n; p.hp += e.n; ev(G, { type: 'heal', ref: 'h' + ctx.pi, n: e.n }); break;

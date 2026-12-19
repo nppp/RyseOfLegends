@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: sale di 0.1 a ogni modifica pubblicata */
-const GAME_VERSION = '1.5';
+const GAME_VERSION = '1.6';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -397,8 +397,8 @@ const HEROES = {
     desc: 'Comandante equilibrato: rafforza le truppe e chiama rinforzi.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Grido di Guerra', icon: '📯', ranks: [
-        { cost: 1, target: 'friendlyUnit', effects: [buff(1, 1, 'target')] },
-        { cost: 1, target: 'friendlyUnit', effects: [buff(2, 1, 'target')] }] },
+        { cost: 2, target: 'friendlyUnit', effects: [buff(1, 0, 'target'), { t: 'act', to: 'target' }] },
+        { cost: 2, target: 'friendlyUnit', effects: [buff(1, 1, 'target'), { t: 'act', to: 'target' }] }] },
       { lvl: 3, type: 'summonBuff', name: 'Formazione Serrata', icon: '🛡️', ranks: [
         { atk: 0, hp: 1 }, { atk: 0, hp: 2 }, { atk: 1, hp: 2 }] },
       { lvl: 6, type: 'battleStart', name: 'Rinforzi', icon: '🏰', ranks: [
@@ -413,8 +413,8 @@ const HEROES = {
     desc: 'Colpisce da lontano e mantiene in vita le sue creature.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Tiro', icon: '🏹', ranks: [
-        { cost: 1, target: 'enemyUnit', effects: [dmg(2, 'target')] },
-        { cost: 1, target: 'enemyUnit', effects: [dmg(3, 'target')] }] },
+        { cost: 2, target: 'enemyUnit', effects: [dmg(2, 'target')] },
+        { cost: 2, target: 'enemyUnit', effects: [dmg(3, 'target')] }] },
       { lvl: 3, type: 'summonBuff', name: 'Occhio di Falco', icon: '🦅', ranks: [
         { atk: 1, hp: 0 }, { atk: 1, hp: 1 }, { atk: 2, hp: 1 }] },
       { lvl: 6, type: 'turnStart', name: 'Grazia della Foresta', icon: '🍃', ranks: [
@@ -429,8 +429,8 @@ const HEROES = {
     desc: 'Ruba la vita ai nemici e trae forza dalla morte dei suoi.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Risucchio', icon: '🩸', ranks: [
-        { cost: 1, target: 'enemyUnit', effects: [dmg(1, 'target'), heal(2, 'hero')] },
-        { cost: 1, target: 'enemyUnit', effects: [dmg(2, 'target'), heal(2, 'hero')] }] },
+        { cost: 2, target: 'enemyUnit', effects: [dmg(2, 'target'), heal(1, 'hero')] },
+        { cost: 2, target: 'enemyUnit', effects: [dmg(2, 'target'), heal(3, 'hero')] }] },
       { lvl: 3, type: 'summonBuff', name: 'Morso Gelido', icon: '🦷', ranks: [
         { atk: 1, hp: 1 }, { atk: 1, hp: 2 }, { atk: 1, hp: 2, kw: ['vampiro'] }] },
       { lvl: 6, type: 'allyDeath', name: 'Raccolto di Anime', icon: '👻', ranks: [
@@ -445,8 +445,8 @@ const HEROES = {
     desc: 'Caos ed esplosioni: tante carte, carte rapide, tante bombe.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Bomba Rozza', icon: '💣', ranks: [
-        { cost: 1, target: null, effects: [dmg(2, 'randomEnemy')] },
-        { cost: 1, target: null, effects: [dmg(3, 'randomEnemy')] }] },
+        { cost: 2, target: null, effects: [dmg(2, 'randomEnemy')] },
+        { cost: 2, target: null, effects: [dmg(3, 'randomEnemy')] }] },
       { lvl: 3, type: 'summonBuff', name: 'Orda', icon: '📣', ranks: [
         { atk: 1, hp: 1 }, { atk: 1, hp: 2 }, { atk: 2, hp: 2 }] },
       { lvl: 6, type: 'battleStart', name: 'Saccheggio', icon: '💰', ranks: [
@@ -461,8 +461,8 @@ const HEROES = {
     desc: 'Lento ma devastante: scaglie robuste e un drago antico come asso.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Soffio di Fuoco', icon: '🔥', ranks: [
-        { cost: 1, target: 'enemyUnit', effects: [dmg(2, 'target')] },
-        { cost: 1, target: 'enemyUnit', effects: [dmg(3, 'target')] }] },
+        { cost: 2, target: null, effects: [dmg(1, 'enemyFrontRow')] },
+        { cost: 2, target: null, effects: [dmg(2, 'enemyFrontRow')] }] },
       { lvl: 3, type: 'summonBuff', name: 'Scaglie d\'Acciaio', icon: '🐉', ranks: [
         { atk: 0, hp: 1 }, { atk: 0, hp: 2 }, { atk: 1, hp: 2 }] },
       { lvl: 6, type: 'battleStart', name: 'Tesoro del Drago', icon: '💎', ranks: [
@@ -477,8 +477,8 @@ const HEROES = {
     desc: 'Cure continue e scudi divini: difficile da abbattere.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Luce Sacra', icon: '✨', ranks: [
-        { cost: 1, target: 'friendlyUnit', effects: [heal(3, 'target'), shield('target')] },
-        { cost: 1, target: 'friendlyUnit', effects: [heal(5, 'target'), shield('target'), buff(1, 0, 'target')] }] },
+        { cost: 2, target: 'friendlyUnit', effects: [heal(3, 'target'), shield('target'), buff(1, 1, 'target')] },
+        { cost: 2, target: 'friendlyUnit', effects: [heal(4, 'target'), shield('target'), buff(2, 1, 'target')] }] },
       { lvl: 3, type: 'summonBuff', name: 'Benedizione', icon: '🔰', ranks: [
         { atk: 0, hp: 1 }, { atk: 1, hp: 1 }, { atk: 1, hp: 2 }] },
       { lvl: 6, type: 'turnStart', name: 'Aura Celeste', icon: '🌤️', ranks: [
@@ -495,7 +495,13 @@ function abilityRank(ab, heroLevel) { return ABILITY_RANK_LEVELS[ab.lvl].filter(
 function abilityText(ab, rank, fac) {
   const r = ab.ranks[Math.max(0, rank - 1)];
   const facName = FACTIONS[fac].name;
-  const fx = () => joinPhrases(r.effects, fac, true).replace('al bersaglio scelto', 'a un bersaglio').replace('il bersaglio scelto', 'una creatura nemica a scelta');
+  // il bersaglio si descrive una volta sola: "a una tua creatura" o "a una creatura nemica", poi "la stessa creatura"
+  const who = { friendlyUnit: ['a una tua creatura', 'una tua creatura'], enemyUnit: ['a una creatura nemica', 'una creatura nemica'], friendlyAny: ['a una tua creatura o al tuo eroe', 'una tua creatura o il tuo eroe'], enemyAny: ['a un nemico', 'un nemico'] }[r.target] || ['a un bersaglio', 'un bersaglio'];
+  const fx = () => {
+    let t = joinPhrases(r.effects, fac, true), first = true;
+    t = t.replace(/(al|il) bersaglio scelto/g, (m, art) => { const out = first ? (art === 'al' ? who[0] : who[1]) : (art === 'al' ? 'alla stessa' : 'la stessa'); first = false; return out; });
+    return t;
+  };
   switch (ab.type) {
     case 'power': return `${r.cost <= 1 ? 'Ogni turno' : 'Si ricarica in ' + r.cost + ' turni'}: ${fx()}`;
     case 'ultimate': return `Pronta dal turno ${r.cost + 1}, una sola volta per battaglia: ${fx()}`;
