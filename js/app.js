@@ -609,8 +609,10 @@ const App = (() => {
       <h3>🗺️ Il campo di battaglia</h3>
       <ul>
         <li>Ogni riga ha <b>10 caselle</b>: le prime 5 sono la tua metà campo, le altre 5 quella del nemico. La prima campagna si gioca su <b>2 righe</b>; più avanti il campo si allarga a 4.</li>
-        <li>I fanti avanzano di <b>2 caselle</b> per turno, la cavalleria e le creature <b>Rapide</b> di <b>3</b>. Chi è bloccato da un alleato prova a passare nella riga accanto.</li>
-        <li>Una creatura si ferma appena ha un nemico a tiro: da vicino (mischia, gittata 1) oppure fino a <b>4 caselle</b> per chi attacca a <b>Distanza</b> (5 per catapulte e macchine d'assedio).</li>
+        <li>Una creatura <b>resta sempre nella riga</b> in cui la schieri: non cambia mai riga. Se un alleato le sta davanti, aspetta.</li>
+        <li>I fanti avanzano di <b>2 caselle</b> per turno, la <b>Cavalleria</b> di <b>3</b>.</li>
+        <li>Una creatura si ferma appena ha un nemico a tiro. Chi combatte corpo a corpo colpisce fino a <b>2 caselle</b>, anche oltre un alleato: un lanciere dietro a un soldato corazzato colpisce il nemico che gli sta davanti. Gli archi tirano più lontano: <b>Arco corto 3</b>, <b>Arco 4</b>, <b>Assedio 5</b>.</li>
+        <li>Solo alcune abilità colpiscono nelle righe vicine: <b>Fendente</b> (il bersaglio e chi gli sta sopra e sotto) e <b>Vigilanza</b> (i nemici nelle caselle accanto).</li>
         <li>Chi arriva in fondo alla riga colpisce l'<b>eroe nemico</b>. Rispondono agli attacchi solo le creature con <b>Contrattacco</b>.</li>
         <li><b>Le carte non tornano</b>: il mazzo si esaurisce e le creature morte sono perse per tutta la battaglia, per te e per il nemico. Se entrambi restano senza forze, vince chi ha più salute.</li>
       </ul>

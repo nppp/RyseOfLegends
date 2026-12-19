@@ -169,16 +169,16 @@ add('goblin', [
 
 /* ---- DRAGHI ---- */
 add('draghi', [
-  ['dr_coboldo',    'Coboldo Squamato',        'common', 1, 2, 5, '🦎'],
-  ['dr_draghetto',  'Draghetto di Fuoco',      'common', 2, 3, 4, '🐲'],
+  ['dr_coboldo',    'Coboldo Squamato',        'common', 1, 2, 6, '🦎'],
+  ['dr_draghetto',  'Draghetto di Fuoco',      'common', 2, 3, 5, '🐲'],
   ['dr_salamandra', 'Salamandra Sputafuoco',   'common', 2, 3, 4, '🔥', [], { range: 3 }],
   ['dr_sacerdotessa','Sacerdotessa del Drago', 'common', 2, 1, 6, '🧝‍♀️'],
-  ['dr_drake',      'Cavaliere di Drake',      'normal', 3, 4, 5, '🦖'],
+  ['dr_drake',      'Cavaliere di Drake',      'normal', 3, 4, 6, '🦖'],
   ['dr_viverna',    'Viverna Velenosa',        'normal', 3, 4, 6, '🐍'],
-  ['dr_guardiano',  'Guardiano Draconico',     'normal', 3, 4, 8, '🛡️'],
-  ['dr_rosso',      'Drago Rosso',             'rare',   5, 6, 8, '🐉'],
+  ['dr_guardiano',  'Guardiano Draconico',     'normal', 3, 4, 9, '🛡️'],
+  ['dr_rosso',      'Drago Rosso',             'rare',   5, 6, 9, '🐉'],
   ['dr_fenice',     'Fenice',                  'rare',   5, 4, 6, '🐦‍🔥'],
-  ['dr_antico',     'Il Drago Antico',         'unique', 8, 8, 12, '🐉'],
+  ['dr_antico',     'Il Drago Antico',         'unique', 8, 8, 13, '🐉'],
 ]);
 add('draghi', [
   ['dr_tok_antico', 'Drago Antico', 'common', 8, 8, 8, '🐉', ['volare'], { artId: 'dr_antico' }],
@@ -190,11 +190,11 @@ add('angeli', [
   ['an_spirito',    'Spirito di Luce',         'common', 1, 1, 3, '✨'],
   ['an_arciere',    'Arciere di Luce',         'common', 2, 2, 3, '🏹'],
   ['an_sacerdotessa','Sacerdotessa del Sole',  'common', 2, 1, 4, '☀️'],
-  ['an_valchiria',  'Valchiria',               'normal', 4, 3, 5, '🦢'],
+  ['an_valchiria',  'Valchiria',               'normal', 4, 3, 4, '🦢'],
   ['an_guardiano',  'Guardiano del Tempio',    'normal', 3, 2, 6, '🗿'],
   ['an_inquisitore','Inquisitore',             'normal', 4, 4, 4, '🔥'],
   ['an_arcangelo',  'Arcangelo',               'rare',   6, 5, 6, '😇'],
-  ['an_leone',      'Leone Celeste',           'rare',   5, 5, 5, '🦁'],
+  ['an_leone',      'Leone Celeste',           'rare',   5, 4, 5, '🦁'],
   ['an_serafino',   'Il Serafino',             'unique', 8, 6, 8, '🔆', [], { play: [heal(5, 'hero')] }],
 ]);
 
@@ -294,7 +294,7 @@ function cardStats(id, lvl) {
   const kw = c.kw.slice();
   if (lvl >= 3 && c.up3) c.up3.forEach(k => { if (kw.indexOf(k) === -1) kw.push(k); });
   const speed = kw.indexOf('muro') !== -1 ? 0 : (kw.indexOf('rapido') !== -1 ? 3 : 2);
-  const range = kw.indexOf('distanza') !== -1 ? (c.range || 4) : 1;
+  const range = kw.indexOf('distanza') !== -1 ? (c.range || 4) : 2;   // corpo a corpo: fino a 2 caselle, anche oltre un alleato
   const ab = {};
   Object.keys(c.ab || {}).forEach(k => { ab[k] = c.ab[k] + (lvl >= 3 && k !== 'stordimento' ? 1 : 0); });
   const s = { atk, hp, kw, ab, speed, range, play: scaleEffects(c.play, lvl), death: scaleEffects(c.death, lvl), turn: scaleEffects(c.turn, lvl) };

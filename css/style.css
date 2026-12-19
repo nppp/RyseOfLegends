@@ -931,3 +931,5 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .hh-portrait .hero-img, .cs-portrait .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; border-radius: 50%; }
 .fh-portrait .hero-img, .hc-portrait .hero-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; display: block; border-radius: inherit; }
 .hs-btn span .hero-img, .hero-switch span .hero-img { width: 2.4em; height: 2.4em; object-fit: cover; object-position: 50% 10%; border-radius: 50%; display: block; }
+.tt-head .tt-art:has(img) { font-size: 0; width: 44px; height: 59px; flex: none; }
+.tt-art img { width: 44px; height: 59px; }

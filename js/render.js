@@ -139,7 +139,7 @@ const R = (() => {
       <div class="tt-stats"><span class="tt-atk">⚔️ ${u.atk} attacco</span><span class="tt-hp">❤️ ${u.hp}/${u.maxHp} salute</span></div>
       <div class="tt-stats small"><span>👣 Movimento ${u.speed}</span><span>🎯 Gittata ${u.range}</span></div>
       ${effectLine(s.text)}${kwList(u.kw, u.ab, u.range)}
-      <div class="tt-help">${u.range > 1 ? '🏹 A fine turno avanza finché un nemico è entro ' + u.range + ' caselle, poi lo colpisce da lontano.' : (u.speed ? '🗡️ A fine turno avanza di ' + u.speed + ' caselle e attacca il nemico che ha davanti.' : '🧱 Resta ferma e colpisce chi arriva accanto.')}</div>
+      <div class="tt-help">${u.kw.indexOf('distanza') !== -1 ? '🏹 A fine turno avanza nella sua riga finché un nemico è entro ' + u.range + ' caselle, poi lo colpisce da lontano.' : (u.speed ? '🗡️ A fine turno avanza di ' + u.speed + ' caselle nella sua riga e attacca il primo nemico entro 2 caselle, anche oltre un alleato.' : '🧱 Resta ferma e colpisce i nemici entro 2 caselle.')}</div>
       ${st.length ? `<div class="tt-state">${st.join('<br>')}</div>` : ''}${effectHelp(s)}`;
   }
   function tipCard(id, lvl, playable) {

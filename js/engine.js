@@ -417,19 +417,7 @@ const Engine = (() => {
         const nc = pos + d;
         if (nc < 0 || nc >= COLS) break;
         const o = G.board[row][nc];
-        if (o && !canPass(G, u, row, nc)) {
-          // bloccata da un alleato: prova a scavalcarlo passando nella riga accanto
-          if (o.owner === u.owner && pos === col) {
-            const alt = [row - 1, row + 1].filter(r => r >= 0 && r < G.rows && !G.board[r][nc]);
-            if (alt.length) {
-              const r2 = alt[Math.floor(Math.random() * alt.length)];
-              G.board[row][col] = null; G.board[r2][nc] = u; row = r2; col = pos = nc; moved++;
-              if (autoTarget(G, u, row, col)) break;
-              continue;
-            }
-          }
-          break;
-        }
+        if (o && !canPass(G, u, row, nc)) break;   // resta sempre nella sua riga: se è bloccata aspetta
         pos = nc; moved++;
         if (!o) {
           G.board[row][col] = null; G.board[row][pos] = u; col = pos;
