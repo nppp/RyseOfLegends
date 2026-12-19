@@ -803,9 +803,22 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .map-photo .mp-blur { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(30px) brightness(.6); }
 .hub-spot { position: absolute; transform: translate(-50%, -50%); background: rgba(90, 36, 20, .92); color: #fff3d0; border: 2px solid #e8c877; border-radius: 8px; padding: 6px 14px; font-family: 'Cinzel', serif; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .hub-spot:hover { box-shadow: 0 0 16px rgba(255, 240, 160, .9); }
-.camp-photo .mp-frame { aspect-ratio: 1000 / 640; }
+.camp-photo .mp-frame { aspect-ratio: 3 / 2; }
 .camp-photo .gray { filter: grayscale(1) brightness(.75); }
 .camp-photo .color { -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .campaign-layout { grid-template-rows: minmax(0, 1fr); }
 .campaign-map { height: 100%; min-height: 320px; }
 .campaign-layout .campaign-map { margin: 0; max-width: none; width: 100%; display: block; gap: 0; }
+
+.u-poison { position: absolute; top: 3px; right: 4px; margin-top: calc(var(--sprite) * .18); font-size: max(10px, calc(var(--sprite) * .12)); font-weight: 900; color: #b6ff7a; text-shadow: 0 1px 2px #000; }
+.rules h4 { margin: .8em 0 .2em; color: var(--gold2); font-family: 'Cinzel', serif; }
+
+/* sfondo dipinto del campo di battaglia (assets/maps/battle-*.png) */
+.battle.has-bg { background-size: cover; background-position: center; }
+.battle.has-bg::before { display: none; }
+.battle.has-bg .lanes { background: transparent; box-shadow: none; border-color: rgba(255, 255, 255, .45); }
+.battle.has-bg .lanes .cell { border-color: rgba(255, 255, 255, .35); background: transparent; }
+.battle.has-bg .lanes .cell.zone0 { background: rgba(70, 140, 220, .16); }
+.battle.has-bg .lanes .cell.zone1 { background: rgba(220, 70, 60, .14); }
+.battle.has-bg .lanes .cell.half0, .battle.has-bg .lanes .cell.half1 { background: transparent; }
+.battle.has-bg .battle-info { background: rgba(10, 16, 10, .82); }

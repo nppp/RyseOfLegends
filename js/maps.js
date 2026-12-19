@@ -329,7 +329,7 @@ const Maps = (() => {
 
   /* versione con immagine di sfondo (assets/maps/m0.*): solo le tappe in SVG */
   function campaignNodesOnly(mapIdx, progress) {
-    return `<svg viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" class="campaign-svg nodes-only" xmlns="http://www.w3.org/2000/svg">${nodesSvg(MAPS[mapIdx], progress)}</svg>`;
+    return `<svg viewBox="0 0 1000 640" preserveAspectRatio="none" class="campaign-svg nodes-only" xmlns="http://www.w3.org/2000/svg">${nodesSvg(MAPS[mapIdx], progress)}</svg>`;
   }
 
   /* posizioni dei luoghi della foresta in percentuale (per lo sfondo a immagine) */

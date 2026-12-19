@@ -99,7 +99,7 @@ const Engine = (() => {
     const c = getCard(id), s = cardStats(id, lvl);
     const u = {
       uid: G.nextUid++, id, lvl: lvl || 1, owner: pi, atk: s.atk, hp: s.hp, maxHp: s.hp,
-      kw: s.kw.slice(), ab: Object.assign({}, s.ab), speed: s.speed, range: s.range, shield: s.kw.indexOf('scudo') !== -1, frozen: 0, fresh: true,
+      kw: s.kw.slice(), ab: Object.assign({}, s.ab), speed: s.speed, range: s.range, shield: s.kw.indexOf('scudo') !== -1, frozen: 0, poison: 0, fresh: true,
     };
     const sb = G.players[pi].kit.summonBuff;
     if (sb && c.faction === sb.faction) {
@@ -145,9 +145,9 @@ const Engine = (() => {
   /* bersaglio automatico di una creatura: il nemico più vicino davanti a sé entro la gittata,
      altrimenti l'eroe se è a tiro, altrimenti un nemico subito dietro */
   function autoTarget(G, u, row, col) {
-    const d = dir(u.owner), hc = heroColOf(1 - u.owner);
-    if (has(u, 'vigilanza')) {   // preferisce i nemici accanto: dietro e nelle righe vicine
-      const near = [[row, col - d], [row - 1, col], [row + 1, col]];
+    const d = dir(u.owner), hc = heroColOf(1 - u.owner), flying = has(u, 'volare');
+    if (has(u, 'vigilanza')) {   // qualsiasi nemico accanto, prima quelli alle spalle
+      const near = [[row, col - d], [row - 1, col], [row + 1, col], [row, col + d]];
       for (const [r, c] of near) {
         if (r < 0 || r >= G.rows || c < 0 || c >= COLS) continue;
         const o = G.board[r][c];
@@ -159,17 +159,48 @@ const Engine = (() => {
       if (c === hc) return 'h' + (1 - u.owner);
       if (c < 0 || c >= COLS) break;
       const o = G.board[row][c];
-      if (o && o.owner !== u.owner) return 'u' + o.uid;
+      if (o && o.owner !== u.owner && (!flying || has(o, 'volare') || k === 1 && !canPass(G, u, row, c))) return 'u' + o.uid;
     }
     const b = col - d;
     if (b >= 0 && b < COLS) { const o = G.board[row][b]; if (o && o.owner !== u.owner) return 'u' + o.uid; }
     return null;
   }
+  /* una creatura volante sorvola le unità di terra, ma non può atterrare oltre il campo */
+  function canPass(G, u, row, c) {
+    const o = G.board[row][c];
+    if (!o) return true;
+    if (!has(u, 'volare') || has(o, 'volare')) return false;
+    // deve esistere una casella libera più avanti dove atterrare
+    const d = dir(u.owner);
+    for (let x = c + d; x >= 0 && x < COLS; x += d) { const q = G.board[row][x]; if (!q) return true; if (has(q, 'volare')) return false; }
+    return false;
+  }
 
   /* ---------- danni e cure ---------- */
+  /* un Martire accanto (o accanto all'eroe) assorbe i danni al posto del bersaglio */
+  function martyrFor(G, ref) {
+    let pi, row, col;
+    if (ref[0] === 'h') { pi = +ref[1]; col = pi === 0 ? -1 : COLS; }
+    else { const f = refToUnit(G, ref); if (!f) return null; pi = f.pi; row = f.row; col = f.col; }
+    const cand = [];
+    for (let r = 0; r < G.rows; r++) for (let c = 0; c < COLS; c++) {
+      const o = G.board[r][c];
+      if (!o || o.owner !== pi || !has(o, 'martire') || 'u' + o.uid === ref) continue;
+      const adj = ref[0] === 'h' ? Math.abs(c - col) === 1 : (Math.abs(r - row) + Math.abs(c - col) === 1);
+      if (adj) cand.push(o);
+    }
+    return cand.length ? 'u' + cand[0].uid : null;
+  }
+
   function dealDamage(G, ref, n, src) {
+    src = src || {};
     if (n <= 0) return 0;
+    if (!src.redirected) {
+      const m = martyrFor(G, ref);
+      if (m) { ev(G, { type: 'martyr', ref: m, from: ref }); return dealDamage(G, m, n, Object.assign({}, src, { redirected: true })); }
+    }
     let dealt = 0;
+    const s = src.uid ? findUnit(G, src.uid) : null;
     if (ref[0] === 'h') {
       const p = G.players[+ref[1]];
       p.hp -= n; dealt = n;
@@ -178,18 +209,19 @@ const Engine = (() => {
       const f = refToUnit(G, ref);
       if (!f) return 0;
       const u = f.u;
+      if (s && has(s.u, 'spezza') && u.ab.armatura) { u.ab.armatura = 0; ev(G, { type: 'sunder', ref }); }
+      if (s && has(s.u, 'spezza')) u.sundered = true;
       if (u.shield) { u.shield = false; ev(G, { type: 'shield', ref }); return 0; }
-      if (u.ab && u.ab.armatura) { n = Math.max(0, n - u.ab.armatura); if (!n) { ev(G, { type: 'armor', ref }); return 0; } }
+      if (u.ab.armatura && !(s && has(s.u, 'perforazione'))) { n = Math.max(0, n - u.ab.armatura); if (!n) { ev(G, { type: 'armor', ref }); return 0; } }
       u.hp -= n; dealt = n;
       ev(G, { type: 'dmg', ref, n });
-      if (src && src.uid) {
-        const s = findUnit(G, src.uid);
-        if (s && has(s.u, 'veleno') && u.hp > 0) { u.hp = 0; ev(G, { type: 'poison', ref }); }
-      }
+      if (u.ab.rabbia && u.hp > 0) { u.atk += u.ab.rabbia; ev(G, { type: 'buff', ref, atk: u.ab.rabbia, hp: 0 }); }
+      if (s && s.u.ab.veleno && u.hp > 0 && src.attack) { u.poison = Math.max(u.poison, s.u.ab.veleno); ev(G, { type: 'poison', ref }); }
+      if (src.holy && u.hp <= 0) u.noRevive = true;
     }
-    if (src && src.uid && dealt > 0) {
-      const s = findUnit(G, src.uid);
-      if (s && has(s.u, 'vampiro')) heal(G, 'h' + s.pi, dealt);
+    if (s && dealt > 0 && src.attack) {
+      if (has(s.u, 'vampiro')) heal(G, 'u' + s.u.uid, dealt);
+      if (s.u.ab.eroico) { s.u.atk += s.u.ab.eroico; ev(G, { type: 'buff', ref: 'u' + s.u.uid, atk: s.u.ab.eroico, hp: 0 }); }
     }
     return dealt;
   }
@@ -253,8 +285,8 @@ const Engine = (() => {
     if (!effects) return;
     for (const e of effects) {
       if (G.over) return;
-      const src = { pi: ctx.pi, uid: null };
       const p = G.players[ctx.pi];
+      const src = { pi: ctx.pi, uid: null, holy: p.kit.faction === 'angeli' };
       switch (e.t) {
         case 'dmg': resolveRefs(G, e.to, ctx).forEach(r => dealDamage(G, r, e.n, src)); break;
         case 'heal': resolveRefs(G, e.to, ctx).forEach(r => heal(G, r, e.n)); break;
@@ -291,7 +323,7 @@ const Engine = (() => {
       for (let r = 0; r < G.rows; r++) for (let c = 0; c < COLS; c++) {
         const u = G.board[r][c];
         if (u && u.hp <= 0) {
-          if (has(u, 'rianima') && !u.reanimated) {
+          if (has(u, 'rianima') && !u.reanimated && !u.sundered && !u.noRevive) {
             u.reanimated = true; u.kw = u.kw.filter(k => k !== 'rianima');
             u.hp = Math.max(1, Math.ceil(u.maxHp / 3));
             ev(G, { type: 'reanimate', ref: 'u' + u.uid });
@@ -349,7 +381,8 @@ const Engine = (() => {
         const hurt = unitsOf(G, pi).filter(x => x.hp < x.maxHp).sort((a, b) => (b.maxHp - b.hp) - (a.maxHp - a.hp))[0];
         if (hurt) heal(G, 'u' + hurt.uid, u.ab.cura);
       }
-      if (has(u, 'rigenera') && u.hp < u.maxHp) heal(G, 'u' + u.uid, 2);
+      if (u.poison > 0) { ev(G, { type: 'poisonTick', ref: 'u' + u.uid }); dealDamage(G, 'u' + u.uid, u.poison, { redirected: true }); }
+      if (u.ab.rigenera && u.hp > 0 && u.hp < u.maxHp) heal(G, 'u' + u.uid, u.ab.rigenera);
       const s = cardStats(u.id, u.lvl);
       if (s.turn) runEffects(G, s.turn, { pi, self: u.uid });
     });
@@ -376,6 +409,7 @@ const Engine = (() => {
     let { row, col } = f;
     const d = dir(u.owner);
     // movimento: si ferma se bloccata o appena un nemico è a tiro
+    let moved = 0;
     if (u.speed > 0 && !autoTarget(G, u, row, col)) {
       const from = col, fromRow = row;
       let pos = col;
@@ -383,51 +417,72 @@ const Engine = (() => {
         const nc = pos + d;
         if (nc < 0 || nc >= COLS) break;
         const o = G.board[row][nc];
-        if (o && !has(u, 'volare')) {
+        if (o && !canPass(G, u, row, nc)) {
           // bloccata da un alleato: prova a scavalcarlo passando nella riga accanto
           if (o.owner === u.owner && pos === col) {
             const alt = [row - 1, row + 1].filter(r => r >= 0 && r < G.rows && !G.board[r][nc]);
             if (alt.length) {
               const r2 = alt[Math.floor(Math.random() * alt.length)];
-              G.board[row][col] = null; G.board[r2][nc] = u; row = r2; col = pos = nc;
+              G.board[row][col] = null; G.board[r2][nc] = u; row = r2; col = pos = nc; moved++;
               if (autoTarget(G, u, row, col)) break;
               continue;
             }
           }
           break;
         }
-        pos = nc;
+        pos = nc; moved++;
         if (!o) {
           G.board[row][col] = null; G.board[row][pos] = u; col = pos;
           if (autoTarget(G, u, row, col)) break;
         }
       }
       if (col !== from || row !== fromRow) ev(G, { type: 'move', ref: 'u' + uid, from, to: col, row, fromRow });
+      moved = Math.abs(col - from) + Math.abs(row - fromRow);
     }
     // attacco
     const times = has(u, 'furia') ? 2 : 1;
+    let bonus = u.ab.carica ? u.ab.carica * Math.floor(moved / 2) : 0;
     for (let t = 0; t < times && !G.over; t++) {
       if (!findUnit(G, uid)) break;
       const target = autoTarget(G, u, row, col);
-      if (!target || u.atk <= 0) break;
-      strike(G, uid, col, target);
+      if (!target || u.atk + bonus <= 0) break;
+      strike(G, uid, row, col, target, bonus);
+      bonus = 0;
     }
     u.fresh = false;
     return true;
   }
 
-  function strike(G, uid, col, target) {
+  function strike(G, uid, row, col, target, bonus) {
     const u = findUnit(G, uid).u;
     const tf = refToUnit(G, target);
     const tName = target[0] === 'h' ? G.players[+target[1]].name : unitName(tf.u);
-    log(G, `${unitName(u)} attacca ${tName}.`);
-    const dist = tf ? Math.abs(tf.col - col) : Math.abs(heroColOf(1 - u.owner) - col);
+    const holy = getCard(u.id).faction === 'angeli';
+    log(G, `${unitName(u)} attacca ${tName}${bonus ? ` (carica +${bonus})` : ''}.`);
+    const dist = tf ? Math.abs(tf.col - col) + Math.abs(tf.row - row) : Math.abs(heroColOf(1 - u.owner) - col);
     ev(G, { type: 'attack', ref: 'u' + uid, target, ranged: dist > 1 });
-    const tAtk = tf ? tf.u.atk : 0, tUid = tf ? tf.u.uid : null;
-    dealDamage(G, target, u.atk, { pi: u.owner, uid });
-    if (u.ab && u.ab.eroico) { u.atk += u.ab.eroico; ev(G, { type: 'buff', ref: 'u' + uid, atk: u.ab.eroico, hp: 0 }); }
-    // contrattacco solo da vicino
-    if (tf && dist <= 1 && tAtk > 0 && findUnit(G, uid) && findUnit(G, tUid)) dealDamage(G, 'u' + uid, tAtk, { pi: 1 - u.owner, uid: tUid });
+    const src = { pi: u.owner, uid, attack: true, holy };
+    const victims = [target];
+    if (tf && has(u, 'fendente')) [tf.row - 1, tf.row + 1].forEach(r => {
+      if (r < 0 || r >= G.rows) return;
+      const o = G.board[r][tf.col];
+      if (o && o.owner !== u.owner) victims.push('u' + o.uid);
+    });
+    const tUid = tf ? tf.u.uid : null;
+    victims.forEach((v, i) => dealDamage(G, v, u.atk + (bonus || 0), src));
+    if (tf && u.ab.stordimento) {
+      const t2 = findUnit(G, tUid);
+      if (t2 && t2.u.hp > 0) { t2.u.frozen = Math.max(t2.u.frozen, u.ab.stordimento); ev(G, { type: 'freeze', ref: 'u' + tUid }); }
+    }
+    // contrattacco: solo chi ha l'abilità, se l'attaccante è nel suo raggio d'azione
+    const t3 = tUid ? findUnit(G, tUid) : null, me = findUnit(G, uid);
+    if (t3 && me && t3.u.hp > 0 && has(t3.u, 'contrattacco') && t3.u.atk > 0 && t3.u.frozen <= 0) {
+      const dd = Math.abs(t3.col - me.col) + Math.abs(t3.row - me.row);
+      if (dd <= t3.u.range) {
+        ev(G, { type: 'attack', ref: 'u' + tUid, target: 'u' + uid, ranged: dd > 1 });
+        dealDamage(G, 'u' + uid, t3.u.atk, { pi: t3.pi, uid: tUid, attack: true, holy: getCard(t3.u.id).faction === 'angeli' });
+      }
+    }
     cleanup(G);
   }
 

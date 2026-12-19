@@ -21,7 +21,12 @@ Scarica il repository e apri `index.html` con un doppio clic.
   - Trascini le carte nelle 3 caselle vicine al tuo eroe.
   - A **Fine turno** le creature avanzano e attaccano da sole: i fanti di 2 caselle, la cavalleria di 3, gli arcieri si fermano appena un nemico è a 4 caselle.
 - **Le carte non tornano**: il mazzo si esaurisce e le creature morte sono perse, sia per te sia per il nemico. Il mazzo parte da 10 carte e cresce di 1 a ogni sfida della campagna superata, fino a 25. I nemici crescono di pari passo.
-- **Abilità scritte sulla carta**: Armatura N, Eroico N, Cura N, Vigilanza, Rianima, Distanza, Volare, Scudo, Veleno, Vampiro, Furia, Rigenera, Rapido, Muro.
+- **Abilità scritte sulla carta**, in stile Rise of Mythos:
+  - attacco: Fendente, Contrattacco, Perforazione, Spezza-armatura, Distanza, Furia
+  - difesa: Armatura N, Martire, Vigilanza, Rigenerazione N, Vampirismo, Scudo, Cura N
+  - movimento: Volare, Carica N, Rapido, Muro
+  - potenziamento e stati: Eroico N, Rabbia N, Veleno N, Stordimento N, Rianimazione
+  - ogni razza ha le sue abilità tipiche, e i danni degli Angeli sono sacri: impediscono la rianimazione
   - In battaglia le spiegazioni compaiono nel pannello a destra.
   - Tenendo premuto su una carta si apre l'anteprima grande, con la carta da un lato e le abilità spiegate dall'altro.
 - **La foresta (la tua base)**: una mappa illustrata con cinque luoghi.
@@ -33,17 +38,32 @@ Scarica il repository e apri `index.html` con un doppio clic.
 - **6 fazioni**: Umani, Elfi, Non-morti, Goblin, Draghi e Angeli, con 22 creature ciascuna, 3 livelli (★ ★★ ★★★) e 4 rarità. Il mazzo può mescolare liberamente le fazioni; l'eroe che scegli decide le abilità che usi in battaglia.
 - **Sfida un amico** sullo stesso dispositivo.
 
-## 🎨 Illustrazioni
+## 🎨 Illustrazioni (generate con Gemini)
 
-Il gioco usa da solo le immagini che metti in `assets/`, se hanno il nome giusto:
+Il gioco usa da solo le immagini che trovi in `assets/`. Se un'immagine manca, resta l'icona disegnata.
 
-- `assets/cards/<id>.png`: illustrazione della carta
-- `assets/units/<id>.png`: avatar sul campo, con sfondo trasparente
-- `assets/heroes/<fazione>.png`: ritratto dell'eroe
-- `assets/maps/forest.jpg` e `assets/maps/m0.jpg`: sfondi della foresta e della campagna
+| Cartella | Contenuto |
+|---|---|
+| `assets/cards/<id>.png` | illustrazione della carta (3:4) |
+| `assets/units/<id>.png` | avatar sul campo di battaglia (sfondo trasparente) |
+| `assets/heroes/<fazione>.png` | ritratto dell'eroe |
+| `assets/maps/forest.png` | la casa: il territorio della foresta (16:9) |
+| `assets/maps/m0.png`, `m1.png`, `m2.png` | mappe delle prime 3 campagne (3:2) |
+| `assets/maps/battle-m0.png`, `battle-m1.png`, `battle-m2.png`, `battle-training.png` | sfondi del campo di battaglia (16:9) |
 
-Dopo averle aggiunte, lancia `node tools/build-manifest.js`. Se un'immagine manca, il gioco usa l'icona disegnata.
-In `assets/PROMPTS.md` trovi un prompt pronto per ogni creatura, eroe e mappa, da usare con un generatore di immagini. Lo rigeneri con `node tools/make-prompts.js`.
+**Generarle tutte in automatico** (298 immagini):
+
+```bash
+pip install google-genai pillow rembg onnxruntime
+export GEMINI_API_KEY="la-tua-chiave"        # da https://aistudio.google.com/apikey
+python tools/generate_images.py --limit 3    # prova con 3 immagini
+python tools/generate_images.py              # tutte (si può interrompere e riprendere)
+node tools/build-manifest.js                 # aggiorna l'elenco usato dal gioco
+```
+
+Altri esempi: `--only maps`, `--only heroes`, `--only cards --faction umani`, `--ids hu_cavaliere,el_orso`, `--redo` per rifare un'immagine.
+Gli avatar del campo vengono generati partendo dall'illustrazione della carta, così il personaggio è lo stesso, e poi vengono scontornati.
+Tutti i prompt sono in `assets/PROMPTS.md`, utili anche per incollarli a mano nell'app di Gemini. Per rigenerarli dopo aver cambiato le carte: `node tools/make-prompts.js`.
 
 ## 🕹️ Comandi
 

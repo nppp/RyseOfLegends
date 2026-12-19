@@ -1,0 +1,2216 @@
+[
+ {
+  "kind": "heroes",
+  "id": "umani",
+  "aspect": "1:1",
+  "prompt": "Portrait of the fantasy hero \"Re Aldric\", Sovrano degli Uomini: medieval human, polished steel armor with blue and silver heraldry, heroic leader, bust portrait, looking at the viewer. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, dramatic rim lighting, rich detail, soft painterly background, no text, no border, square."
+ },
+ {
+  "kind": "heroes",
+  "id": "elfi",
+  "aspect": "1:1",
+  "prompt": "Portrait of the fantasy hero \"Sylwen\", Cacciatrice del Bosco: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, heroic leader, bust portrait, looking at the viewer. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, dramatic rim lighting, rich detail, soft painterly background, no text, no border, square."
+ },
+ {
+  "kind": "heroes",
+  "id": "nonmorti",
+  "aspect": "1:1",
+  "prompt": "Portrait of the fantasy hero \"Mor'ghul\", Signore dei Non-morti: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, heroic leader, bust portrait, looking at the viewer. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, dramatic rim lighting, rich detail, soft painterly background, no text, no border, square."
+ },
+ {
+  "kind": "heroes",
+  "id": "goblin",
+  "aspect": "1:1",
+  "prompt": "Portrait of the fantasy hero \"Grizzak\", Capo dei Goblin: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, heroic leader, bust portrait, looking at the viewer. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, dramatic rim lighting, rich detail, soft painterly background, no text, no border, square."
+ },
+ {
+  "kind": "heroes",
+  "id": "draghi",
+  "aspect": "1:1",
+  "prompt": "Portrait of the fantasy hero \"Ignivar\", Signore dei Draghi: dragon or draconic being, red-orange scales, glowing embers and smoke, heroic leader, bust portrait, looking at the viewer. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, dramatic rim lighting, rich detail, soft painterly background, no text, no border, square."
+ },
+ {
+  "kind": "heroes",
+  "id": "angeli",
+  "aspect": "1:1",
+  "prompt": "Portrait of the fantasy hero \"Seraphiel\", Voce del Cielo: celestial angelic being, white and gold armor, feathered wings, holy light, heroic leader, bust portrait, looking at the viewer. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, dramatic rim lighting, rich detail, soft painterly background, no text, no border, square."
+ },
+ {
+  "kind": "maps",
+  "id": "forest",
+  "aspect": "16:9",
+  "prompt": "Isometric bird's-eye view of a fantasy forest base camp, as the home screen of a fantasy card game. Highly detailed realistic digital painting, semi-realistic fantasy game art in the style of 2010s browser strategy games (such as Rise of Mythos), soft natural lighting, rich textures, no text, no labels, no UI, no characters. Layout (percent of width / height): a huge ancient tree with a wooden treehouse camp, platforms and a rope ladder at upper-left (18% / 30%); a wooden palisade fort with four watchtowers, a central keep with a red roof and a banner at center-left (35% / 52%); a river flowing diagonally from the top-right corner to the bottom-left corner, with a wooden dock and a small sailing merchant boat with crates at bottom-center (52% / 72%) and a wooden bridge crossing the river at about (63% / 53%); a fenced sandy training ground with straw dummies and archery targets at upper-right (76% / 32%); a stone archway gate with a red banner and a road leaving the map at bottom-right (92% / 80%). Dirt paths connect all these places. Dense lush green forest, mossy rocks, flowers, warm afternoon sunlight, light mist."
+ },
+ {
+  "kind": "maps",
+  "id": "m0",
+  "aspect": "3:2",
+  "prompt": "Top-down painted fantasy region map for a campaign screen: a temperate island region surrounded by sea: green meadows, forests, a lake, a dark swamp, snowy mountains in the north-east and a volcano. Highly detailed realistic digital painting, semi-realistic fantasy game art in the style of 2010s browser strategy games (such as Rise of Mythos), soft natural lighting, rich textures, no text, no labels, no UI, no characters. A winding dirt road connects ten landmark places in this order (percent of width / height): Il Sentiero dei Rovi (12% / 81%), Il Ponte Spezzato (23% / 67%), Il Cimitero Antico (19% / 45%), Il Bosco Sussurrante (33% / 30%), Le Rovine del Tempio (47% / 42%), La Palude Nera (56% / 64%), Il Passo dei Venti (69% / 78%), La Torre dell'Eremita (76% / 53%), La Caverna Fumante (70% / 30%), La Fortezza di Ossa (87% / 17%). Each place is drawn as a small detailed landmark on the map (village, ruins, tower, cave, castle...), but with no text or labels."
+ },
+ {
+  "kind": "maps",
+  "id": "m1",
+  "aspect": "3:2",
+  "prompt": "Top-down painted fantasy region map for a campaign screen: \"Le Isole Cineree\": a volcanic archipelago of black rock and ash, lava rivers, smoking craters, burned forests, rope bridges between islands, a dark obsidian fortress. Highly detailed realistic digital painting, semi-realistic fantasy game art in the style of 2010s browser strategy games (such as Rise of Mythos), soft natural lighting, rich textures, no text, no labels, no UI, no characters. A winding dirt road connects ten landmark places in this order (percent of width / height): Approdo di Cenere (10% / 82%), Ponte di Corda (22% / 68%), Foresta Bruciata (18% / 48%), Cratere Fumante (32% / 32%), Villaggio dei Fabbri (46% / 44%), Fiume di Lava (55% / 62%), Grotta di Ossidiana (68% / 76%), Isola dei Draghi (78% / 56%), Picco del Fuoco (70% / 30%), Fortezza Nera (88% / 16%). Each place is drawn as a small detailed landmark on the map (village, ruins, tower, cave, castle...), but with no text or labels."
+ },
+ {
+  "kind": "maps",
+  "id": "m2",
+  "aspect": "3:2",
+  "prompt": "Top-down painted fantasy region map for a campaign screen: \"Il Deserto di Vetro\": a vast desert of golden dunes and shards of glass-like crystal, an oasis with palms, ancient ruins, canyons, a sandstorm on the horizon and a crystal palace. Highly detailed realistic digital painting, semi-realistic fantasy game art in the style of 2010s browser strategy games (such as Rise of Mythos), soft natural lighting, rich textures, no text, no labels, no UI, no characters. A winding dirt road connects ten landmark places in this order (percent of width / height): Carovana Perduta (8% / 78%), Oasi delle Palme (20% / 62%), Dune Cantanti (30% / 80%), Rovine Sepolte (38% / 55%), Canyon Rosso (50% / 70%), Lago di Sale (58% / 45%), Tempio del Sole (70% / 60%), Foresta di Cristallo (78% / 38%), Tempesta di Sabbia (66% / 22%), Palazzo di Vetro (88% / 14%). Each place is drawn as a small detailed landmark on the map (village, ruins, tower, cave, castle...), but with no text or labels."
+ },
+ {
+  "kind": "maps",
+  "id": "battle-m0",
+  "aspect": "16:9",
+  "prompt": "Background for the battle screen of a fantasy card game, seen from a slightly elevated side view like Rise of Mythos: a sunny forest clearing: tall old trees and ferns at the top edge, a wide flat grassy meadow in the middle, a few tree stumps, mossy rocks and roots near the edges, soft god rays and light mist. Highly detailed realistic digital painting, semi-realistic fantasy game art in the style of 2010s browser strategy games (such as Rise of Mythos), soft natural lighting, rich textures, no text, no labels, no UI, no characters. The central horizontal band (from about 25% to 75% of the height) must be open, flat, evenly lit ground with no objects, so that a grid of cells and small characters can be drawn on top of it; decorative details only along the top, bottom and side edges. No grid lines drawn."
+ },
+ {
+  "kind": "maps",
+  "id": "battle-m1",
+  "aspect": "16:9",
+  "prompt": "Background for the battle screen of a fantasy card game, seen from a slightly elevated side view like Rise of Mythos: a volcanic battlefield: black rocky ground with cracks of glowing lava at the edges, burned trees and smoking craters at the top edge, floating embers, warm red-orange light. Highly detailed realistic digital painting, semi-realistic fantasy game art in the style of 2010s browser strategy games (such as Rise of Mythos), soft natural lighting, rich textures, no text, no labels, no UI, no characters. The central horizontal band (from about 25% to 75% of the height) must be open, flat, evenly lit ground with no objects, so that a grid of cells and small characters can be drawn on top of it; decorative details only along the top, bottom and side edges. No grid lines drawn."
+ },
+ {
+  "kind": "maps",
+  "id": "battle-m2",
+  "aspect": "16:9",
+  "prompt": "Background for the battle screen of a fantasy card game, seen from a slightly elevated side view like Rise of Mythos: a desert battlefield: flat hard-packed golden sand in the middle, glass-like crystal formations and broken ancient columns at the edges, dunes and a hazy sky at the top, bright midday light. Highly detailed realistic digital painting, semi-realistic fantasy game art in the style of 2010s browser strategy games (such as Rise of Mythos), soft natural lighting, rich textures, no text, no labels, no UI, no characters. The central horizontal band (from about 25% to 75% of the height) must be open, flat, evenly lit ground with no objects, so that a grid of cells and small characters can be drawn on top of it; decorative details only along the top, bottom and side edges. No grid lines drawn."
+ },
+ {
+  "kind": "maps",
+  "id": "battle-training",
+  "aspect": "16:9",
+  "prompt": "Background for the battle screen of a fantasy card game, seen from a slightly elevated side view like Rise of Mythos: a fenced training yard in a forest camp: flat trampled dirt and grass in the middle, wooden fences, weapon racks, straw dummies and archery targets along the top and side edges. Highly detailed realistic digital painting, semi-realistic fantasy game art in the style of 2010s browser strategy games (such as Rise of Mythos), soft natural lighting, rich textures, no text, no labels, no UI, no characters. The central horizontal band (from about 25% to 75% of the height) must be open, flat, evenly lit ground with no objects, so that a grid of cells and small characters can be drawn on top of it; decorative details only along the top, bottom and side edges. No grid lines drawn."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_recluta",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Recluta\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_recluta",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_recluta",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_arciere",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Arciere del Villaggio\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, ranged attacker holding a bow or ranged weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_arciere",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_arciere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_fante",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Fante con Lancia\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, watchful sentinel stance, defensive fighting stance ready to riposte. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_fante",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_fante",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_scudiero",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Scudiero\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, holding a large shield, heavily armored. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_scudiero",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_scudiero",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_balestriere",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Balestriere\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, ranged attacker holding a bow or ranged weapon, armor-piercing weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_balestriere",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_balestriere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_guardia",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Guardia Cittadina\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, watchful sentinel stance, defensive fighting stance ready to riposte, heavily armored. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_guardia",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_guardia",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_frate",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Frate Guaritore\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, healer with glowing hands. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_frate",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_frate",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_mercenario",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Mercenario\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, fast, mounted or running, charging mount, lance forward. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_mercenario",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_mercenario",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_cavaliere",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Cavaliere\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, charging mount, lance forward. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_cavaliere",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_cavaliere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_catapulta",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Catapulta\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, ranged attacker holding a bow or ranged weapon, wielding a huge two-handed weapon in a wide sweeping slash. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_catapulta",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_catapulta",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_capitano",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Capitano della Guardia\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, defensive fighting stance ready to riposte. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_capitano",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_capitano",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_paladino",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Paladino\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, holding a large shield, self-sacrificing protector with a tower shield, heavily armored. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_paladino",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_paladino",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_esploratore",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Esploratore Reale\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, ranged attacker holding a bow or ranged weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_esploratore",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_esploratore",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_sacerdotessa",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Sacerdotessa\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, healer with glowing hands. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_sacerdotessa",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_sacerdotessa",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_cavalleria",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Cavalleria Pesante\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, fast, mounted or running, charging mount, lance forward. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_cavalleria",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_cavalleria",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_ingegnere",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Ingegnere\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_ingegnere",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_ingegnere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_generale",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Generale Valerius\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, defensive fighting stance ready to riposte, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_generale",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_generale",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_inquisitore",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Inquisitore\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, massive war hammer, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_inquisitore",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_inquisitore",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_grifone",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Cavaliere del Grifone\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, flying, wings spread, charging mount, lance forward, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_grifone",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_grifone",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_maestro",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Maestro d'Armi\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, berserker, two weapons, aggressive pose, wielding a huge two-handed weapon in a wide sweeping slash, heroic champion pose, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_maestro",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_maestro",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_re",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Re Aldric il Giusto\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, holding a large shield, self-sacrificing protector with a tower shield, defensive fighting stance ready to riposte, heavily armored, legendary and majestic, epic scale. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_re",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_re",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_santa",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Santa Elyria\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, legendary and majestic, epic scale. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_santa",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_santa",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_tok_fante",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Fante\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_tok_fante",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_tok_fante",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_tok_veterano",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Veterano\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_tok_veterano",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_tok_veterano",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "hu_tok_torretta",
+  "faction": "umani",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Torretta\" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, ranged attacker holding a bow or ranged weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "hu_tok_torretta",
+  "faction": "umani",
+  "aspect": "3:4",
+  "ref": "cards/hu_tok_torretta",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_sentinella",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Sentinella Elfica\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_sentinella",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_sentinella",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_lupo",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Lupo del Bosco\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, furious, veins glowing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_lupo",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_lupo",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_druida",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Druido Novizio\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, healer with glowing hands. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_druida",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_druida",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_arciere",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Arciere Silvano\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon, armor-piercing weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_arciere",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_arciere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_cinghiale",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Cinghiale Selvatico\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, fast, mounted or running, charging mount, lance forward. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_cinghiale",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_cinghiale",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_falco",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Falco Messaggero\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_falco",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_falco",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_arbusto",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Arbusto Vivente\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, regenerating, living bark or glowing green aura. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_arbusto",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_arbusto",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_cacciatrice",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Cacciatrice\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon, armor-piercing weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_cacciatrice",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_cacciatrice",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_cervo",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Cervo Bianco\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_cervo",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_cervo",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_orso",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Orso Bruno\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_orso",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_orso",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_driade",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Driade\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_driade",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_driade",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_ent",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Guardiano Ent\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, watchful sentinel stance, regenerating, living bark or glowing green aura, heavily armored. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_ent",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_ent",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_pantera",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Pantera d'Ombra\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, fast, mounted or running, charging mount, lance forward. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_pantera",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_pantera",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_veggente",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Veggente della Luna\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon, stunning magic or heavy blunt weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_veggente",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_veggente",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_unicorno",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Unicorno\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, healer with glowing hands, charging mount, lance forward. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_unicorno",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_unicorno",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_custode",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Custode degli Spiriti\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_custode",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_custode",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_lunare",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Arciera Lunare\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon, armor-piercing weapon, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_lunare",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_lunare",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_ancestrale",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Ent Ancestrale\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, regenerating, living bark or glowing green aura, heavily armored, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_ancestrale",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_ancestrale",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_bestie",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Signore delle Bestie\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_bestie",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_bestie",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_danzatrice",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Danzatrice delle Lame\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, berserker, two weapons, aggressive pose, heroic champion pose, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_danzatrice",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_danzatrice",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_regina",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Regina Sylvana\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, legendary and majestic, epic scale. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_regina",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_regina",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_spirito",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Spirito Primordiale\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, flying, wings spread, legendary and majestic, epic scale. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_spirito",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_spirito",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_tok_spirito",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Spiritello\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_tok_spirito",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_tok_spirito",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "el_tok_lupo",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Lupo\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "el_tok_lupo",
+  "faction": "elfi",
+  "aspect": "3:4",
+  "ref": "cards/el_tok_lupo",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_scheletro",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Scheletro\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, risen from the grave. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_scheletro",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_scheletro",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_ratto",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Ratto della Peste\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, poisonous, dripping green venom. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_ratto",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_ratto",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_corvo",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Corvo Nero\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_corvo",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_corvo",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_zombie",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Zombie\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, risen from the grave. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_zombie",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_zombie",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_pipistrello",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Pipistrello\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_pipistrello",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_pipistrello",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_cadavere",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Cadavere Esplosivo\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_cadavere",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_cadavere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_ghoul",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Ghoul Affamato\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, vampiric, red blood aura, risen from the grave, furious, veins glowing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_ghoul",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_ghoul",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_arciere",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Arciere d'Osso\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, ranged attacker holding a bow or ranged weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_arciere",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_arciere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_spettro",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Spettro\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_spettro",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_spettro",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_mummia",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Mummia\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, risen from the grave, heavily armored. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_mummia",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_mummia",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_negromante",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Negromante\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_negromante",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_negromante",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_strega",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Strega delle Ossa\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, ranged attacker holding a bow or ranged weapon, poisonous, dripping green venom. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_strega",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_strega",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_cavaliere",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Cavaliere della Morte\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, vampiric, red blood aura, watchful sentinel stance. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_cavaliere",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_cavaliere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_banshee",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Banshee\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_banshee",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_banshee",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_abominio",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Abominio\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, risen from the grave, wielding a huge two-handed weapon in a wide sweeping slash. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_abominio",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_abominio",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_vampiro",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Vampiro Novizio\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, vampiric, red blood aura. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_vampiro",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_vampiro",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_lich",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Lich\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, ranged attacker holding a bow or ranged weapon, stunning magic or heavy blunt weapon, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_lich",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_lich",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_conte",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Conte Vampiro\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, vampiric, red blood aura, flying, wings spread, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_conte",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_conte",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_drago",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Drago d'Osso\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, flying, wings spread, risen from the grave, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_drago",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_drago",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_mietitore",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Mietitore\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, wielding a huge two-handed weapon in a wide sweeping slash, poisonous, dripping green venom, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_mietitore",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_mietitore",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_morghul",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Lord Mor'ghul\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, vampiric, red blood aura, risen from the grave, legendary and majestic, epic scale. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_morghul",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_morghul",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_regina",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Regina delle Anime\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, legendary and majestic, epic scale. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_regina",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_regina",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "un_tok_scheletro",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Scheletro\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "un_tok_scheletro",
+  "faction": "nonmorti",
+  "aspect": "3:4",
+  "ref": "cards/un_tok_scheletro",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_razziatore",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Goblin Razziatore\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, fast, mounted or running. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_razziatore",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_razziatore",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_fionda",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Fiondatore\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, ranged attacker holding a bow or ranged weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_fionda",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_fionda",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_bombarolo",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Bombarolo\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, furious, veins glowing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_bombarolo",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_bombarolo",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_cavalcalupi",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Cavalcalupi\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, fast, mounted or running, charging mount, lance forward. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_cavalcalupi",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_cavalcalupi",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_scavatore",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Scavatore\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_scavatore",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_scavatore",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_ladro",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Ladro Goblin\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_ladro",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_ladro",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_scudato",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Goblin Scudato\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, holding a large shield, heavily armored. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_scudato",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_scudato",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_lanciere",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Lanciere Tozzo\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, watchful sentinel stance, defensive fighting stance ready to riposte. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_lanciere",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_lanciere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_sciamano",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Sciamano Verde\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, healer with glowing hands. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_sciamano",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_sciamano",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_troll",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Troll di Fogna\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, regenerating, living bark or glowing green aura. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_troll",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_troll",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_ingegnere",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Ingegnere Pazzo\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_ingegnere",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_ingegnere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_catapulta",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Catapulta Goblin\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, ranged attacker holding a bow or ranged weapon, wielding a huge two-handed weapon in a wide sweeping slash. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_catapulta",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_catapulta",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_berserker",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Berserker Goblin\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, berserker, two weapons, aggressive pose, furious, veins glowing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_berserker",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_berserker",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_capobanda",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Capobanda\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_capobanda",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_capobanda",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_dirigibile",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Dirigibile\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_dirigibile",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_dirigibile",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_alchimista",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Alchimista\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, poisonous, dripping green venom. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_alchimista",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_alchimista",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_ogre",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Ogre Mercenario\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, wielding a huge two-handed weapon in a wide sweeping slash, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_ogre",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_ogre",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_razzo",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Goblin a Razzo\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, fast, mounted or running, flying, wings spread, charging mount, lance forward, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_razzo",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_razzo",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_assedio",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Macchina d'Assedio\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, ranged attacker holding a bow or ranged weapon, massive war hammer, wielding a huge two-handed weapon in a wide sweeping slash, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_assedio",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_assedio",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_gransciamano",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Gran Sciamano\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_gransciamano",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_gransciamano",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_grizzak",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Re Grizzak\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, legendary and majestic, epic scale. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_grizzak",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_grizzak",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_gigante",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Gigante Meccanico\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, wielding a huge two-handed weapon in a wide sweeping slash, heavily armored, legendary and majestic, epic scale. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_gigante",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_gigante",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "go_tok_goblin",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Goblin\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "go_tok_goblin",
+  "faction": "goblin",
+  "aspect": "3:4",
+  "ref": "cards/go_tok_goblin",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_uovo",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Uovo di Drago\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, stationary guardian, heavy and sturdy. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_uovo",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_uovo",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_coboldo",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Coboldo\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, fast, mounted or running. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_coboldo",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_coboldo",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_salamandra",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Salamandra\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, furious, veins glowing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_salamandra",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_salamandra",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_draghetto",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Draghetto\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_draghetto",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_draghetto",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_viverna",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Viverna\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, poisonous, dripping green venom. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_viverna",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_viverna",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_custode",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Custode del Nido\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, defensive fighting stance ready to riposte, heavily armored. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_custode",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_custode",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_serpe",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Serpe di Fuoco\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, poisonous, dripping green venom. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_serpe",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_serpe",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_cavaliere",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Cavaliere Draconico\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, watchful sentinel stance, charging mount, lance forward. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_cavaliere",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_cavaliere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_drake",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Drake di Lava\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, furious, veins glowing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_drake",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_drake",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_corazzata",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Lucertola Corazzata\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, heavily armored. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_corazzata",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_corazzata",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_soffiafuoco",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Drago Soffiafuoco\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, armor-piercing weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_soffiafuoco",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_soffiafuoco",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_vivernareale",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Viverna Reale\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, fast, mounted or running. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_vivernareale",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_vivernareale",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_sacerdote",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Sacerdote del Drago\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, healer with glowing hands. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_sacerdote",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_sacerdote",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_guardiano",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Guardiano di Scaglie\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, holding a large shield, self-sacrificing protector with a tower shield, heavily armored. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_guardiano",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_guardiano",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_cacciatore",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Cacciatore di Draghi\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, ranged attacker holding a bow or ranged weapon, massive war hammer. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_cacciatore",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_cacciatore",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_fenice",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Fenice\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_fenice",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_fenice",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_rosso",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Drago Rosso\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, wielding a huge two-handed weapon in a wide sweeping slash, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_rosso",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_rosso",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_ghiaccio",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Drago di Ghiaccio\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, stunning magic or heavy blunt weapon, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_ghiaccio",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_ghiaccio",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_idra",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Idra\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, berserker, two weapons, aggressive pose, wielding a huge two-handed weapon in a wide sweeping slash, furious, veins glowing, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_idra",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_idra",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_nero",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Drago Nero\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, vampiric, red blood aura, armor-piercing weapon, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_nero",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_nero",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_ignivar",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Ignivar il Primo Drago\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, wielding a huge two-handed weapon in a wide sweeping slash, armor-piercing weapon, legendary and majestic, epic scale. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_ignivar",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_ignivar",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_madre",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Madre dei Draghi\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, heavily armored, legendary and majestic, epic scale. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_madre",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_madre",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_tok_draghetto",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Draghetto\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_tok_draghetto",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_tok_draghetto",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_tok_fenice",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Fenice Rinata\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_tok_fenice",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_tok_fenice",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "dr_tok_antico",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Drago Antico\" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "dr_tok_antico",
+  "faction": "draghi",
+  "aspect": "3:4",
+  "ref": "cards/dr_tok_antico",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_cherubino",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Cherubino\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_cherubino",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_cherubino",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_recluta",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Recluta Celeste\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, holding a large shield. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_recluta",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_recluta",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_novizia",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Novizia della Luce\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, healer with glowing hands. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_novizia",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_novizia",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_colomba",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Colomba della Pace\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_colomba",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_colomba",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_lanciere",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Lanciere Celeste\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, watchful sentinel stance, defensive fighting stance ready to riposte. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_lanciere",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_lanciere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_arciere",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Arciere Solare\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, ranged attacker holding a bow or ranged weapon, armor-piercing weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_arciere",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_arciere",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_pegaso",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Pegaso\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, fast, mounted or running, charging mount, lance forward. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_pegaso",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_pegaso",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_guardiano",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Guardiano del Cancello\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, holding a large shield, watchful sentinel stance, self-sacrificing protector with a tower shield. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_guardiano",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_guardiano",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_spada",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Spada Divina\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, massive war hammer. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_spada",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_spada",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_monaco",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Monaco Guerriero\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, defensive fighting stance ready to riposte, heavily armored. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_monaco",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_monaco",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_valchiria",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Valchiria\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, holding a large shield, charging mount, lance forward. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_valchiria",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_valchiria",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_angelo",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Angelo Custode\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, healer with glowing hands. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_angelo",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_angelo",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_paladino",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Paladino Celeste\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, holding a large shield, watchful sentinel stance, self-sacrificing protector with a tower shield. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_paladino",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_paladino",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_giudice",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Giudice Alato\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, massive war hammer. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_giudice",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_giudice",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_custode",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Custode della Fiamma\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_custode",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_custode",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_coro",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Coro Celeste\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_coro",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_coro",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_arcangelo",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Arcangelo\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, holding a large shield, defensive fighting stance ready to riposte, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_arcangelo",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_arcangelo",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_serafino",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Serafino\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_serafino",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_serafino",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_vendicatore",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Vendicatore\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, berserker, two weapons, aggressive pose, heroic champion pose, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_vendicatore",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_vendicatore",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_oracolo",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Oracolo\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, healer with glowing hands, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_oracolo",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_oracolo",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_seraphiel",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Seraphiel la Radiosa\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, self-sacrificing protector with a tower shield, legendary and majestic, epic scale. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_seraphiel",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_seraphiel",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ },
+ {
+  "kind": "cards",
+  "id": "an_alba",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "prompt": "Fantasy creature named \"Spada dell'Alba\" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, berserker, two weapons, aggressive pose, heroic champion pose, legendary and majestic, epic scale. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+ },
+ {
+  "kind": "units",
+  "id": "an_alba",
+  "faction": "angeli",
+  "aspect": "3:4",
+  "ref": "cards/an_alba",
+  "prompt": "Using the attached card illustration as reference, draw exactly the same character (same design, colors, armor and weapons) as a full-body game avatar: standing, whole body visible from head to feet, three-quarter view facing right, centered, on a plain pure white background with no shadow, no scenery, no text. Semi-realistic painted 3D-like rendering, crisp edges."
+ }
+]

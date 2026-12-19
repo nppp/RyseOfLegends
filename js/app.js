@@ -462,6 +462,7 @@ const App = (() => {
       p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
       p1: { name: names[fac], hero: fac, level: lv, deck: Save.enemyDeck([fac], Math.max(DECK_MIN, Math.min(DECK_CAP, Save.deckMax() + T.sizeOff)), T.maxR, T.lv), isAI: true, difficulty: T.diff },
       rows: (s.campaign.m0 || 0) >= 10 ? 4 : 2,
+      bg: ['battle-training', 'battle-m0'],
     }, (res) => {
       const out = Save.trainingResult(i, res.winner === 0);
       rewardScreen(out, { again: () => startTraining(i), back: () => show('training'), extra: out.bonus ? '<p class="gold">🎁 Premio fedeltà: 5 vittorie raggiunte!</p>' : '' });
@@ -518,6 +519,7 @@ const App = (() => {
       p1: { name: S.enemy, hero: S.hero, level: S.level, portrait: S.boss ? '😈' : null, deck: Save.enemyDeck(S.factions, S.size, S.maxR, S.lv), isAI: true,
         difficulty: i < 2 ? 'easy' : i < 6 ? 'normal' : 'hard', hpBonus: S.hpBonus || 0 },
       rows: map.rows || 2,
+      bg: ['battle-' + map.id, 'battle-m0'],
     }, (res) => {
       const out = Save.campaignResult(st.mapIdx, i, res.winner === 0);
       const next = out.won && i + 1 < 10 ? () => { st.selStage = i + 1; startCampaign(i + 1); } : null;
@@ -570,6 +572,7 @@ const App = (() => {
       p0: { name: 'Giocatore 1', hero: st.hs[0], level: 5, deck: deck(st.hs[0]) },
       p1: { name: 'Giocatore 2', hero: st.hs[1], level: 5, deck: deck(st.hs[1]) },
       rows: 2,
+      bg: ['battle-m0'],
     }, (res) => {
       const w = res.winner;
       overlay(`<div class="result win"><div class="result-icon">🏆</div>
@@ -583,7 +586,6 @@ const App = (() => {
   /* ================= REGOLE ================= */
   function initRules() {
     $('rules-back').onclick = () => show(st.rulesBack);
-    const kw = Object.keys(KEYWORDS).map(k => `<li><b>${KEYWORDS[k].icon} ${KEYWORDS[k].name}</b>: ${KEYWORDS[k].desc}</li>`).join('');
     const fac = FACTION_ORDER.map(k => `<li><b>${FACTIONS[k].icon} ${FACTIONS[k].name}</b> (eroe: ${HEROES[k].portrait} ${HEROES[k].name}): ${FACTIONS[k].desc}</li>`).join('');
     $('rules-body').innerHTML = `
       <h3>🎯 Obiettivo</h3><p>Porta a zero la salute dell'eroe avversario.</p>
@@ -598,7 +600,7 @@ const App = (() => {
         <li>Ogni riga ha <b>10 caselle</b>: le prime 5 sono la tua metà campo, le altre 5 quella del nemico. La prima campagna si gioca su <b>2 righe</b>; più avanti il campo si allarga a 4.</li>
         <li>I fanti avanzano di <b>2 caselle</b> per turno, la cavalleria e le creature <b>Rapide</b> di <b>3</b>. Chi è bloccato da un alleato prova a passare nella riga accanto.</li>
         <li>Una creatura si ferma appena ha un nemico a tiro: da vicino (mischia, gittata 1) oppure fino a <b>4 caselle</b> per chi attacca a <b>Distanza</b> (5 per catapulte e macchine d'assedio).</li>
-        <li>Chi arriva in fondo alla riga colpisce l'<b>eroe nemico</b>. In mischia il bersaglio <b>contrattacca</b>, da lontano no.</li>
+        <li>Chi arriva in fondo alla riga colpisce l'<b>eroe nemico</b>. Rispondono agli attacchi solo le creature con <b>Contrattacco</b>.</li>
         <li><b>Le carte non tornano</b>: il mazzo si esaurisce e le creature morte sono perse per tutta la battaglia, per te e per il nemico. Se entrambi restano senza forze, vince chi ha più salute.</li>
       </ul>
       <h3>⭐ Livelli e rarità delle carte</h3>
@@ -616,7 +618,9 @@ const App = (() => {
         <li><b>Campo d'Allenamento</b>: duelli per esperienza e qualche moneta, con un premio ogni ${TRAINING_BONUS_EVERY} vittorie.</li>
         <li><b>Campagna</b>: 10 sfide con un boss finale. Ogni sfida superata dà monete, esperienza e una carta speciale.</li>
       </ul>
-      <h3>✨ Parole chiave</h3><ul>${kw}</ul>
+      <h3>✨ Abilità</h3>
+      <p>Una creatura può non avere abilità oppure averne più di una: le combinazioni la rendono più o meno forte. Le abilità con un numero (per esempio Armatura 1) crescono di 1 al livello ★★★. Ogni razza ha le sue abilità tipiche: i Non-morti si rianimano, gli Angeli infliggono danni sacri che impediscono la rianimazione, i Draghi volano e colpiscono ad area.</p>
+      ${['Attacco', 'Difesa', 'Movimento', 'Potenziamento', 'Stati'].map(g => `<h4>${g}</h4><ul>${Object.keys(KEYWORDS).filter(k => KEYWORDS[k].group === g).map(k => `<li><b>${KEYWORDS[k].icon} ${KEYWORDS[k].name}${KEYWORDS[k].valued ? ' N' : ''}</b>: ${KEYWORDS[k].desc}</li>`).join('')}</ul>`).join('')}
       <h3>🏰 Fazioni ed eroi</h3><ul>${fac}</ul>
       <h3>🖱️ Comandi</h3>
       <ul><li>Trascina una carta dalla mano a una casella verde, oppure cliccala e poi clicca la casella.</li>

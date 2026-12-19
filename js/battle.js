@@ -24,6 +24,10 @@ const Battle = (() => {
     hideTip(); infoKey = null;
     App.show('battle');
     $('screen-battle').style.setProperty('--rows', G.rows);
+    const bg = (gameCfg.bg || []).map(id => R.mapImage(id)).find(Boolean);
+    const battleEl = document.querySelector('#screen-battle .battle');
+    battleEl.classList.toggle('has-bg', !!bg);
+    battleEl.style.backgroundImage = bg ? `url('${bg}')` : '';
     render();
     afterTurnStart();
   }
@@ -263,10 +267,15 @@ const Battle = (() => {
         case 'shield': setTimeout(() => floater(rectFor(e.ref, snap), '🔰 Parato!', 'buff'), delay); break;
         case 'shieldUp': setTimeout(() => pulse(e.ref, 'glow'), delay); break;
         case 'freeze': setTimeout(() => floater(rectFor(e.ref, snap), '❄️', 'freeze'), delay); break;
-        case 'frozenSkip': floater(rectFor(e.ref, snap), '❄️ congelata', 'freeze'); dur = Math.max(dur, 250); break;
-        case 'poison': setTimeout(() => floater(rectFor(e.ref, snap), '☠️', 'dmg'), delay + 100); break;
+        case 'frozenSkip': floater(rectFor(e.ref, snap), '💫 bloccata', 'freeze'); dur = Math.max(dur, 250); break;
+        case 'poison': setTimeout(() => floater(rectFor(e.ref, snap), '☠️ Avvelenata', 'dmg'), delay + 100); break;
         case 'death': setTimeout(() => floater(snap[e.ref] || rectFor(e.ref, snap), '💥', 'death'), delay + 120); dur = Math.max(dur, delay + 300); break;
         case 'summon': pulse(e.ref, 'spawn'); dur = Math.max(dur, 250); break;
+        case 'martyr': setTimeout(() => { floater(rectFor(e.ref, snap), '✝️ Martire', 'buff'); pulse(e.ref, 'glow'); }, delay); break;
+        case 'armor': setTimeout(() => floater(rectFor(e.ref, snap), '🛡️ Assorbito', 'buff'), delay); break;
+        case 'sunder': setTimeout(() => floater(rectFor(e.ref, snap), '🔨 Armatura spezzata', 'dmg'), delay); break;
+        case 'poisonTick': floater(rectFor(e.ref, snap), '☠️', 'dmg'); dur = Math.max(dur, 300); break;
+        case 'reanimate': setTimeout(() => { floater(rectFor(e.ref, snap), '⚱️ Rianimata!', 'heal'); pulse(e.ref, 'spawn'); }, delay + 150); dur = Math.max(dur, delay + 450); break;
         case 'burn': if (e.pi === viewer) toast(`Mano piena: ${getCard(e.id).name} è stata scartata.`); break;
       }
     }

@@ -6,35 +6,63 @@
    ========================================================== */
 
 const KEYWORDS = {
-  rapido:   { name: 'Rapido',   icon: '⚡', desc: 'Avanza di 3 caselle per turno invece di 2 (come la cavalleria).' },
-  distanza: { name: 'Distanza', icon: '🏹', desc: 'Si ferma appena un nemico è a tiro (4 caselle) e lo colpisce da lontano, senza subire contrattacco.' },
-  volare:   { name: 'Volare',   icon: '☁️', desc: 'Vola sopra le altre creature: quando avanza non viene bloccata.' },
-  scudo:    { name: 'Scudo',    icon: '🔰', desc: 'Il primo danno subito viene annullato.' },
-  vampiro:  { name: 'Vampiro',  icon: '🩸', desc: 'I danni che infligge curano il tuo eroe.' },
-  veleno:   { name: 'Veleno',   icon: '☠️', desc: 'Distrugge qualsiasi creatura a cui infligge danni.' },
-  furia:    { name: 'Furia',    icon: '💢', desc: 'Attacca due volte nel suo turno.' },
-  rigenera: { name: 'Rigenera', icon: '💚', desc: 'All\'inizio del tuo turno recupera 2 salute.' },
-  muro:     { name: 'Muro',     icon: '🧱', desc: 'Non si muove: resta dove la schieri e colpisce solo chi arriva a tiro.' },
-  vigilanza:{ name: 'Vigilanza',icon: '👁️', desc: 'Attacca anche i nemici accanto a sé (dietro o nelle righe vicine), preferendoli.' },
-  rianima:  { name: 'Rianima',  icon: '⚱️', desc: 'La prima volta che muore torna in vita con un terzo della sua salute.' },
-  armatura: { name: 'Armatura', icon: '🛡️', desc: 'Ogni danno che subisce viene ridotto di N.', valued: true },
-  eroico:   { name: 'Eroico',   icon: '🎖️', desc: 'Ogni volta che attacca, il suo attacco aumenta di N per il resto della battaglia.', valued: true },
-  cura:     { name: 'Cura',     icon: '✚',  desc: 'All\'inizio del tuo turno cura N salute alla tua creatura più ferita.', valued: true },
+  /* attacco e danno */
+  fendente:     { name: 'Fendente',       icon: '🪓', group: 'Attacco', desc: 'Colpisce insieme fino a tre nemici in un\'area frontale 1×3: il bersaglio e chi gli sta sopra e sotto.' },
+  contrattacco: { name: 'Contrattacco',   icon: '↩️', group: 'Attacco', desc: 'Quando un nemico la attacca da dentro il suo raggio d\'azione, risponde subito con un attacco.' },
+  perforazione: { name: 'Perforazione',   icon: '📌', group: 'Attacco', desc: 'I suoi danni ignorano completamente l\'Armatura del bersaglio.' },
+  spezza:       { name: 'Spezza-armatura',icon: '🔨', group: 'Attacco', desc: 'Annulla l\'Armatura del bersaglio colpito e gli impedisce di rianimarsi.' },
+  distanza:     { name: 'Distanza',       icon: '🏹', group: 'Attacco', desc: 'Si ferma appena un nemico è a tiro (4 caselle, 5 per le macchine d\'assedio) e lo colpisce da lontano.' },
+  furia:        { name: 'Furia',          icon: '💢', group: 'Attacco', desc: 'Attacca due volte nel suo turno.' },
+  /* difesa e sopravvivenza */
+  armatura:     { name: 'Armatura',       icon: '🛡️', group: 'Difesa', desc: 'Ogni danno che subisce viene ridotto di N.', valued: true },
+  martire:      { name: 'Martire',        icon: '✝️', group: 'Difesa', desc: 'Assorbe al posto loro tutti i danni destinati alle creature alleate accanto a sé e al suo eroe, se gli è vicino.' },
+  vigilanza:    { name: 'Vigilanza',      icon: '👁️', group: 'Difesa', desc: 'Può attaccare qualsiasi nemico nelle caselle accanto, dando priorità a quelli alle sue spalle.' },
+  rigenera:     { name: 'Rigenerazione',  icon: '💚', group: 'Difesa', desc: 'All\'inizio del tuo turno recupera N salute.', valued: true },
+  vampiro:      { name: 'Vampirismo',     icon: '🩸', group: 'Difesa', desc: 'Si cura della stessa quantità di danni che infligge in combattimento.' },
+  scudo:        { name: 'Scudo',          icon: '🔰', group: 'Difesa', desc: 'Il primo danno subito viene annullato.' },
+  cura:         { name: 'Cura',           icon: '✚',  group: 'Difesa', desc: 'All\'inizio del tuo turno cura N salute alla tua creatura più ferita.', valued: true },
+  /* movimento e posizionamento */
+  volare:       { name: 'Volare',         icon: '☁️', group: 'Movimento', desc: 'Sorvola le unità di terra: non viene bloccata da loro e punta ai nemici volanti e all\'eroe. Solo altre unità volanti possono fermarla.' },
+  carica:       { name: 'Carica',         icon: '🐎', group: 'Movimento', desc: 'Per ogni 2 caselle percorse prima di attaccare, il colpo successivo ha +N attacco.', valued: true },
+  rapido:       { name: 'Rapido',         icon: '⚡', group: 'Movimento', desc: 'Avanza di 3 caselle per turno invece di 2.' },
+  muro:         { name: 'Muro',           icon: '🧱', group: 'Movimento', desc: 'Non si muove: resta dove la schieri e colpisce solo chi arriva a tiro.' },
+  /* potenziamento e stati alterati */
+  eroico:       { name: 'Eroico',         icon: '🎖️', group: 'Potenziamento', desc: 'Ogni volta che infligge danno guadagna +N attacco per il resto della battaglia.', valued: true },
+  rabbia:       { name: 'Rabbia',         icon: '😡', group: 'Potenziamento', desc: 'Ogni volta che subisce danno guadagna +N attacco per il resto della battaglia.', valued: true },
+  veleno:       { name: 'Veleno',         icon: '☠️', group: 'Stati', desc: 'Avvelena chi colpisce: il bersaglio subisce N danni all\'inizio di ogni turno del suo proprietario.', valued: true },
+  stordimento:  { name: 'Stordimento',    icon: '💫', group: 'Stati', desc: 'Chi viene colpito resta bloccato per N turni: non si muove e non attacca.', valued: true },
+  rianima:      { name: 'Rianimazione',   icon: '⚱️', group: 'Stati', desc: 'La prima volta che muore torna in campo con un terzo della salute, a meno che sia uccisa da danni sacri (Angeli) o colpita da Spezza-armatura.' },
 };
-/* abilità con valore (Armatura N, Eroico N, Cura N) e parole chiave extra in stile Rise of Mythos */
-const EXTRA_ABILITIES = {
-  hu_guardia: { ab: { armatura: 1 }, kw: ['vigilanza'] }, hu_paladino: { ab: { armatura: 1 } }, hu_re: { ab: { armatura: 2 } },
-  hu_fante: { kw: ['vigilanza'] }, hu_cavaliere: { ab: { eroico: 1 } }, hu_cavalleria: { ab: { eroico: 1 } }, hu_maestro: { ab: { eroico: 1 } },
-  hu_frate: { ab: { cura: 1 } }, hu_sacerdotessa: { ab: { cura: 2 } }, hu_scudiero: { ab: { armatura: 1 } },
-  el_druida: { ab: { cura: 1 } }, el_ent: { ab: { armatura: 1 }, kw: ['vigilanza'] }, el_danzatrice: { ab: { eroico: 1 } }, el_unicorno: { ab: { cura: 1 } },
-  un_scheletro: { kw: ['rianima'] }, un_mummia: { ab: { armatura: 1 }, kw: ['rianima'] },
-  un_abominio: { kw: ['rianima'] }, un_drago: { kw: ['rianima'] }, un_morghul: { kw: ['rianima'] }, un_cavaliere: { kw: ['vigilanza'] },
-  go_scudato: { ab: { armatura: 1 } }, go_lanciere: { kw: ['vigilanza'] }, go_berserker: { ab: { eroico: 1 } }, go_sciamano: { ab: { cura: 1 } },
-  dr_corazzata: { ab: { armatura: 2 } }, dr_guardiano: { ab: { armatura: 1 } }, dr_custode: { ab: { armatura: 1 } }, dr_idra: { ab: { eroico: 1 } },
-  dr_sacerdote: { ab: { cura: 1 } }, dr_cavaliere: { kw: ['vigilanza'] },
-  an_novizia: { ab: { cura: 1 } }, an_angelo: { ab: { cura: 2 } }, an_oracolo: { ab: { cura: 2 } }, an_monaco: { ab: { armatura: 1 } },
-  an_lanciere: { kw: ['vigilanza'] }, an_guardiano: { kw: ['vigilanza'] }, an_paladino: { kw: ['vigilanza'] }, an_vendicatore: { ab: { eroico: 1 } },
+/* abilità per creatura: si sommano a quelle di base. "nome" oppure "nome:N" per i valori */
+const ABILITY_SPEC = {
+  // UMANI: disciplina, armature, contrattacco, cavalleria che carica
+  hu_fante: 'vigilanza,contrattacco', hu_scudiero: 'armatura:1', hu_guardia: 'armatura:1,vigilanza,contrattacco', hu_balestriere: 'perforazione',
+  hu_cavaliere: 'carica:1', hu_cavalleria: 'carica:2', hu_paladino: 'armatura:1,martire', hu_maestro: 'fendente,eroico:1', hu_inquisitore: 'spezza',
+  hu_grifone: 'carica:1', hu_generale: 'contrattacco', hu_re: 'armatura:2,martire,contrattacco', hu_capitano: 'contrattacco', hu_catapulta: 'fendente',
+  hu_frate: 'cura:1', hu_sacerdotessa: 'cura:2', hu_mercenario: 'carica:1',
+  // ELFI: frecce che perforano, rigenerazione, bestie
+  el_arciere: 'perforazione', el_cacciatrice: 'perforazione', el_lunare: 'perforazione', el_arbusto: 'rigenera:2', el_ent: 'armatura:1,vigilanza,rigenera:2',
+  el_ancestrale: 'armatura:1,rigenera:3', el_druida: 'cura:1', el_unicorno: 'cura:1,carica:1', el_pantera: 'carica:1', el_danzatrice: 'eroico:1',
+  el_veggente: 'stordimento:1', el_lupo: 'rabbia:1', el_cinghiale: 'carica:1',
+  // NON-MORTI: rianimazione, veleno, vampirismo
+  un_scheletro: 'rianima', un_ratto: 'veleno:2', un_zombie: 'rianima', un_pipistrello: '', un_ghoul: 'rabbia:1,rianima', un_mummia: 'armatura:1,rianima',
+  un_strega: 'veleno:2', un_cavaliere: 'vigilanza', un_abominio: 'rianima,fendente', un_drago: 'rianima', un_mietitore: 'veleno:2,fendente',
+  un_morghul: 'rianima', un_lich: 'stordimento:1', un_negromante: '',
+  // GOBLIN: rabbia, veleno, armi rozze ad area
+  go_cavalcalupi: 'carica:1', go_alchimista: 'veleno:1', go_berserker: 'rabbia:1', go_ogre: 'fendente', go_troll: 'rigenera:2',
+  go_assedio: 'spezza,fendente', go_scudato: 'armatura:1', go_lanciere: 'vigilanza,contrattacco', go_razzo: 'carica:1', go_catapulta: 'fendente',
+  go_sciamano: 'cura:1', go_gigante: 'armatura:2,fendente', go_bombarolo: 'rabbia:1',
+  // DRAGHI: volo, fendenti di fuoco, scaglie corazzate
+  dr_salamandra: 'rabbia:1', dr_viverna: 'veleno:1', dr_custode: 'armatura:1,contrattacco', dr_serpe: 'veleno:1', dr_cavaliere: 'vigilanza,carica:1',
+  dr_drake: 'rabbia:1', dr_corazzata: 'armatura:2', dr_soffiafuoco: 'perforazione', dr_guardiano: 'armatura:1,martire', dr_cacciatore: 'spezza',
+  dr_rosso: 'fendente', dr_ghiaccio: 'stordimento:1', dr_idra: 'fendente,rabbia:1', dr_nero: 'perforazione', dr_ignivar: 'fendente,perforazione',
+  dr_madre: 'armatura:1', dr_sacerdote: 'cura:1',
+  // ANGELI: martiri, contrattacco, armi sacre (i loro danni impediscono la rianimazione)
+  an_lanciere: 'vigilanza,contrattacco', an_arciere: 'perforazione', an_pegaso: 'carica:1', an_guardiano: 'vigilanza,martire', an_spada: 'spezza',
+  an_monaco: 'armatura:1,contrattacco', an_valchiria: 'carica:1', an_angelo: 'cura:2', an_paladino: 'vigilanza,martire', an_giudice: 'spezza',
+  an_vendicatore: 'eroico:1', an_arcangelo: 'contrattacco', an_oracolo: 'cura:2', an_seraphiel: 'martire', an_alba: 'eroico:1', an_novizia: 'cura:1',
 };
+const VALUED = Object.keys(KEYWORDS).filter(k => KEYWORDS[k].valued);
 
 const RARITIES = {
   common: { name: 'Comune',  color: '#4fc46a', price: 30,  sell: 6,   weight: 66 },
@@ -108,19 +136,19 @@ add('umani', [
 
 /* ---- ELFI ---- */
 add('elfi', [
-  ['el_sentinella', 'Sentinella Elfica',    'common', 1, 1, 2, '🏹', ['distanza']],
-  ['el_lupo',       'Lupo del Bosco',       'common', 2, 3, 3, '🐺'],
+  ['el_sentinella', 'Sentinella Elfica',    'common', 1, 1, 1, '🏹', ['distanza']],
+  ['el_lupo',       'Lupo del Bosco',       'common', 2, 3, 2, '🐺'],
   ['el_druida',     'Druido Novizio',       'common', 2, 1, 3, '🧝', [], { play: [heal(2, 'hero')] }],
-  ['el_arciere',    'Arciere Silvano',      'common', 2, 2, 2, '🍃', ['distanza']],
+  ['el_arciere',    'Arciere Silvano',      'common', 2, 2, 1, '🍃', ['distanza']],
   ['el_cinghiale',  'Cinghiale Selvatico',  'common', 2, 3, 1, '🐗', ['rapido']],
-  ['el_falco',      'Falco Messaggero',     'common', 2, 2, 2, '🦅', ['volare']],
+  ['el_falco',      'Falco Messaggero',     'common', 2, 2, 1, '🦅', ['volare']],
   ['el_arbusto',    'Arbusto Vivente',      'common', 3, 3, 4, '🌳', ['rigenera']],
-  ['el_cacciatrice','Cacciatrice',          'common', 3, 3, 3, '🧝‍♀️', ['distanza']],
-  ['el_cervo',      'Cervo Bianco',         'common', 4, 3, 5, '🦌', [], { play: [heal(2, 'allFriendlyUnits')] }],
-  ['el_orso',       'Orso Bruno',           'common', 4, 4, 5, '🐻'],
+  ['el_cacciatrice','Cacciatrice',          'common', 3, 3, 2, '🧝‍♀️', ['distanza']],
+  ['el_cervo',      'Cervo Bianco',         'common', 4, 3, 4, '🦌', [], { play: [heal(2, 'allFriendlyUnits')] }],
+  ['el_orso',       'Orso Bruno',           'common', 4, 4, 4, '🐻'],
   ['el_driade',     'Driade',               'normal', 3, 2, 3, '🧚', [], { play: [buff(1, 1, 'adjacent')] }],
   ['el_ent',        'Guardiano Ent',        'normal', 5, 3, 7, '🌲', ['rigenera']],
-  ['el_pantera',    'Pantera d\'Ombra',     'normal', 3, 4, 3, '🐆', ['rapido']],
+  ['el_pantera',    'Pantera d\'Ombra',     'normal', 3, 4, 2, '🐆', ['rapido']],
   ['el_veggente',   'Veggente della Luna',  'normal', 4, 2, 4, '🌙', ['distanza'], { play: [drawN(1)] }],
   ['el_unicorno',   'Unicorno',             'normal', 5, 4, 5, '🐎', [], { play: [heal(4, 'hero')] }],
   ['el_custode',    'Custode degli Spiriti','normal', 4, 3, 3, '🌿', [], { play: [summon('el_tok_spirito')] }],
@@ -138,26 +166,26 @@ add('elfi', [
 
 /* ---- NON-MORTI ---- */
 add('nonmorti', [
-  ['un_scheletro',  'Scheletro',            'common', 1, 2, 1, '💀'],
+  ['un_scheletro',  'Scheletro',            'common', 1, 2, 2, '💀'],
   ['un_ratto',      'Ratto della Peste',    'common', 1, 1, 1, '🐀', ['veleno']],
-  ['un_corvo',      'Corvo Nero',           'common', 1, 1, 1, '🐦', ['volare']],
-  ['un_zombie',     'Zombie',               'common', 2, 2, 3, '🧟'],
-  ['un_pipistrello','Pipistrello',          'common', 2, 2, 1, '🦇', ['volare'], { up3: ['vampiro'] }],
-  ['un_cadavere',   'Cadavere Esplosivo',   'common', 2, 1, 2, '🤢', [], { death: [dmg(2, 'randomEnemy')] }],
-  ['un_ghoul',      'Ghoul Affamato',       'common', 3, 3, 2, '🧟‍♂️', ['vampiro']],
-  ['un_arciere',    'Arciere d\'Osso',      'common', 3, 2, 2, '🦴', ['distanza']],
-  ['un_spettro',    'Spettro',              'common', 3, 3, 2, '👻', ['volare']],
-  ['un_mummia',     'Mummia',               'common', 4, 3, 6, '🧟‍♀️'],
-  ['un_negromante', 'Negromante',           'normal', 4, 2, 4, '🧙‍♂️', [], { play: [summon('un_tok_scheletro', 2)] }],
-  ['un_strega',     'Strega delle Ossa',    'normal', 3, 1, 3, '🧙‍♀️', ['distanza', 'veleno']],
-  ['un_cavaliere',  'Cavaliere della Morte','normal', 5, 5, 4, '🏴', ['vampiro']],
-  ['un_banshee',    'Banshee',              'normal', 4, 3, 3, '😱', ['volare'], { play: [freeze('randomEnemyUnit')] }],
+  ['un_corvo',      'Corvo Nero',           'common', 1, 1, 2, '🐦', ['volare']],
+  ['un_zombie',     'Zombie',               'common', 2, 2, 4, '🧟'],
+  ['un_pipistrello','Pipistrello',          'common', 2, 2, 2, '🦇', ['volare'], { up3: ['vampiro'] }],
+  ['un_cadavere',   'Cadavere Esplosivo',   'common', 2, 1, 3, '🤢', [], { death: [dmg(2, 'randomEnemy')] }],
+  ['un_ghoul',      'Ghoul Affamato',       'common', 3, 3, 3, '🧟‍♂️', ['vampiro']],
+  ['un_arciere',    'Arciere d\'Osso',      'common', 3, 2, 3, '🦴', ['distanza']],
+  ['un_spettro',    'Spettro',              'common', 3, 3, 3, '👻', ['volare']],
+  ['un_mummia',     'Mummia',               'common', 4, 3, 7, '🧟‍♀️'],
+  ['un_negromante', 'Negromante',           'normal', 4, 2, 5, '🧙‍♂️', [], { play: [summon('un_tok_scheletro', 2)] }],
+  ['un_strega',     'Strega delle Ossa',    'normal', 3, 1, 4, '🧙‍♀️', ['distanza', 'veleno']],
+  ['un_cavaliere',  'Cavaliere della Morte','normal', 5, 5, 5, '🏴', ['vampiro']],
+  ['un_banshee',    'Banshee',              'normal', 4, 3, 4, '😱', ['volare'], { play: [freeze('randomEnemyUnit')] }],
   ['un_abominio',   'Abominio',             'normal', 6, 6, 7, '🧌', [], { death: [summon('un_tok_scheletro', 2)] }],
-  ['un_vampiro',    'Vampiro Novizio',      'normal', 3, 3, 3, '🧛', ['vampiro']],
+  ['un_vampiro',    'Vampiro Novizio',      'normal', 3, 3, 4, '🧛', ['vampiro']],
   ['un_lich',       'Lich',                 'rare',   6, 4, 6, '☠️', ['distanza'], { play: [dmg(3, 'enemyHero'), heal(3, 'hero')] }],
   ['un_conte',      'Conte Vampiro',        'rare',   5, 4, 5, '🧛‍♂️', ['vampiro', 'volare']],
   ['un_drago',      'Drago d\'Osso',        'rare',   7, 6, 6, '🦖', ['volare'], { death: [summon('un_tok_scheletro', 2)] }],
-  ['un_mietitore',  'Mietitore',            'rare',   5, 5, 3, '⚰️', ['veleno']],
+  ['un_mietitore',  'Mietitore',            'rare',   5, 5, 4, '⚰️', ['veleno']],
   ['un_morghul',    'Lord Mor\'ghul',       'unique', 8, 7, 7, '😈', ['vampiro'], { play: [destroy('randomEnemyUnit')] }],
   ['un_regina',     'Regina delle Anime',   'unique', 7, 5, 6, '👰', [], { play: [dmg(2, 'allEnemies'), heal(4, 'hero')] }],
 ]);
@@ -256,11 +284,20 @@ CARD_MAP.cristallo = { id: 'cristallo', name: 'Cristallo di Mana', type: 'spell'
   effects: [{ t: 'mana', n: 1 }], text: 'Ottieni 1 mana solo per questo turno.', collectible: false, token: true };
 CARDS.push(CARD_MAP.cristallo);
 
-Object.keys(EXTRA_ABILITIES).forEach(id => {
-  const c = CARD_MAP[id], x = EXTRA_ABILITIES[id];
-  if (!c) return;
-  if (x.ab) c.ab = Object.assign({}, c.ab || {}, x.ab);
-  if (x.kw) x.kw.forEach(k => { if (c.kw.indexOf(k) === -1) c.kw.push(k); });
+/* normalizza: le abilità con valore vanno in c.ab, le altre in c.kw */
+CARDS.forEach(c => {
+  if (c.type !== 'creature') return;
+  c.ab = c.ab || {};
+  if (c.kw.indexOf('rigenera') !== -1) c.ab.rigenera = 2;
+  if (c.kw.indexOf('veleno') !== -1) c.ab.veleno = 1;
+  c.kw = c.kw.filter(k => VALUED.indexOf(k) === -1);
+  (ABILITY_SPEC[c.id] || '').split(',').filter(Boolean).forEach(tok => {
+    const [k, v] = tok.split(':');
+    if (!KEYWORDS[k]) throw new Error('abilità sconosciuta ' + k);
+    if (KEYWORDS[k].valued) c.ab[k] = +v || 1;
+    else if (c.kw.indexOf(k) === -1) c.kw.push(k);
+  });
+  if (c.up3) c.up3 = c.up3.filter(k => VALUED.indexOf(k) === -1);
 });
 const COLLECTIBLE = CARDS.filter(c => c.collectible);
 function getCard(id) { return CARD_MAP[id]; }
@@ -294,7 +331,7 @@ function cardStats(id, lvl) {
   const speed = kw.indexOf('muro') !== -1 ? 0 : (kw.indexOf('rapido') !== -1 ? 3 : 2);
   const range = kw.indexOf('distanza') !== -1 ? (c.range || 4) : 1;
   const ab = {};
-  Object.keys(c.ab || {}).forEach(k => { ab[k] = c.ab[k] + (lvl >= 3 ? 1 : 0); });
+  Object.keys(c.ab || {}).forEach(k => { ab[k] = c.ab[k] + (lvl >= 3 && k !== 'stordimento' ? 1 : 0); });
   const s = { atk, hp, kw, ab, speed, range, play: scaleEffects(c.play, lvl), death: scaleEffects(c.death, lvl), turn: scaleEffects(c.turn, lvl) };
   _statCache[key] = s;
   s.text = c.type === 'creature' ? effectsText(s, c.faction) : c.text;
@@ -394,12 +431,12 @@ const HEROES = {
     desc: 'Ruba la vita ai nemici e trae forza dalla morte dei suoi.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Risucchio', icon: '🩸', ranks: [
-        { cost: 2, target: 'enemyUnit', effects: [dmg(1, 'target'), heal(1, 'hero')] },
-        { cost: 2, target: 'enemyUnit', effects: [dmg(2, 'target'), heal(2, 'hero')] }] },
-      { lvl: 3, type: 'allyDeath', name: 'Raccolto di Anime', icon: '👻', ranks: [
+        { cost: 1, target: 'enemyUnit', effects: [dmg(1, 'target'), heal(2, 'hero')] },
+        { cost: 1, target: 'enemyUnit', effects: [dmg(2, 'target'), heal(2, 'hero')] }] },
+      { lvl: 3, type: 'summonBuff', name: 'Morso Gelido', icon: '🦷', ranks: [
+        { atk: 1, hp: 1 }, { atk: 1, hp: 2 }, { atk: 1, hp: 2, kw: ['vampiro'] }] },
+      { lvl: 6, type: 'allyDeath', name: 'Raccolto di Anime', icon: '👻', ranks: [
         { effects: [heal(2, 'hero')] }, { effects: [heal(2, 'hero'), dmg(1, 'randomEnemy')] }, { effects: [heal(2, 'hero'), summon('un_tok_scheletro', 1)] }] },
-      { lvl: 6, type: 'summonBuff', name: 'Morso Gelido', icon: '🦷', ranks: [
-        { atk: 1, hp: 0 }, { atk: 1, hp: 1 }, { atk: 1, hp: 1, kw: ['vampiro'] }] },
       { lvl: 9, type: 'ultimate', name: 'Mietitura', icon: '⚰️', ranks: [
         { cost: 6, target: 'enemyUnit', effects: [destroy('target')] },
         { cost: 4, target: 'enemyUnit', effects: [destroy('target'), heal(4, 'hero')] }] },
@@ -426,8 +463,8 @@ const HEROES = {
     desc: 'Lento ma devastante: scaglie robuste e un drago antico come asso.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Soffio di Fuoco', icon: '🔥', ranks: [
-        { cost: 2, target: 'enemyUnit', effects: [dmg(2, 'target')] },
-        { cost: 2, target: 'enemyUnit', effects: [dmg(3, 'target')] }] },
+        { cost: 1, target: 'enemyUnit', effects: [dmg(2, 'target')] },
+        { cost: 1, target: 'enemyUnit', effects: [dmg(3, 'target')] }] },
       { lvl: 3, type: 'summonBuff', name: 'Scaglie d\'Acciaio', icon: '🐉', ranks: [
         { atk: 0, hp: 1 }, { atk: 0, hp: 2 }, { atk: 1, hp: 2 }] },
       { lvl: 6, type: 'battleStart', name: 'Tesoro del Drago', icon: '💎', ranks: [
@@ -442,8 +479,8 @@ const HEROES = {
     desc: 'Cure continue e scudi divini: difficile da abbattere.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Luce Sacra', icon: '✨', ranks: [
-        { cost: 2, target: 'friendlyUnit', effects: [heal(4, 'target'), shield('target')] },
-        { cost: 2, target: 'friendlyUnit', effects: [heal(6, 'target'), shield('target'), buff(1, 0, 'target')] }] },
+        { cost: 1, target: 'friendlyUnit', effects: [heal(3, 'target'), shield('target')] },
+        { cost: 1, target: 'friendlyUnit', effects: [heal(5, 'target'), shield('target'), buff(1, 0, 'target')] }] },
       { lvl: 3, type: 'summonBuff', name: 'Benedizione', icon: '🔰', ranks: [
         { atk: 0, hp: 1 }, { atk: 1, hp: 1 }, { atk: 1, hp: 2 }] },
       { lvl: 6, type: 'turnStart', name: 'Aura Celeste', icon: '🌤️', ranks: [
