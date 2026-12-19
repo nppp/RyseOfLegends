@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: sale di 0.1 a ogni modifica pubblicata */
-const GAME_VERSION = '1.8';
+const GAME_VERSION = '1.9';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -389,7 +389,10 @@ function effectsText(s, fac) {
 const ABILITY_RANK_LEVELS = { 1: [1, 2], 3: [3, 4, 5], 6: [6, 7, 8], 9: [9, 10] };
 const HERO_MAX_LEVEL = 10;
 function heroHp(level) { return 20 + 2 * (level - 1); }
-function xpForLevel(level) { return 100 * level; }   // esperienza per passare da level a level+1
+/* esperienza per passare da level a level+1: si cresce lentamente, il livello 10 arriva verso la fine della mappa 5-6
+   (totale per il livello 10: 12.700; dopo la prima mappa si è circa al livello 3) */
+const XP_TABLE = [0, 300, 500, 800, 1100, 1400, 1700, 2000, 2300, 2600];
+function xpForLevel(level) { return XP_TABLE[level] || 3000; }
 
 const HEROES = {
   umani: {

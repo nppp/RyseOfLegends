@@ -27,16 +27,48 @@ const MAPS = [
       { name: 'La Fortezza di Ossa',   enemy: 'Lord Mor\'ghul',      hero: 'nonmorti', level: 6, factions: ['nonmorti'],           size: 20, maxR: 'unique', lv: [.35, .5, .15], reward: { id: 'un_conte', lvl: 1 }, x: 825, y: 115, icon: '🏰', boss: true, hpBonus: 6 },
     ],
   },
+  {
+    id: 'm1', name: 'Le Isole Cineree', subtitle: 'Mappa II', rows: 4,
+    story: 'Un arcipelago di cenere e lava, dove i goblin forgiano armi per i draghi. Sul vulcano più alto, nella Fortezza Nera, regna Ignivar il Tiranno. Qui si combatte su 4 righe.',
+    stages: [
+      { name: 'L\'Approdo di Cenere',   enemy: 'Contrabbandieri',      hero: 'goblin',   level: 2, factions: ['goblin'],             size: 14, maxR: 'normal', lv: [.8, .2, 0], reward: { id: 'dr_drake', lvl: 1 }, x: 90, y: 538, icon: '⚓' },
+      { name: 'Il Ponte di Corda',      enemy: 'Coboldi del Ponte',    hero: 'draghi',   level: 2, factions: ['draghi'],             size: 14, maxR: 'normal', lv: [.8, .2, 0], reward: { id: 'sp_gelo', lvl: 1 }, x: 260, y: 442, icon: '🌉' },
+      { name: 'La Foresta Bruciata',    enemy: 'Spiriti delle Ceneri', hero: 'nonmorti', level: 3, factions: ['nonmorti'],           size: 15, maxR: 'normal', lv: [.7, .3, 0], reward: { id: 'go_orco', lvl: 1 }, x: 140, y: 256, icon: '🔥' },
+      { name: 'Il Cratere Fumante',     enemy: 'Sciamani del Fuoco',   hero: 'goblin',   level: 3, factions: ['goblin', 'draghi'],   size: 15, maxR: 'rare',   lv: [.7, .3, 0], reward: { id: 'dr_viverna', lvl: 1 }, x: 300, y: 186, icon: '🌋' },
+      { name: 'Il Villaggio dei Fabbri',enemy: 'Mastro Forgiaferro',   hero: 'umani',    level: 3, factions: ['umani', 'goblin'],    size: 16, maxR: 'rare',   lv: [.6, .35, .05], reward: { id: 'sp_cacciatore', lvl: 1 }, x: 420, y: 346, icon: '⚒️' },
+      { name: 'Il Fiume di Lava',       enemy: 'Salamandre Giganti',   hero: 'draghi',   level: 4, factions: ['draghi'],             size: 16, maxR: 'rare',   lv: [.6, .35, .05], reward: { id: 'dr_guardiano', lvl: 2 }, x: 510, y: 416, icon: '🌊' },
+      { name: 'La Grotta di Ossidiana', enemy: 'Il Re dei Troll',      hero: 'goblin',   level: 4, factions: ['goblin', 'nonmorti'], size: 17, maxR: 'rare',   lv: [.55, .35, .1], reward: { id: 'go_troll', lvl: 1 }, x: 700, y: 454, icon: '💎' },
+      { name: 'L\'Isola dei Draghi',    enemy: 'La Nidiata Rossa',     hero: 'draghi',   level: 4, factions: ['draghi'],             size: 18, maxR: 'rare',   lv: [.5, .4, .1], reward: { id: 'dr_fenice', lvl: 1 }, x: 850, y: 346, icon: '🥚' },
+      { name: 'Il Picco del Fuoco',     enemy: 'Il Guardiano del Picco', hero: 'draghi', level: 5, factions: ['draghi', 'goblin'],   size: 19, maxR: 'unique', lv: [.45, .4, .15], reward: { id: 'sp_palla', lvl: 1 }, x: 640, y: 147, icon: '🔥' },
+      { name: 'La Fortezza Nera',       enemy: 'Ignivar il Tiranno',   hero: 'draghi',   level: 6, factions: ['draghi'],             size: 20, maxR: 'unique', lv: [.35, .45, .2], reward: { id: 'dr_antico', lvl: 1 }, x: 830, y: 109, icon: '🏰', boss: true, hpBonus: 8 },
+    ],
+  },
+  {
+    id: 'm2', name: 'Il Deserto di Vetro', subtitle: 'Mappa III', rows: 4,
+    story: 'Dune dorate e foreste di cristallo, sotto un sole che non perdona. Nel Palazzo di Vetro, sul pianoro più alto, la Regina di Vetro comanda un esercito di luce.',
+    stages: [
+      { name: 'La Carovana Perduta',    enemy: 'Predoni delle Dune',   hero: 'goblin',   level: 3, factions: ['goblin', 'umani'],    size: 15, maxR: 'normal', lv: [.7, .3, 0], reward: { id: 'an_valchiria', lvl: 1 }, x: 100, y: 544, icon: '🐪' },
+      { name: 'L\'Oasi delle Palme',     enemy: 'Le Guardie dell\'Oasi', hero: 'elfi',    level: 3, factions: ['elfi'],               size: 15, maxR: 'rare',   lv: [.7, .3, 0], reward: { id: 'sp_scudi', lvl: 1 }, x: 160, y: 384, icon: '🌴' },
+      { name: 'Le Dune Cantanti',       enemy: 'Gli Spiriti del Vento', hero: 'angeli',  level: 4, factions: ['angeli'],             size: 16, maxR: 'rare',   lv: [.6, .35, .05], reward: { id: 'el_pantera', lvl: 1 }, x: 200, y: 205, icon: '🏜️' },
+      { name: 'Le Rovine Sepolte',      enemy: 'Il Faraone Senza Nome', hero: 'nonmorti', level: 4, factions: ['nonmorti'],          size: 16, maxR: 'rare',   lv: [.6, .35, .05], reward: { id: 'an_inquisitore', lvl: 1 }, x: 380, y: 294, icon: '🏛️' },
+      { name: 'Il Canyon Rosso',        enemy: 'I Razziatori del Canyon', hero: 'goblin', level: 5, factions: ['goblin', 'draghi'],  size: 17, maxR: 'rare',   lv: [.55, .35, .1], reward: { id: 'hu_paladino', lvl: 1 }, x: 500, y: 371, icon: '🪨' },
+      { name: 'Il Lago di Sale',        enemy: 'I Cavalieri Bianchi',  hero: 'umani',    level: 5, factions: ['umani', 'angeli'],    size: 17, maxR: 'rare',   lv: [.55, .35, .1], reward: { id: 'el_ent', lvl: 1 }, x: 610, y: 301, icon: '🧂' },
+      { name: 'Il Tempio del Sole',     enemy: 'Il Sommo Sacerdote',   hero: 'angeli',   level: 5, factions: ['angeli'],             size: 18, maxR: 'unique', lv: [.5, .4, .1], reward: { id: 'an_arcangelo', lvl: 1 }, x: 770, y: 486, icon: '☀️' },
+      { name: 'La Foresta di Cristallo',enemy: 'La Custode dei Cristalli', hero: 'elfi', level: 6, factions: ['elfi', 'angeli'],     size: 19, maxR: 'unique', lv: [.45, .4, .15], reward: { id: 'sp_pioggia', lvl: 1 }, x: 880, y: 333, icon: '💠' },
+      { name: 'La Tempesta di Sabbia',  enemy: 'Il Signore delle Tempeste', hero: 'draghi', level: 6, factions: ['draghi', 'angeli'], size: 20, maxR: 'unique', lv: [.4, .45, .15], reward: { id: 'an_leone', lvl: 2 }, x: 590, y: 154, icon: '🌪️' },
+      { name: 'Il Palazzo di Vetro',    enemy: 'La Regina di Vetro',   hero: 'angeli',   level: 7, factions: ['angeli', 'elfi'],     size: 22, maxR: 'unique', lv: [.3, .45, .25], reward: { id: 'an_serafino', lvl: 1 }, x: 870, y: 115, icon: '🏰', boss: true, hpBonus: 10 },
+    ],
+  },
 ];
 /* posizioni (griglia 1000×640) dei 10 luoghi dipinti nelle mappe già pronte delle prossime campagne */
 const FUTURE_MAP_STOPS = {
   m1: [[90, 538], [260, 442], [140, 256], [300, 186], [420, 346], [510, 416], [700, 454], [850, 346], [640, 147], [830, 109]],
   m2: [[100, 544], [160, 384], [200, 205], [380, 294], [500, 371], [610, 301], [770, 486], [880, 333], [590, 154], [870, 115]],
 };
-const FUTURE_MAPS = ['Le Isole Cineree', 'Il Deserto di Vetro', 'Le Cime Celesti', 'La Foresta di Spine', 'Le Paludi Eterne', 'Il Regno Sommerso', 'Le Lande di Brace', 'La Città degli Angeli', 'Il Trono dei Miti'];
+const FUTURE_MAPS = ['Le Cime Celesti', 'La Foresta di Spine', 'Le Paludi Eterne', 'Il Regno Sommerso', 'Le Lande di Brace', 'La Città degli Angeli', 'Il Trono dei Miti'];
 
-function stageRewardCoins(i, first) { const base = i === 9 ? 300 : 50 + 12 * i; return first ? base : Math.round(base * 0.3); }
-function stageRewardXp(i, first) { const base = i === 9 ? 200 : 40 + 8 * i; return first ? base : 20; }
+function stageRewardCoins(i, first, m) { const base = Math.round((i === 9 ? 300 : 50 + 12 * i) * (1 + 0.4 * (m || 0))); return first ? base : Math.round(base * 0.3); }
+function stageRewardXp(i, first, m) { const base = Math.round((i === 9 ? 200 : 40 + 8 * i) * (1 + 0.5 * (m || 0))); return first ? base : 20 + 10 * (m || 0); }
 
 /* ---------------- ALLENAMENTO ---------------- */
 const TRAINING = [
@@ -58,11 +90,19 @@ const Save = (() => {
   let mem = null;
 
   function blank() {
-    return { v: 3, hero: null, xp: 0, coins: 150, inv: {}, deck: [], campaign: { m0: 0 }, training: { wins: 0, played: 0 }, stats: { wins: 0, losses: 0 }, seenRules: false };
+    return { v: 3, hero: null, xp: 0, heroXp: {}, coins: 150, inv: {}, deck: [], campaign: { m0: 0 }, training: { wins: 0, played: 0 }, stats: { wins: 0, losses: 0 }, seenRules: false };
   }
   function load() {
     if (mem) return mem;
-    try { const raw = localStorage.getItem(KEY); if (raw) { const d = JSON.parse(raw); mem = Object.assign(blank(), d, { v: d.v || 2 }); } } catch (e) { /* */ }
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        mem = Object.assign(blank(), d, { v: d.v || 2 });
+        // prima l'esperienza era unica: ora va all'eroe con cui si giocava
+        if (!d.heroXp) { mem.heroXp = {}; if (d.hero) mem.heroXp[d.hero] = d.xp || 0; }
+      }
+    } catch (e) { /* */ }
     if (!mem) mem = blank();
     if (mem.v !== 3) migrate();
     if (mem.hero && !mem.gotSpells) {   // regalo: i primi due incantesimi per chi aveva già una partita
@@ -93,8 +133,11 @@ const Save = (() => {
   const parse = k => { const [id, l] = k.split('@'); return { id, lvl: +l }; };
 
   /* ---- livello eroe ---- */
+  /* ogni eroe ha la sua esperienza: sale di livello solo l'eroe con cui giochi */
+  function heroXp(fac) { const s = load(); return (s.heroXp && s.heroXp[fac || s.hero]) || 0; }
+  function heroLevel(fac) { return levelInfo(heroXp(fac)).level; }
   function levelInfo(xp) {
-    if (xp == null) xp = load().xp;
+    if (xp == null) xp = heroXp();
     let level = 1, rest = xp;
     while (level < HERO_MAX_LEVEL && rest >= xpForLevel(level)) { rest -= xpForLevel(level); level++; }
     return { level, into: rest, need: level < HERO_MAX_LEVEL ? xpForLevel(level) : 0, max: level >= HERO_MAX_LEVEL };
@@ -252,7 +295,8 @@ const Save = (() => {
   /* ---- ricompense ---- */
   function addXp(n) {
     const s = load(), before = levelInfo().level;
-    s.xp += n;
+    s.heroXp = s.heroXp || {};
+    s.heroXp[s.hero] = (s.heroXp[s.hero] || 0) + n;
     const after = levelInfo().level;
     return after > before ? after : null;
   }
@@ -261,8 +305,8 @@ const Save = (() => {
     const first = won && stageIdx === prog;
     const out = { won, coins: 0, xp: 0, card: null, levelUp: null, first };
     if (won) {
-      out.coins = stageRewardCoins(stageIdx, first);
-      out.xp = stageRewardXp(stageIdx, first);
+      out.coins = stageRewardCoins(stageIdx, first, mapIdx);
+      out.xp = stageRewardXp(stageIdx, first, mapIdx);
       if (first) {
         s.campaign[m.id] = prog + 1;
         const r = m.stages[stageIdx].reward;
@@ -328,7 +372,7 @@ const Save = (() => {
   }
 
   return {
-    load, persist, reset, levelInfo, deckMax, owned, inDeck, available, totalOwned, addCard, inventoryList, distinctOwned,
+    load, persist, reset, levelInfo, heroXp, heroLevel, deckMax, owned, inDeck, available, totalOwned, addCard, inventoryList, distinctOwned,
     autoDeck, validDeck, setDeck, getDeck, newGame, canCombine, combine, repairDeck, sellValue, sell, cardPrice, buyCard, openPack,
     campaignResult, trainingResult, enemyDeck, key,
   };

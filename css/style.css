@@ -1034,3 +1034,7 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .pv-nav .pv-arrow { font-size: 22px; line-height: 1; padding: 4px 14px; }
 .pv-nav button:hover { background: rgba(243, 217, 139, .25); }
 .pv-nav .pv-lv.on { background: var(--gold2, #d9b45f); color: #2b1a04; }
+.map-pick { text-align: left; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(243, 217, 139, .25); background: rgba(255, 255, 255, .04); color: var(--text); font: 700 13px Inter, sans-serif; cursor: pointer; }
+.map-pick small { display: block; font-weight: 500; color: var(--muted); }
+.map-pick.on { border-color: var(--gold2); background: rgba(217, 180, 95, .2); }
+.map-pick:disabled { opacity: .55; cursor: default; }

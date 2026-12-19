@@ -10,7 +10,7 @@ const App = (() => {
     current: 'menu', rulesBack: 'menu',
     campTab: 'book', bookFac: 'all', deckFac: 'all', deckDraft: null,
     boatTab: 'combine', shopFac: 'all', shopRar: 'all', packFac: 'umani', sellFac: 'all',
-    mapIdx: 0, selStage: null, hs: ['umani', 'goblin'],
+    mapIdx: null, selStage: null, hs: ['umani', 'goblin'],
   };
   const DIFF = { easy: 'Facile', normal: 'Normale', hard: 'Difficile' };
 
@@ -102,7 +102,7 @@ const App = (() => {
     if (has) {
       const L = Save.levelInfo();
       $('menu-stats').innerHTML = `<span>${HEROES[s.hero].portrait} <b>${HEROES[s.hero].name}</b> · livello ${L.level}</span><span>🪙 <b>${s.coins}</b></span>
-        <span>🃏 <b>${Save.distinctOwned()}/${COLLECTIBLE.length}</b> creature</span><span>🗺️ <b>${s.campaign.m0 || 0}/10</b></span>`;
+        <span>🃏 <b>${Save.distinctOwned()}/${COLLECTIBLE.length}</b> creature</span><span>🗺️ <b>${MAPS.reduce((a, m) => a + (s.campaign[m.id] || 0), 0)}/${MAPS.length * 10}</b></span>`;
     } else $('menu-stats').innerHTML = '';
   }
 
@@ -158,7 +158,7 @@ const App = (() => {
         : Maps.hub();
     }
     $('hub-map').querySelectorAll('.spot').forEach(g => {
-      g.onclick = () => show(g.dataset.place);
+      g.onclick = () => { if (g.dataset.place === 'campaign') { st.mapIdx = null; st.selStage = null; } show(g.dataset.place); };
       g.onmouseenter = () => $('hub-map').querySelectorAll(`[data-place="${g.dataset.place}"]`).forEach(x => x.classList.add('lit'));
       g.onmouseleave = () => $('hub-map').querySelectorAll('.lit').forEach(x => x.classList.remove('lit'));
     });
@@ -210,14 +210,14 @@ const App = (() => {
       <div class="ab-grid">${abil}</div>
       <div class="fort-cols">
         <div><h3>Percorso dei livelli</h3><div class="lv-track">${track}</div></div>
-        <div><h3>Cambia eroe</h3><p class="hint">Il livello resta lo stesso: cambiano solo le abilità. Le creature delle altre fazioni restano nel tuo inventario.</p>
+        <div><h3>Cambia eroe</h3><p class="hint">Ogni eroe ha il suo livello: sale solo quello con cui combatti. Le creature restano tutte nel tuo inventario.</p>
           <div class="hero-switch">${FACTION_ORDER.map(x => `<button class="hs-btn ${x === f ? 'on' : ''}" data-hero="${x}" style="--cc:${FACTIONS[x].color}">
-            <span>${R.heroArt(x, HEROES[x].portrait)}</span><b>${HEROES[x].name}</b><small>${FACTIONS[x].icon} ${FACTIONS[x].name}</small></button>`).join('')}</div>
+            <span>${R.heroArt(x, HEROES[x].portrait)}</span><b>${HEROES[x].name}</b><small>${FACTIONS[x].icon} ${FACTIONS[x].name} · liv. ${Save.heroLevel(x)}</small></button>`).join('')}</div>
           <div class="hero-preview" id="hero-preview"></div>
         </div>
       </div>`;
     $('fortress-body').querySelectorAll('[data-hero]').forEach(b => {
-      b.onmouseenter = () => { const k = buildHeroKit(b.dataset.hero, L.level); $('hero-preview').innerHTML = `<b>${HEROES[b.dataset.hero].name} al livello ${L.level}:</b>` + R.kitLines(k); };
+      b.onmouseenter = () => { const hl = Save.heroLevel(b.dataset.hero), k = buildHeroKit(b.dataset.hero, hl); $('hero-preview').innerHTML = `<b>${HEROES[b.dataset.hero].name} al livello ${hl}:</b>` + R.kitLines(k); };
       b.onclick = () => {
         if (b.dataset.hero === f) return;
         s.hero = b.dataset.hero; Save.persist();
@@ -583,7 +583,11 @@ const App = (() => {
   }
 
   /* ================= CAMPAGNA ================= */
+  /* una mappa si apre quando la precedente è finita (boss sconfitto) */
+  function mapUnlocked(k) { const s = Save.load(); return k === 0 || (s.campaign[MAPS[k - 1].id] || 0) >= 10; }
+  function latestMap() { let k = 0; while (k + 1 < MAPS.length && mapUnlocked(k + 1)) k++; return k; }
   function initCampaign() {
+    if (st.mapIdx == null || !mapUnlocked(st.mapIdx)) { st.mapIdx = latestMap(); st.selStage = null; }
     hud('hud-campaign', MAPS[st.mapIdx].name, 'hub');
     st.deckDraft = null;
     const s = Save.load(), map = MAPS[st.mapIdx], prog = s.campaign[map.id] || 0;
@@ -616,12 +620,17 @@ const App = (() => {
           <li>Fazioni nemiche: ${S.factions.map(f => FACTIONS[f].icon + ' ' + FACTIONS[f].name).join(', ')} · campo a ${map.rows || 2} righe</li>
           <li>Salute nemica: <b>${heroHp(S.level) + (S.hpBonus || 0)}</b></li></ul>
         ${locked ? '<div class="cs-lock">🔒 Supera le sfide precedenti per sbloccarla.</div>' : ''}
-        <div class="cs-rew"><b>${done ? 'Rigiocandola' : 'Ricompensa'}:</b> ${coin(stageRewardCoins(i, !done))} · ⭐ ${stageRewardXp(i, !done)} esperienza</div>
+        <div class="cs-rew"><b>${done ? 'Rigiocandola' : 'Ricompensa'}:</b> ${coin(stageRewardCoins(i, !done, st.mapIdx))} · ⭐ ${stageRewardXp(i, !done, st.mapIdx)} esperienza</div>
         ${!done ? `<div class="cs-card"><small>${S.boss ? 'Carta Unica' : 'Carta speciale'} alla prima vittoria:</small>${R.card(S.reward.id, S.reward.lvl, { extraClass: 'coll' })}</div>` : '<div class="cs-done">✔ Sfida già superata. La carta speciale è già tua.</div>'}
         ${locked ? '' : `<button class="btn big primary" id="cs-fight">⚔️ ${done ? 'Rigioca' : 'Combatti'}</button>`}
       </div>
-      <div class="cs-future"><b>Altre mappe</b>${FUTURE_MAPS.map((n, k) => `<div>🔒 Mappa ${['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][k]}: ${n} <small>(prossimamente)</small></div>`).join('')}</div>`;
+      <div class="cs-future"><b>Mappe</b>${MAPS.map((m, k) => {
+          const open = mapUnlocked(k), p = s.campaign[m.id] || 0;
+          return `<button class="map-pick ${k === st.mapIdx ? 'on' : ''}" data-map="${k}" ${open ? '' : 'disabled'}>${open ? (p >= 10 ? '✔' : '🗺️') : '🔒'} ${m.subtitle}: ${m.name} <small>${open ? p + '/10' : 'finisci la mappa precedente'}</small></button>`;
+        }).join('')}
+        ${FUTURE_MAPS.map((n, k) => `<div>🔒 Mappa ${['IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][k]}: ${n} <small>(prossimamente)</small></div>`).join('')}</div>`;
     if (!locked) $('cs-fight').onclick = () => startCampaign(i);
+    $('campaign-side').querySelectorAll('[data-map]').forEach(b => b.onclick = () => { st.mapIdx = +b.dataset.map; st.selStage = null; initCampaign(); });
   }
 
   function startCampaign(i) {
@@ -630,7 +639,7 @@ const App = (() => {
       mode: 'campaign',
       p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
       p1: { name: S.enemy, hero: S.hero, level: S.level, portrait: S.boss ? '😈' : null, deck: Save.enemyDeck(S.factions, S.size, S.maxR, S.lv, map.id + '-' + i), isAI: true,
-        difficulty: i < 2 ? 'easy' : i < 6 ? 'normal' : 'hard', hpBonus: S.hpBonus || 0 },
+        difficulty: st.mapIdx > 0 ? (i < 3 ? 'normal' : 'hard') : (i < 2 ? 'easy' : i < 6 ? 'normal' : 'hard'), hpBonus: S.hpBonus || 0 },
       rows: map.rows || 2,
       bg: ['battle-' + map.id, 'battle-m0'],
     }, (res) => {
