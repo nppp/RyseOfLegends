@@ -1005,3 +1005,5 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .cd-legend .cd-ico { display: inline-block; width: 1.6em; text-align: center; }
 @media (max-width: 760px) { .card-detail { flex-direction: column; align-items: center; } }
 .menu-version { margin-top: 18px; font: 600 13px Inter, sans-serif; letter-spacing: .08em; color: rgba(243, 217, 139, .65); text-align: center; }
+.unit.ally .u-sprite .unit-img.face-left { transform: scaleX(-1); }
+.unit.enemy .u-sprite .unit-img.face-left { transform: none; }

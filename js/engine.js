@@ -172,6 +172,7 @@ const Engine = (() => {
   function canPass(G, u, row, c) {
     const o = G.board[row][c];
     if (!o) return true;
+    if (o.owner === u.owner) return true;   // si può passare oltre un alleato (per esempio un arciere fermo a tirare)
     if (!has(u, 'volare')) return false;
     // il volo sorvola qualsiasi creatura: serve solo una casella libera più avanti dove atterrare
     const d = dir(u.owner);
@@ -431,7 +432,7 @@ const Engine = (() => {
         const nc = pos + d;
         if (nc < 0 || nc >= COLS) break;
         const o = G.board[row][nc];
-        if (o && !canPass(G, u, row, nc)) break;   // resta sempre nella sua riga: se è bloccata aspetta
+        if (o && !canPass(G, u, row, nc)) break;   // resta sempre nella sua riga: solo un nemico la blocca; gli alleati si scavalcano
         pos = nc; moved++;
         if (!o) {
           G.board[row][col] = null; G.board[row][pos] = u; col = pos;

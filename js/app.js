@@ -668,7 +668,7 @@ const App = (() => {
       <h3>🗺️ Il campo di battaglia</h3>
       <ul>
         <li>Ogni riga ha <b>10 caselle</b>: le prime 5 sono la tua metà campo, le altre 5 quella del nemico. La prima campagna si gioca su <b>2 righe</b>; più avanti il campo si allarga a 4.</li>
-        <li>Una creatura <b>resta sempre nella riga</b> in cui la schieri: non cambia mai riga. Se un alleato le sta davanti, aspetta.</li>
+        <li>Una creatura <b>resta sempre nella riga</b> in cui la schieri: non cambia mai riga. Può scavalcare un alleato che le sta davanti (per esempio un arciere fermo a tirare) e fermarsi nella prima casella libera; solo i nemici la bloccano.</li>
         <li>I fanti avanzano di <b>2 caselle</b> per turno, la <b>Cavalleria</b> di <b>3</b>. Chi ha <b>Volo</b> vola di 3 caselle sorvolando qualsiasi creatura e atterra nella prima casella libera.</li>
         <li>Una creatura si ferma appena ha un nemico a tiro. Chi combatte corpo a corpo colpisce fino a <b>2 caselle</b>, anche oltre un alleato: un lanciere dietro a un soldato corazzato colpisce il nemico che gli sta davanti. Gli archi tirano più lontano: <b>Arco corto 3</b>, <b>Arco 4</b>, <b>Assedio 5</b>.</li>
         <li>Solo alcune abilità colpiscono nelle righe vicine: <b>Fendente</b> (il bersaglio e chi gli sta sopra e sotto) e <b>Vigilanza</b> (i nemici nelle 8 caselle attorno, anche quelli che l'hanno superata: finché ne ha uno vicino resta ferma a colpirlo).</li>
