@@ -5,8 +5,8 @@
 
 const KEYWORDS = {
   rapido:   { name: 'Rapido',   icon: '⚡', desc: 'Può agire subito, nel turno in cui viene giocata.' },
-  distanza: { name: 'Distanza', icon: '🎯', desc: 'Attacca da qualsiasi fila e colpisce qualsiasi creatura nemica senza subire contrattacco.' },
-  volare:   { name: 'Volare',   icon: '☁️', desc: 'Ignora la prima fila nemica: può attaccare qualsiasi creatura o l\'eroe, da qualsiasi fila.' },
+  distanza: { name: 'Distanza', icon: '🏹', desc: 'Attacca da qualsiasi posizione e colpisce qualsiasi creatura nemica, senza subire contrattacco.' },
+  volare:   { name: 'Volare',   icon: '☁️', desc: 'Vola sopra le difese: può attaccare qualsiasi creatura o l\'eroe nemico, da qualsiasi posizione.' },
   scudo:    { name: 'Scudo',    icon: '🔰', desc: 'Il primo danno subito viene annullato.' },
   vampiro:  { name: 'Vampiro',  icon: '🩸', desc: 'I danni che infligge curano il tuo eroe.' },
   veleno:   { name: 'Veleno',   icon: '☠️', desc: 'Distrugge qualsiasi creatura a cui infligge danni.' },
@@ -35,7 +35,7 @@ const FACTIONS = {
 const CLASSES = {
   guerriero: {
     name: 'Guerriero', icon: '⚔️', portrait: '🧔', color: '#b5523b',
-    desc: 'Rafforza le proprie creature e domina la prima fila.',
+    desc: 'Rafforza le proprie creature e domina la prima linea.',
     power: { name: 'Grido di Guerra', cost: 2, target: 'friendlyUnit',
       effects: [{ t: 'buff', to: 'target', atk: 1, hp: 1 }], text: 'Una tua creatura ottiene +1/+1.' },
   },
@@ -118,7 +118,7 @@ C('ci_serafino', 'Serafino Solare',    'cielo', 9, 8, 9, 'legendary', '🌞', ['
 C('ge_lupo',     'Lupo Artico',        'gelo', 2, 2, 3, 'common', '🐺');
 C('ge_mago',     'Mago del Ghiaccio',  'gelo', 2, 1, 3, 'common', '🧊', ['distanza'], { onPlay: [{ t: 'freeze', to: 'randomEnemyUnit' }], text: 'Entrata: congela una creatura nemica casuale.' });
 C('ge_golem',    'Golem di Ghiaccio',  'gelo', 3, 1, 7, 'common', '🗿', ['muro']);
-C('ge_sciamano', 'Sciamano del Gelo',  'gelo', 3, 2, 3, 'rare',   '🥶', [], { onPlay: [{ t: 'freeze', to: 'enemyFrontRow' }], text: 'Entrata: congela tutte le creature nella prima fila nemica.' });
+C('ge_sciamano', 'Sciamano del Gelo',  'gelo', 3, 2, 3, 'rare',   '🥶', [], { onPlay: [{ t: 'freeze', to: 'enemyFrontRow' }], text: 'Entrata: congela la creatura più avanzata di ogni corsia nemica.' });
 C('ge_yeti',     'Yeti',               'gelo', 4, 4, 5, 'common', '🦍');
 C('ge_elementale','Elementale di Neve','gelo', 4, 3, 4, 'rare',   '❄️', ['distanza']);
 C('ge_orso',     'Orso Polare',        'gelo', 5, 5, 6, 'common', '🐻‍❄️');
@@ -143,7 +143,7 @@ C('tok_orso_spirito','Orso Spirituale','neutrale', 6, 6, 6, 'common', '🐻', ['
 S('gu_colpo',     'Colpo Possente',    'guerriero', 1, 'common', '💥', 'enemyUnit',    [{ t: 'dmg', to: 'target', n: 2 }], 'Infliggi 2 danni a una creatura nemica.');
 S('gu_carica',    'Carica',            'guerriero', 1, 'common', '🐎', 'friendlyUnit', [{ t: 'buff', to: 'target', atk: 1, hp: 0 }, { t: 'ready', to: 'target' }], 'Una tua creatura ottiene +1 attacco e può agire subito.');
 S('gu_armatura',  'Armatura d\'Acciaio','guerriero', 2, 'common', '🛡️', 'friendlyUnit', [{ t: 'buff', to: 'target', atk: 0, hp: 4 }, { t: 'shield', to: 'target' }], 'Una tua creatura ottiene +4 salute e Scudo.');
-S('gu_turbine',   'Turbine di Lame',   'guerriero', 3, 'rare',   '🌀', null,           [{ t: 'dmg', to: 'enemyFrontRow', n: 2 }], 'Infliggi 2 danni a tutte le creature nella prima fila nemica.');
+S('gu_turbine',   'Turbine di Lame',   'guerriero', 3, 'rare',   '🌀', null,           [{ t: 'dmg', to: 'enemyFrontRow', n: 2 }], 'Infliggi 2 danni alla creatura più avanzata di ogni corsia nemica.');
 S('gu_legioni',   'Grido delle Legioni','guerriero', 4, 'rare',  '📯', null,           [{ t: 'buff', to: 'allFriendlyUnits', atk: 2, hp: 1 }], 'Tutte le tue creature ottengono +2/+1.');
 S('gu_decapitare','Decapitare',        'guerriero', 5, 'epic',   '⚔️', 'enemyUnit',    [{ t: 'destroy', to: 'target' }], 'Distruggi una creatura nemica.');
 

@@ -278,16 +278,18 @@ const App = (() => {
       </ul>
       <h3>🗺️ Il campo di battaglia</h3>
       <ul>
-        <li>Ogni giocatore ha <b>2 file da 5 caselle</b>: la <b>prima fila</b> (verso il nemico) e la <b>retrovia</b>.</li>
-        <li>Le creature da mischia attaccano solo dalla prima fila, e colpiscono la prima fila nemica nella <b>loro colonna o in quelle vicine</b>.</li>
-        <li>Se in quelle tre colonne la prima fila nemica è vuota, possono colpire la retrovia o <b>l'eroe</b>.</li>
+        <li>Il campo ha <b>4 corsie</b> orizzontali. I tuoi alleati stanno a <b>sinistra</b>, i nemici a <b>destra</b>, e ogni lato ha 3 caselle per corsia.</li>
+        <li>La casella più vicina al centro è la <b>prima linea</b>, quella più vicina al tuo eroe è la <b>retrovia</b>.</li>
+        <li>Una creatura da mischia può attaccare solo se è la <b>più avanzata della sua corsia</b>. Colpisce la creatura nemica più avanzata nella <b>sua corsia o in quelle accanto</b>.</li>
+        <li>Se nella sua corsia e in quelle accanto non ci sono nemici, può colpire direttamente <b>l'eroe</b>.</li>
         <li>Chi viene attaccato in mischia <b>contrattacca</b>. Gli attacchi a <b>Distanza</b> non subiscono contrattacco.</li>
-        <li>Usa la prima fila per proteggere il tuo eroe e i tuoi tiratori!</li>
+        <li>Copri bene le corsie per proteggere il tuo eroe, e tieni i tiratori dietro i guerrieri.</li>
       </ul>
       <h3>🖱️ Comandi</h3>
       <ul>
         <li>Clicca una carta in mano, poi una casella libera (creature) o un bersaglio (incantesimi).</li>
-        <li>Clicca una tua creatura pronta (bordo verde), poi un bersaglio rosso per attaccare o una casella evidenziata per spostarla.</li>
+        <li>Clicca una tua creatura pronta (alone verde), poi un bersaglio rosso per attaccare, oppure una casella evidenziata per spostarla.</li>
+        <li>Passa il mouse su creature, carte, eroi e poteri per leggere che cosa fanno.</li>
         <li>Tasto destro o <kbd>Esc</kbd> annulla; <kbd>E</kbd> termina il turno.</li>
       </ul>
       <h3>✨ Parole chiave</h3><ul>${kw}</ul>

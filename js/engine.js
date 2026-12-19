@@ -4,8 +4,8 @@
    Lo stato è un oggetto JSON puro: si può clonare per l'IA.
    ========================================================== */
 
-const ROWS = 2;          // 0 = prima fila, 1 = retrovia
-const COLS = 5;
+const ROWS = 3;          // profondità: 0 = prima linea (verso il centro), 2 = retrovia
+const COLS = 4;          // corsie (righe orizzontali del campo)
 const MAX_HAND = 10;
 const MAX_MANA = 10;
 const HERO_HP = 30;
@@ -14,7 +14,12 @@ const Engine = (() => {
 
   function rnd(n) { return Math.floor(Math.random() * n); }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  function emptyBoard() { return [Array(COLS).fill(null), Array(COLS).fill(null)]; }
+  function emptyBoard() { const b = []; for (let r = 0; r < ROWS; r++) b.push(Array(COLS).fill(null)); return b; }
+  /* la creatura più avanzata di una corsia */
+  function frontmost(b, lane) { for (let r = 0; r < ROWS; r++) if (b[r][lane]) return b[r][lane]; return null; }
+  /* nessun alleato davanti nella stessa corsia */
+  function isFrontmost(b, row, lane) { for (let r = 0; r < row; r++) if (b[r][lane]) return false; return true; }
+  function neighbors(row, col) { return [[row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]].filter(([r, c]) => r >= 0 && r < ROWS && c >= 0 && c < COLS); }
   function has(u, k) { return u.kw.indexOf(k) !== -1; }
 
   /* ---------- creazione partita ---------- */
@@ -135,8 +140,8 @@ const Engine = (() => {
   function autoCell(G, pi, id) {
     const c = getCard(id);
     const prefBack = c.kw.indexOf('distanza') !== -1;
-    const order = [2, 1, 3, 0, 4];
-    const rows = prefBack ? [1, 0] : [0, 1];
+    const order = [1, 2, 0, 3];
+    const rows = prefBack ? [2, 1, 0] : [0, 1, 2];
     const b = G.players[pi].board;
     for (const r of rows) for (const col of order) if (!b[r][col]) return { row: r, col };
     return null;
@@ -167,9 +172,9 @@ const Engine = (() => {
   function reachesHero(G, pi, u, row, col) {
     if (has(u, 'muro') || u.atk <= 0) return false;
     if (has(u, 'volare')) return true;
-    if (!has(u, 'distanza') && row !== 0) return false;
+    if (!has(u, 'distanza') && !isFrontmost(G.players[pi].board, row, col)) return false;
     const ob = G.players[1 - pi].board;
-    return lanes(col).every(c => !ob[0][c]);
+    return lanes(col).every(c => !frontmost(ob, c));
   }
 
   function attackTargets(G, uid) {
@@ -179,15 +184,12 @@ const Engine = (() => {
     if (has(u, 'muro')) return [];
     const opi = 1 - pi, ob = G.players[opi].board;
     const ranged = has(u, 'distanza'), flying = has(u, 'volare');
-    if (!ranged && !flying && row !== 0) return [];
+    if (!ranged && !flying && !isFrontmost(G.players[pi].board, row, col)) return [];
     const res = [];
     if (ranged || flying) {
       eachUnit(G, opi, e => res.push('u' + e.uid));
     } else {
-      const L = lanes(col);
-      const front = L.filter(c => ob[0][c]);
-      if (front.length) front.forEach(c => res.push('u' + ob[0][c].uid));
-      else L.forEach(c => { if (ob[1][c]) res.push('u' + ob[1][c].uid); });
+      lanes(col).forEach(c => { const f = frontmost(ob, c); if (f) res.push('u' + f.uid); });
     }
     if (reachesHero(G, pi, u, row, col)) res.push('h' + opi);
     return res;
@@ -197,9 +199,7 @@ const Engine = (() => {
     const f = findUnit(G, uid);
     if (!f || !isReady(f.u) || G.current !== f.pi) return [];
     const b = G.players[f.pi].board, res = [];
-    [[f.row ^ 1, f.col], [f.row, f.col - 1], [f.row, f.col + 1]].forEach(([r, c]) => {
-      if (c >= 0 && c < COLS && !b[r][c]) res.push({ row: r, col: c });
-    });
+    neighbors(f.row, f.col).forEach(([r, c]) => { if (!b[r][c]) res.push({ row: r, col: c }); });
     return res;
   }
 
@@ -262,14 +262,12 @@ const Engine = (() => {
       case 'allFriendlyUnits': return units(pi);
       case 'allFriendly': return units(pi).concat(['h' + pi]);
       case 'otherFriendly': return units(pi).filter(r => r !== 'u' + ctx.self);
-      case 'enemyFrontRow': return G.players[opi].board[0].filter(Boolean).map(u => 'u' + u.uid);
+      case 'enemyFrontRow': { const ob = G.players[opi].board, a = []; for (let c = 0; c < COLS; c++) { const f = frontmost(ob, c); if (f) a.push('u' + f.uid); } return a; }
       case 'adjacent': {
         const f = ctx.self && findUnit(G, ctx.self);
         if (!f) return [];
         const b = G.players[pi].board, res = [];
-        [[f.row ^ 1, f.col], [f.row, f.col - 1], [f.row, f.col + 1]].forEach(([r, c]) => {
-          if (c >= 0 && c < COLS && b[r][c]) res.push('u' + b[r][c].uid);
-        });
+        neighbors(f.row, f.col).forEach(([r, c]) => { if (b[r][c]) res.push('u' + b[r][c].uid); });
         return res;
       }
       case 'randomEnemyUnit': { const a = units(opi); return a.length ? [a[rnd(a.length)]] : []; }
@@ -471,7 +469,7 @@ const Engine = (() => {
   return {
     createGame, endTurn, apply, legalActions, clone, playCard, usePower, attack, move,
     canPlay, canUsePower, validTargets, attackTargets, moveCells, findUnit, refToUnit,
-    emptyCells, isReady, unitsOf, eachUnit, reachesHero, has, shuffle,
+    emptyCells, isReady, unitsOf, eachUnit, reachesHero, has, shuffle, isFrontmost,
   };
 })();
 

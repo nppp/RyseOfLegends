@@ -17,8 +17,9 @@ const AI = (() => {
     u.kw.forEach(k => { v += KW_VALUE[k] || 0; });
     if (u.shield && !Engine.has(u, 'scudo')) v += 1.2;
     const melee = !Engine.has(u, 'distanza') && !Engine.has(u, 'volare') && !Engine.has(u, 'muro');
-    if (melee && row === 1) v *= 0.7;                       // corpo a corpo in retrovia è sprecato
-    if (Engine.has(u, 'distanza') && row === 0) v *= 0.88;  // tiratore esposto
+    if (melee && !Engine.isFrontmost(G.players[pi].board, row, col)) v *= 0.72;   // bloccato da un alleato davanti
+    if (melee && row > 0) v *= 0.96;                                               // meglio avanti
+    if (Engine.has(u, 'distanza') && row === 0) v *= 0.88;                         // tiratore esposto
     if (u.wait > 0 && u.frozen) v -= 0.5;
     return v;
   }

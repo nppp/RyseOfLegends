@@ -18,7 +18,7 @@ const Battle = (() => {
     G.events = [];
     viewer = 0; sel = null; hl = { refs: [], cells: [] }; busy = false;
     $('log').innerHTML = '';
-    $('preview').innerHTML = '<div class="preview-empty">Passa il mouse su una carta per vederla qui.</div>';
+    hideTip();
     App.show('battle');
     render();
     afterTurnStart();
@@ -52,55 +52,51 @@ const Battle = (() => {
   }
 
   /* ---------- rendering ---------- */
-  function heroBar(pi, isMe) {
+  function heroCol(pi, isMe) {
     const p = G.players[pi], pw = CLASSES[p.cls].power;
     const hpPct = Math.max(0, p.hp) / p.maxHp * 100;
     let mana = '';
     for (let i = 0; i < Math.max(p.maxMana, p.mana); i++) mana += `<span class="gem ${i < p.mana ? 'full' : ''}"></span>`;
-    const myTurn = G.current === pi;
+    const myTurn = G.current === pi && !G.over;
     const canPower = isMe && isHumanTurn() && Engine.canUsePower(G, pi);
     const powerSel = sel && sel.kind === 'power' && isMe;
     const targetable = hl.refs.indexOf('h' + pi) !== -1;
-    const backs = !isMe ? `<div class="mini-hand">${p.hand.map(() => '<span class="mini-back"></span>').join('')}</div>` : '';
     return `
+      <div class="hero-name">${R.esc(p.name)}</div>
+      <div class="hero-class">${CLASSES[p.cls].icon} ${CLASSES[p.cls].name}</div>
       <div class="hero ${myTurn ? 'active' : ''} ${targetable ? 'target' : ''}" data-ref="h${pi}">
-        <div class="hero-portrait" style="--cc:${CLASSES[p.cls].color}">${p.portrait}</div>
+        <div class="hero-figure" style="--cc:${CLASSES[p.cls].color}"><span>${p.portrait}</span></div>
         <div class="hero-hp ${p.hp <= 10 ? 'low' : ''}">${Math.max(0, p.hp)}</div>
       </div>
-      <div class="hero-info">
-        <div class="hero-name">${R.esc(p.name)} <small>${CLASSES[p.cls].icon} ${CLASSES[p.cls].name}</small></div>
-        <div class="hp-bar"><div style="width:${hpPct}%"></div></div>
-        <div class="mana-row"><span class="mana-num">${p.mana}/${p.maxMana}</span>${mana}</div>
-      </div>
-      <button class="power ${canPower ? 'usable' : ''} ${powerSel ? 'selected' : ''} ${p.powerUsed ? 'used' : ''}" ${isMe ? 'id="btn-power"' : ''} title="${R.esc(pw.name)}: ${R.esc(pw.text)}">
+      <div class="hp-bar"><div style="width:${hpPct}%"></div></div>
+      <div class="mana-row" title="Mana"><span class="mana-num">💧 ${p.mana}/${p.maxMana}</span><div class="gems">${mana}</div></div>
+      <button class="power ${canPower ? 'usable' : ''} ${powerSel ? 'selected' : ''} ${p.powerUsed ? 'used' : ''}" data-power="${pi}" ${isMe ? 'id="btn-power"' : ''}>
         <span class="power-cost">${pw.cost}</span>
         <span class="power-icon">${CLASSES[p.cls].icon}</span>
         <span class="power-name">${R.esc(pw.name)}</span>
       </button>
-      <div class="pile" title="Carte nel mazzo">🂠 ${p.deck.length}</div>
-      ${backs}
-      ${isMe ? `<button class="btn end-turn ${isHumanTurn() ? 'pulse' : ''}" id="btn-end" ${isHumanTurn() ? '' : 'disabled'}>${isHumanTurn() ? 'Fine turno' : 'Turno avversario'}</button>` : ''}`;
+      ${!isMe ? `<div class="mini-hand" title="Carte in mano">${p.hand.map(() => '<span class="mini-back"></span>').join('')}</div><div class="pile">🂠 ${p.deck.length} nel mazzo</div>` : ''}`;
   }
 
-  function boardHtml(pi, flip) {
-    const p = G.players[pi], rows = flip ? [1, 0] : [0, 1];
+  /* lato del campo: 4 corsie (righe) × 3 caselle; a sinistra la prima linea è a destra */
+  function sideHtml(pi, isLeft) {
+    const p = G.players[pi];
     const isMe = pi === viewer;
+    const depths = isLeft ? [2, 1, 0] : [0, 1, 2];
     let h = '';
-    for (const r of rows) {
-      h += `<div class="row ${r === 0 ? 'front' : 'back'}">`;
-      for (let c = 0; c < COLS; c++) {
-        const u = p.board[r][c];
-        const cellHl = hl.cells.some(x => x.pi === pi && x.row === r && x.col === c);
+    for (let lane = 0; lane < COLS; lane++) {
+      for (const r of depths) {
+        const u = p.board[r][lane];
+        const cellHl = hl.cells.some(x => x.pi === pi && x.row === r && x.col === lane);
         let inner = '';
         if (u) {
           const ready = isMe && isHumanTurn() && Engine.isReady(u) && (Engine.attackTargets(G, u.uid).length || Engine.moveCells(G, u.uid).length);
-          inner = R.unit(u, { ready });
+          inner = R.unit(u, { ready, side: isLeft ? 'ally' : 'enemy' });
           if (hl.refs.indexOf('u' + u.uid) !== -1) inner = inner.replace('class="unit', 'class="unit target');
           if (sel && sel.kind === 'unit' && sel.uid === u.uid) inner = inner.replace('class="unit', 'class="unit selected');
         }
-        h += `<div class="cell ${cellHl ? 'hl' : ''}" data-cell="${pi},${r},${c}">${inner}</div>`;
+        h += `<div class="cell d${r} ${cellHl ? 'hl' : ''}" data-cell="${pi},${r},${lane}">${inner}</div>`;
       }
-      h += '</div>';
     }
     return h;
   }
@@ -108,24 +104,79 @@ const Battle = (() => {
   function render() {
     if (!G) return;
     const me = viewer, op = 1 - viewer;
-    $('hero-top').innerHTML = heroBar(op, false);
-    $('hero-bottom').innerHTML = heroBar(me, true);
-    $('board-top').innerHTML = boardHtml(op, true);
-    $('board-bottom').innerHTML = boardHtml(me, false);
+    $('hero-left').innerHTML = heroCol(me, true);
+    $('hero-right').innerHTML = heroCol(op, false);
+    $('side-left').innerHTML = sideHtml(me, true);
+    $('side-right').innerHTML = sideHtml(op, false);
     const p = G.players[me];
     const human = isHumanTurn();
-    $('hand').innerHTML = p.hand.map((id, i) => {
+    let slots = '';
+    for (let i = 0; i < MAX_HAND; i++) {
+      const id = p.hand[i];
+      if (!id) { slots += '<div class="slot empty"><span>✦</span></div>'; continue; }
       const c = getCard(id);
       const playable = human && Engine.canPlay(G, me, i);
       const selected = sel && sel.kind === 'hand' && sel.i === i;
-      return R.card(c, { extraClass: `in-hand ${playable ? 'playable' : ''} ${selected ? 'selected' : ''}`, attrs: `data-hand="${i}"` });
-    }).join('');
-    $('hand').style.setProperty('--n', p.hand.length);
+      slots += `<div class="slot ${playable ? 'playable' : ''} ${selected ? 'selected' : ''}" data-hand="${i}">${R.card(c, { extraClass: 'in-hand' })}</div>`;
+    }
+    $('hand').innerHTML = slots;
+    $('deck-pile').innerHTML = `<div class="pile-card">${R.cardBack()}<div class="pile-count">${p.deck.length}</div></div>
+      <div class="mana-orb" title="Mana disponibile"><b>${p.mana}</b><small>/${p.maxMana}</small></div>`;
+    $('actions').innerHTML = `<button class="btn end-turn ${human ? 'pulse' : ''}" id="btn-end" ${human ? '' : 'disabled'}>${human ? 'Fine turno' : (G.over ? 'Fine' : 'Turno nemico…')}</button>`;
     $('turn-label').textContent = G.over ? 'Partita terminata' :
-      `Turno ${G.turn} · ${G.current === viewer ? (G.mode === 'hotseat' ? G.players[G.current].name : 'Tu') : G.players[G.current].name}`;
+      `Turno ${G.turn} · ${G.current === viewer ? (G.mode === 'hotseat' ? G.players[G.current].name : 'Tocca a te') : G.players[G.current].name}`;
     $('log').innerHTML = G.log.slice(-40).map(s => `<div>${R.esc(s)}</div>`).join('');
     $('log').scrollTop = 1e6;
   }
+
+  /* ---------- tooltip ---------- */
+  let tipKey = null;
+  function tipContent(el) {
+    if (!G) return null;
+    const h = el.closest('[data-hand]');
+    if (h) {
+      const i = +h.dataset.hand, id = G.players[viewer].hand[i];
+      if (!id) return null;
+      return { key: 'c' + i + id, html: R.tipCard(getCard(id), isHumanTurn() ? Engine.canPlay(G, viewer, i) : undefined) };
+    }
+    const pw = el.closest('[data-power]');
+    if (pw) { const p = G.players[+pw.dataset.power]; return { key: 'p' + pw.dataset.power + p.powerUsed, html: R.tipPower(p) }; }
+    const r = el.closest('[data-ref]');
+    if (r) {
+      const ref = r.dataset.ref;
+      if (ref[0] === 'h') { const p = G.players[+ref[1]]; return { key: ref + p.hp + p.mana, html: R.tipHero(p, +ref[1] === viewer) }; }
+      const f = Engine.refToUnit(G, ref);
+      if (f) return { key: ref + f.u.hp + f.u.atk + f.u.wait + f.u.shield + f.u.actions, html: R.tipUnit(f.u, f.pi === viewer) };
+    }
+    return null;
+  }
+  function placeTip(x, y) {
+    const t = $('tooltip'), w = t.offsetWidth, hh = t.offsetHeight;
+    let left = x + 18, top = y + 16;
+    if (left + w > window.innerWidth - 8) left = x - w - 18;
+    if (top + hh > window.innerHeight - 8) top = Math.max(8, window.innerHeight - hh - 8);
+    t.style.left = Math.max(8, left) + 'px'; t.style.top = top + 'px';
+  }
+  function showTip(el, x, y) {
+    const c = tipContent(el);
+    if (!c) return hideTip();
+    const t = $('tooltip');
+    if (c.key !== tipKey) { t.innerHTML = c.html; tipKey = c.key; }
+    t.classList.add('show');
+    const slot = el.closest('[data-hand]');
+    if (slot) {
+      // accanto alla carta ingrandita, non sopra
+      requestAnimationFrame(() => {
+        const r = slot.getBoundingClientRect(), w = t.offsetWidth;
+        const left = r.right + 10 + w < window.innerWidth ? r.right + 10 : r.left - w - 10;
+        t.style.left = Math.max(8, left) + 'px';
+        t.style.top = Math.max(8, Math.min(r.top, window.innerHeight - t.offsetHeight - 8)) + 'px';
+      });
+      return;
+    }
+    placeTip(x, y);
+  }
+  function hideTip() { tipKey = null; const t = $('tooltip'); if (t) t.classList.remove('show'); }
 
   /* ---------- effetti visivi ---------- */
   function snapshot() {
@@ -192,7 +243,7 @@ const Battle = (() => {
   async function showPlayedCard(pi, a) {
     const p = G.players[pi];
     let c = null, label = '';
-    if (a.t === 'play') { c = getCard(p.hand[a.i]); label = `${p.name} gioca`; }
+    if (a.t === 'play') { c = getCard(p.hand[a.i]); if (c.type === 'creature') return; label = `${p.name} lancia`; }
     if (a.t === 'power') { label = `${p.name} usa ${CLASSES[p.cls].power.name}`; }
     if (!c && !label) return;
     const d = document.createElement('div');
@@ -212,6 +263,7 @@ const Battle = (() => {
     const ok = Engine.apply(G, pi, a);
     const events = G.events.splice(0);
     clearSel();
+    hideTip();
     render();
     animate(events, snap);
     if (G.over) { await sleep(900); finish(); }
@@ -242,7 +294,7 @@ const Battle = (() => {
       if (!a) break;
       const showCard = a.t === 'play' || a.t === 'power';
       await perform(pi, a, showCard);
-      await sleep(a.t === 'atk' ? 650 : 450);
+      await sleep(a.t === 'atk' ? 700 : a.t === 'play' ? 650 : 450);
     }
     busy = false;
     if (!G.over) await endTurnNow();
@@ -314,20 +366,6 @@ const Battle = (() => {
     else if (sel.kind === 'unit') perform(viewer, { t: 'move', uid: sel.uid, row, col });
   }
 
-  function showPreview(el) {
-    const id = el.dataset.card; if (!id) return;
-    let unit = null;
-    if (el.dataset.ref) { const f = Engine.refToUnit(G, el.dataset.ref); if (f) unit = f.u; }
-    const c = getCard(id);
-    let extra = '';
-    if (unit) {
-      if (unit.shield) extra += '<div>🔰 Protetta da Scudo</div>';
-      if (unit.wait > 0) extra += `<div>${unit.frozen ? '❄️ Congelata' : '⏳ In attesa'}</div>`;
-    }
-    const kwInfo = c.kw.map(k => `<div><b>${KEYWORDS[k].icon} ${KEYWORDS[k].name}:</b> ${KEYWORDS[k].desc}</div>`).join('');
-    $('preview').innerHTML = R.card(c, { unit, extraClass: 'big' }) + `<div class="preview-info">${extra}${kwInfo}</div>`;
-  }
-
   function finish() {
     if (finished) return;
     finished = true; busy = false;
@@ -348,6 +386,7 @@ const Battle = (() => {
   function bind() {
     const root = $('screen-battle');
     root.addEventListener('click', (e) => {
+      hideTip();
       if (e.target.closest('#btn-end')) { if (isHumanTurn()) endTurnNow(); return; }
       if (e.target.closest('#btn-power')) { onPowerClick(); return; }
       if (e.target.closest('#btn-surrender')) { surrender(); return; }
@@ -355,7 +394,6 @@ const Battle = (() => {
       if (h) { onHandClick(+h.dataset.hand); return; }
       const r = e.target.closest('[data-ref]');
       if (r && onRefClick(r.dataset.ref)) return;
-      if (r) showPreview(r);
       const cell = e.target.closest('[data-cell]');
       if (cell && sel) {
         const before = sel;
@@ -363,13 +401,19 @@ const Battle = (() => {
         onCellClick(pi, row, col);
         if (sel !== before) return;
       }
-      if (sel && !e.target.closest('.hand')) select(null);
+      if (sel) { select(null); return; }
+      // su touch: un tocco senza azione mostra la spiegazione
+      if (r || e.target.closest('[data-power]')) {
+        const el = r || e.target.closest('[data-power]'), b = el.getBoundingClientRect();
+        showTip(el, b.right - 10, b.top);
+      }
     });
     root.addEventListener('contextmenu', (e) => { if (sel) { e.preventDefault(); select(null); } });
-    root.addEventListener('mouseover', (e) => {
-      const el = e.target.closest('[data-card]');
-      if (el && G) showPreview(el);
+    root.addEventListener('mousemove', (e) => {
+      const el = e.target.closest('[data-hand], [data-ref], [data-power]');
+      if (el) showTip(el, e.clientX, e.clientY); else hideTip();
     });
+    root.addEventListener('mouseleave', hideTip);
     document.addEventListener('keydown', (e) => {
       if (!$('screen-battle').classList.contains('active')) return;
       if (e.key === 'Escape') select(null);

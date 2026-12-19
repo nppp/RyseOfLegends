@@ -102,21 +102,23 @@
   <!-- BATTAGLIA -->
   <section id="screen-battle" class="screen">
     <div class="battle">
-      <div class="battle-main">
-        <div class="hero-bar enemy" id="hero-top"></div>
-        <div class="board-wrap">
-          <div class="board side-top" id="board-top"></div>
-          <div class="board-divider"><span id="turn-label"></span></div>
-          <div class="board side-bottom" id="board-bottom"></div>
-        </div>
-        <div class="hero-bar me" id="hero-bottom"></div>
-        <div class="hand" id="hand"></div>
-      </div>
-      <aside class="battle-side">
-        <div class="preview" id="preview"><div class="preview-empty">Passa il mouse su una carta per vederla qui.</div></div>
-        <div class="log" id="log"></div>
+      <div class="battle-top">
         <button class="btn small ghost" id="btn-surrender">🏳️ Arrenditi</button>
-      </aside>
+        <div class="turn-label" id="turn-label"></div>
+        <div class="top-help">Passa il mouse su creature e carte per i dettagli · <kbd>Esc</kbd> annulla · <kbd>E</kbd> fine turno</div>
+      </div>
+      <div class="field" id="field">
+        <div class="hero-col left" id="hero-left"></div>
+        <div class="side ally" id="side-left"></div>
+        <div class="side enemy" id="side-right"></div>
+        <div class="hero-col right" id="hero-right"></div>
+      </div>
+      <div class="bottom-bar">
+        <div class="log" id="log"></div>
+        <div class="deck-pile" id="deck-pile"></div>
+        <div class="slots" id="hand"></div>
+        <div class="actions" id="actions"></div>
+      </div>
     </div>
     <div class="toast" id="toast"></div>
     <div class="banner" id="banner"></div>
@@ -125,6 +127,7 @@
   <!-- OVERLAY -->
   <div class="overlay" id="overlay"><div class="overlay-box" id="overlay-box"></div></div>
   <div class="fx-layer" id="fx"></div>
+  <div class="tooltip" id="tooltip"></div>
 </div>
 
 <script src="js/cards.js"></script>
