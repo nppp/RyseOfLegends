@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ryse of Legends</title>
+<meta name="description" content="Gioco di carte tattico fantasy nel browser: costruisci il mazzo, schiera le creature e conquista il Trono dei Miti.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>">
+</head>
+<body>
+<div id="app">
+
+  <!-- MENU PRINCIPALE -->
+  <section id="screen-menu" class="screen active">
+    <div class="menu-wrap">
+      <div class="logo">
+        <div class="logo-icon">🐉</div>
+        <h1>Ryse of Legends</h1>
+        <p class="tagline">Carte, creature e leggende</p>
+      </div>
+      <div class="menu-buttons">
+        <button class="btn big" data-go="campaign">🗺️ Campagna</button>
+        <button class="btn big" data-go="quick">⚔️ Partita rapida</button>
+        <button class="btn big" data-go="hotseat">👥 Sfida un amico</button>
+        <button class="btn big" data-go="decks">🃏 Mazzi e collezione</button>
+        <button class="btn big ghost" data-go="rules">📖 Come si gioca</button>
+      </div>
+      <div class="menu-stats" id="menu-stats"></div>
+    </div>
+  </section>
+
+  <!-- CAMPAGNA -->
+  <section id="screen-campaign" class="screen">
+    <header class="topbar"><button class="btn small" data-go="menu">← Menu</button><h2>Campagna</h2><span></span></header>
+    <div class="class-picker" id="campaign-class"></div>
+    <div class="campaign-map" id="campaign-map"></div>
+  </section>
+
+  <!-- PARTITA RAPIDA -->
+  <section id="screen-quick" class="screen">
+    <header class="topbar"><button class="btn small" data-go="menu">← Menu</button><h2>Partita rapida</h2><span></span></header>
+    <div class="panel narrow">
+      <h3>La tua classe</h3>
+      <div class="class-picker" id="quick-class"></div>
+      <h3>Difficoltà</h3>
+      <div class="seg" id="quick-diff">
+        <button data-v="easy">Facile</button><button data-v="normal" class="on">Normale</button><button data-v="hard">Difficile</button>
+      </div>
+      <p class="hint">Vinci per ricevere una bustina con nuove carte.</p>
+      <button class="btn big primary" id="quick-start">Gioca</button>
+    </div>
+  </section>
+
+  <!-- HOTSEAT -->
+  <section id="screen-hotseat" class="screen">
+    <header class="topbar"><button class="btn small" data-go="menu">← Menu</button><h2>Sfida un amico</h2><span></span></header>
+    <div class="panel narrow">
+      <p class="hint">Due giocatori sullo stesso dispositivo. Tra un turno e l'altro passatevi lo schermo.</p>
+      <h3>Giocatore 1</h3>
+      <div class="class-picker" id="hs-class-0"></div>
+      <h3>Giocatore 2</h3>
+      <div class="class-picker" id="hs-class-1"></div>
+      <button class="btn big primary" id="hs-start">Inizia</button>
+    </div>
+  </section>
+
+  <!-- MAZZI -->
+  <section id="screen-decks" class="screen">
+    <header class="topbar"><button class="btn small" data-go="menu">← Menu</button><h2>Mazzi e collezione</h2><span id="deck-collection-count"></span></header>
+    <div class="deck-layout">
+      <div class="deck-collection">
+        <div class="class-picker compact" id="deck-class"></div>
+        <div class="filters" id="deck-filters"></div>
+        <div class="card-grid" id="collection-grid"></div>
+      </div>
+      <aside class="deck-list">
+        <div class="deck-head">
+          <h3 id="deck-title">Mazzo</h3>
+          <span id="deck-count">0/30</span>
+        </div>
+        <div class="curve" id="deck-curve"></div>
+        <div class="deck-cards" id="deck-cards"></div>
+        <div class="deck-actions">
+          <button class="btn small" id="deck-auto">✨ Automatico</button>
+          <button class="btn small" id="deck-clear">Svuota</button>
+          <button class="btn small primary" id="deck-save">Salva</button>
+        </div>
+        <p class="deck-msg" id="deck-msg"></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- REGOLE -->
+  <section id="screen-rules" class="screen">
+    <header class="topbar"><button class="btn small" data-go="menu">← Menu</button><h2>Come si gioca</h2><span></span></header>
+    <div class="panel rules" id="rules-body"></div>
+  </section>
+
+  <!-- BATTAGLIA -->
+  <section id="screen-battle" class="screen">
+    <div class="battle">
+      <div class="battle-main">
+        <div class="hero-bar enemy" id="hero-top"></div>
+        <div class="board-wrap">
+          <div class="board side-top" id="board-top"></div>
+          <div class="board-divider"><span id="turn-label"></span></div>
+          <div class="board side-bottom" id="board-bottom"></div>
+        </div>
+        <div class="hero-bar me" id="hero-bottom"></div>
+        <div class="hand" id="hand"></div>
+      </div>
+      <aside class="battle-side">
+        <div class="preview" id="preview"><div class="preview-empty">Passa il mouse su una carta per vederla qui.</div></div>
+        <div class="log" id="log"></div>
+        <button class="btn small ghost" id="btn-surrender">🏳️ Arrenditi</button>
+      </aside>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="banner" id="banner"></div>
+  </section>
+
+  <!-- OVERLAY -->
+  <div class="overlay" id="overlay"><div class="overlay-box" id="overlay-box"></div></div>
+  <div class="fx-layer" id="fx"></div>
+</div>
+
+<script src="js/cards.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/save.js"></script>
+<script src="js/render.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

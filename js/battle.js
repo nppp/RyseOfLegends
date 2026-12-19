@@ -1,0 +1,381 @@
+'use strict';
+/* ==========================================================
+   RYSE OF LEGENDS — schermata di battaglia
+   ========================================================== */
+
+const Battle = (() => {
+  let G = null, cfg = null, onEnd = null;
+  let sel = null;                 // {kind:'hand', i} | {kind:'unit', uid} | {kind:'power'}
+  let hl = { refs: [], cells: [] };
+  let busy = false, viewer = 0, finished = false;
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  /* ---------- avvio ---------- */
+  function start(gameCfg, endCb) {
+    cfg = gameCfg; onEnd = endCb; finished = false;
+    G = Engine.createGame(gameCfg);
+    G.events = [];
+    viewer = 0; sel = null; hl = { refs: [], cells: [] }; busy = false;
+    $('log').innerHTML = '';
+    $('preview').innerHTML = '<div class="preview-empty">Passa il mouse su una carta per vederla qui.</div>';
+    App.show('battle');
+    render();
+    afterTurnStart();
+  }
+
+  function isHumanTurn() {
+    return G && !G.over && !busy && !G.players[G.current].isAI && G.current === viewer;
+  }
+
+  async function afterTurnStart() {
+    if (G.over) return finish();
+    const p = G.players[G.current];
+    if (p.isAI) { runAI(); return; }
+    if (G.mode === 'hotseat') {
+      await passScreen(p);
+      viewer = G.current;
+      render();
+    }
+    banner(G.mode === 'hotseat' ? `Turno di ${p.name}` : 'Il tuo turno');
+  }
+
+  function passScreen(p) {
+    return new Promise(res => {
+      App.overlay(`<div class="pass">
+        <div class="pass-icon">${p.portrait}</div>
+        <h2>Tocca a ${R.esc(p.name)}</h2>
+        <p>Passa il dispositivo. L'altro giocatore non deve guardare la mano!</p>
+        <button class="btn big primary" id="pass-ok">Sono pronto</button></div>`);
+      $('pass-ok').onclick = () => { App.closeOverlay(); res(); };
+    });
+  }
+
+  /* ---------- rendering ---------- */
+  function heroBar(pi, isMe) {
+    const p = G.players[pi], pw = CLASSES[p.cls].power;
+    const hpPct = Math.max(0, p.hp) / p.maxHp * 100;
+    let mana = '';
+    for (let i = 0; i < Math.max(p.maxMana, p.mana); i++) mana += `<span class="gem ${i < p.mana ? 'full' : ''}"></span>`;
+    const myTurn = G.current === pi;
+    const canPower = isMe && isHumanTurn() && Engine.canUsePower(G, pi);
+    const powerSel = sel && sel.kind === 'power' && isMe;
+    const targetable = hl.refs.indexOf('h' + pi) !== -1;
+    const backs = !isMe ? `<div class="mini-hand">${p.hand.map(() => '<span class="mini-back"></span>').join('')}</div>` : '';
+    return `
+      <div class="hero ${myTurn ? 'active' : ''} ${targetable ? 'target' : ''}" data-ref="h${pi}">
+        <div class="hero-portrait" style="--cc:${CLASSES[p.cls].color}">${p.portrait}</div>
+        <div class="hero-hp ${p.hp <= 10 ? 'low' : ''}">${Math.max(0, p.hp)}</div>
+      </div>
+      <div class="hero-info">
+        <div class="hero-name">${R.esc(p.name)} <small>${CLASSES[p.cls].icon} ${CLASSES[p.cls].name}</small></div>
+        <div class="hp-bar"><div style="width:${hpPct}%"></div></div>
+        <div class="mana-row"><span class="mana-num">${p.mana}/${p.maxMana}</span>${mana}</div>
+      </div>
+      <button class="power ${canPower ? 'usable' : ''} ${powerSel ? 'selected' : ''} ${p.powerUsed ? 'used' : ''}" ${isMe ? 'id="btn-power"' : ''} title="${R.esc(pw.name)}: ${R.esc(pw.text)}">
+        <span class="power-cost">${pw.cost}</span>
+        <span class="power-icon">${CLASSES[p.cls].icon}</span>
+        <span class="power-name">${R.esc(pw.name)}</span>
+      </button>
+      <div class="pile" title="Carte nel mazzo">🂠 ${p.deck.length}</div>
+      ${backs}
+      ${isMe ? `<button class="btn end-turn ${isHumanTurn() ? 'pulse' : ''}" id="btn-end" ${isHumanTurn() ? '' : 'disabled'}>${isHumanTurn() ? 'Fine turno' : 'Turno avversario'}</button>` : ''}`;
+  }
+
+  function boardHtml(pi, flip) {
+    const p = G.players[pi], rows = flip ? [1, 0] : [0, 1];
+    const isMe = pi === viewer;
+    let h = '';
+    for (const r of rows) {
+      h += `<div class="row ${r === 0 ? 'front' : 'back'}">`;
+      for (let c = 0; c < COLS; c++) {
+        const u = p.board[r][c];
+        const cellHl = hl.cells.some(x => x.pi === pi && x.row === r && x.col === c);
+        let inner = '';
+        if (u) {
+          const ready = isMe && isHumanTurn() && Engine.isReady(u) && (Engine.attackTargets(G, u.uid).length || Engine.moveCells(G, u.uid).length);
+          inner = R.unit(u, { ready });
+          if (hl.refs.indexOf('u' + u.uid) !== -1) inner = inner.replace('class="unit', 'class="unit target');
+          if (sel && sel.kind === 'unit' && sel.uid === u.uid) inner = inner.replace('class="unit', 'class="unit selected');
+        }
+        h += `<div class="cell ${cellHl ? 'hl' : ''}" data-cell="${pi},${r},${c}">${inner}</div>`;
+      }
+      h += '</div>';
+    }
+    return h;
+  }
+
+  function render() {
+    if (!G) return;
+    const me = viewer, op = 1 - viewer;
+    $('hero-top').innerHTML = heroBar(op, false);
+    $('hero-bottom').innerHTML = heroBar(me, true);
+    $('board-top').innerHTML = boardHtml(op, true);
+    $('board-bottom').innerHTML = boardHtml(me, false);
+    const p = G.players[me];
+    const human = isHumanTurn();
+    $('hand').innerHTML = p.hand.map((id, i) => {
+      const c = getCard(id);
+      const playable = human && Engine.canPlay(G, me, i);
+      const selected = sel && sel.kind === 'hand' && sel.i === i;
+      return R.card(c, { extraClass: `in-hand ${playable ? 'playable' : ''} ${selected ? 'selected' : ''}`, attrs: `data-hand="${i}"` });
+    }).join('');
+    $('hand').style.setProperty('--n', p.hand.length);
+    $('turn-label').textContent = G.over ? 'Partita terminata' :
+      `Turno ${G.turn} · ${G.current === viewer ? (G.mode === 'hotseat' ? G.players[G.current].name : 'Tu') : G.players[G.current].name}`;
+    $('log').innerHTML = G.log.slice(-40).map(s => `<div>${R.esc(s)}</div>`).join('');
+    $('log').scrollTop = 1e6;
+  }
+
+  /* ---------- effetti visivi ---------- */
+  function snapshot() {
+    const m = {};
+    document.querySelectorAll('#screen-battle [data-ref]').forEach(el => { m[el.dataset.ref] = el.getBoundingClientRect(); });
+    return m;
+  }
+  function elFor(ref) { return document.querySelector(`#screen-battle [data-ref="${ref}"]`); }
+  function rectFor(ref, snap) { const el = elFor(ref); return el ? el.getBoundingClientRect() : snap[ref]; }
+
+  function floater(rect, text, cls) {
+    if (!rect) return;
+    const d = document.createElement('div');
+    d.className = 'floater ' + cls;
+    d.textContent = text;
+    d.style.left = (rect.left + rect.width / 2) + 'px';
+    d.style.top = (rect.top + rect.height / 2) + 'px';
+    $('fx').appendChild(d);
+    setTimeout(() => d.remove(), 1300);
+  }
+  function pulse(ref, cls) {
+    const el = elFor(ref); if (!el) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    setTimeout(() => el.classList.remove(cls), 600);
+  }
+
+  function animate(events, snap) {
+    let delay = 0;
+    for (const e of events) {
+      switch (e.type) {
+        case 'attack': {
+          const el = elFor(e.ref), a = rectFor(e.ref, snap), b = rectFor(e.target, snap);
+          if (el && a && b && el.animate) {
+            const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+            el.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx * 0.55}px,${dy * 0.55}px) scale(1.08)` }, { transform: 'translate(0,0)' }],
+              { duration: 380, easing: 'ease-in-out' });
+          }
+          delay = 180;
+          break;
+        }
+        case 'dmg': setTimeout(() => { floater(rectFor(e.ref, snap), '-' + e.n, 'dmg'); pulse(e.ref, 'hit'); }, delay); break;
+        case 'heal': setTimeout(() => floater(rectFor(e.ref, snap), '+' + e.n, 'heal'), delay); break;
+        case 'buff': setTimeout(() => { floater(rectFor(e.ref, snap), `+${e.atk}/+${e.hp}`, 'buff'); pulse(e.ref, 'glow'); }, delay); break;
+        case 'shield': setTimeout(() => floater(rectFor(e.ref, snap), '🔰 Parato!', 'buff'), delay); break;
+        case 'shieldUp': setTimeout(() => pulse(e.ref, 'glow'), delay); break;
+        case 'freeze': setTimeout(() => floater(rectFor(e.ref, snap), '❄️', 'freeze'), delay); break;
+        case 'poison': setTimeout(() => floater(rectFor(e.ref, snap), '☠️', 'dmg'), delay + 100); break;
+        case 'death': setTimeout(() => floater(snap[e.ref] || rectFor(e.ref, snap), '💥', 'death'), delay + 120); break;
+        case 'summon': setTimeout(() => pulse(e.ref, 'spawn'), 0); break;
+        case 'burn': if (e.pi === viewer) toast(`Mano piena: ${getCard(e.id).name} è stata bruciata.`); break;
+      }
+    }
+  }
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  }
+  function banner(msg) {
+    const b = $('banner');
+    b.textContent = msg; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+  }
+
+  async function showPlayedCard(pi, a) {
+    const p = G.players[pi];
+    let c = null, label = '';
+    if (a.t === 'play') { c = getCard(p.hand[a.i]); label = `${p.name} gioca`; }
+    if (a.t === 'power') { label = `${p.name} usa ${CLASSES[p.cls].power.name}`; }
+    if (!c && !label) return;
+    const d = document.createElement('div');
+    d.className = 'played-card';
+    d.innerHTML = `<div class="played-label">${R.esc(label)}</div>` + (c ? R.card(c) : '');
+    $('fx').appendChild(d);
+    if (a.target) { const el = elFor(a.target); if (el) el.classList.add('aimed'); }
+    await sleep(c ? 1000 : 600);
+    d.remove();
+    document.querySelectorAll('.aimed').forEach(el => el.classList.remove('aimed'));
+  }
+
+  /* ---------- azioni ---------- */
+  async function perform(pi, a, showCard) {
+    if (showCard) await showPlayedCard(pi, a);
+    const snap = snapshot();
+    const ok = Engine.apply(G, pi, a);
+    const events = G.events.splice(0);
+    clearSel();
+    render();
+    animate(events, snap);
+    if (G.over) { await sleep(900); finish(); }
+    return ok;
+  }
+
+  async function endTurnNow() {
+    if (G.over) return;
+    clearSel();
+    const snap = snapshot();
+    Engine.endTurn(G);
+    const events = G.events.splice(0);
+    render();
+    animate(events, snap);
+    if (G.over) { await sleep(900); return finish(); }
+    afterTurnStart();
+  }
+
+  async function runAI() {
+    busy = true;
+    render();
+    await sleep(700);
+    let guard = 0;
+    while (!G.over && guard++ < 40) {
+      const pi = G.current;
+      await sleep(30);
+      const a = AI.choose(G, pi);
+      if (!a) break;
+      const showCard = a.t === 'play' || a.t === 'power';
+      await perform(pi, a, showCard);
+      await sleep(a.t === 'atk' ? 650 : 450);
+    }
+    busy = false;
+    if (!G.over) await endTurnNow();
+  }
+
+  function clearSel() { sel = null; hl = { refs: [], cells: [] }; }
+
+  function select(newSel) {
+    sel = newSel; hl = { refs: [], cells: [] };
+    const pi = viewer;
+    if (!sel) { render(); return; }
+    if (sel.kind === 'hand') {
+      const c = getCard(G.players[pi].hand[sel.i]);
+      if (c.type === 'creature') hl.cells = Engine.emptyCells(G, pi).map(x => ({ pi, row: x.row, col: x.col }));
+      else hl.refs = Engine.validTargets(G, pi, c.target);
+    } else if (sel.kind === 'power') {
+      hl.refs = Engine.validTargets(G, pi, CLASSES[G.players[pi].cls].power.target);
+    } else if (sel.kind === 'unit') {
+      hl.refs = Engine.attackTargets(G, sel.uid);
+      hl.cells = Engine.moveCells(G, sel.uid).map(x => ({ pi, row: x.row, col: x.col }));
+    }
+    render();
+  }
+
+  function onHandClick(i) {
+    if (!isHumanTurn()) return;
+    if (sel && sel.kind === 'hand' && sel.i === i) return select(null);
+    const p = G.players[viewer], c = getCard(p.hand[i]);
+    if (c.cost > p.mana) return toast('Mana insufficiente.');
+    if (!Engine.canPlay(G, viewer, i)) return toast(c.type === 'creature' ? 'Non ci sono caselle libere.' : 'Nessun bersaglio valido.');
+    if (c.type === 'spell' && !c.target) return perform(viewer, { t: 'play', i });
+    select({ kind: 'hand', i });
+  }
+
+  function onPowerClick() {
+    if (!isHumanTurn()) return;
+    const p = G.players[viewer], pw = CLASSES[p.cls].power;
+    if (p.powerUsed) return toast('Potere già usato in questo turno.');
+    if (p.mana < pw.cost) return toast('Mana insufficiente.');
+    if (!Engine.canUsePower(G, viewer)) return toast('Non puoi usarlo ora.');
+    if (sel && sel.kind === 'power') return select(null);
+    if (!pw.target) return perform(viewer, { t: 'power' });
+    select({ kind: 'power' });
+  }
+
+  function onRefClick(ref) {
+    if (!isHumanTurn()) return false;
+    if (sel && hl.refs.indexOf(ref) !== -1) {
+      if (sel.kind === 'hand') perform(viewer, { t: 'play', i: sel.i, target: ref });
+      else if (sel.kind === 'power') perform(viewer, { t: 'power', target: ref });
+      else if (sel.kind === 'unit') perform(viewer, { t: 'atk', uid: sel.uid, target: ref });
+      return true;
+    }
+    const f = Engine.refToUnit(G, ref);
+    if (f && f.pi === viewer && Engine.isReady(f.u)) {
+      if (sel && sel.kind === 'unit' && sel.uid === f.u.uid) { select(null); return true; }
+      if (Engine.attackTargets(G, f.u.uid).length || Engine.moveCells(G, f.u.uid).length) { select({ kind: 'unit', uid: f.u.uid }); return true; }
+      toast('Questa creatura non ha bersagli raggiungibili.');
+      return true;
+    }
+    if (f && f.pi === viewer && f.u.wait > 0) toast(f.u.frozen ? 'Creatura congelata: salta il turno.' : 'Appena schierata: potrà agire dal prossimo turno.');
+    return false;
+  }
+
+  function onCellClick(pi, row, col) {
+    if (!isHumanTurn() || !sel) return;
+    if (!hl.cells.some(x => x.pi === pi && x.row === row && x.col === col)) return;
+    if (sel.kind === 'hand') perform(viewer, { t: 'play', i: sel.i, row, col });
+    else if (sel.kind === 'unit') perform(viewer, { t: 'move', uid: sel.uid, row, col });
+  }
+
+  function showPreview(el) {
+    const id = el.dataset.card; if (!id) return;
+    let unit = null;
+    if (el.dataset.ref) { const f = Engine.refToUnit(G, el.dataset.ref); if (f) unit = f.u; }
+    const c = getCard(id);
+    let extra = '';
+    if (unit) {
+      if (unit.shield) extra += '<div>🔰 Protetta da Scudo</div>';
+      if (unit.wait > 0) extra += `<div>${unit.frozen ? '❄️ Congelata' : '⏳ In attesa'}</div>`;
+    }
+    const kwInfo = c.kw.map(k => `<div><b>${KEYWORDS[k].icon} ${KEYWORDS[k].name}:</b> ${KEYWORDS[k].desc}</div>`).join('');
+    $('preview').innerHTML = R.card(c, { unit, extraClass: 'big' }) + `<div class="preview-info">${extra}${kwInfo}</div>`;
+  }
+
+  function finish() {
+    if (finished) return;
+    finished = true; busy = false;
+    render();
+    if (onEnd) onEnd({ winner: G.winner, G });
+  }
+
+  function surrender() {
+    if (!G || G.over) return;
+    App.confirm('Vuoi davvero arrenderti?', () => {
+      G.over = true;
+      G.winner = G.mode === 'hotseat' ? 1 - G.current : 1;
+      finish();
+    });
+  }
+
+  /* ---------- input ---------- */
+  function bind() {
+    const root = $('screen-battle');
+    root.addEventListener('click', (e) => {
+      if (e.target.closest('#btn-end')) { if (isHumanTurn()) endTurnNow(); return; }
+      if (e.target.closest('#btn-power')) { onPowerClick(); return; }
+      if (e.target.closest('#btn-surrender')) { surrender(); return; }
+      const h = e.target.closest('[data-hand]');
+      if (h) { onHandClick(+h.dataset.hand); return; }
+      const r = e.target.closest('[data-ref]');
+      if (r && onRefClick(r.dataset.ref)) return;
+      if (r) showPreview(r);
+      const cell = e.target.closest('[data-cell]');
+      if (cell && sel) {
+        const before = sel;
+        const [pi, row, col] = cell.dataset.cell.split(',').map(Number);
+        onCellClick(pi, row, col);
+        if (sel !== before) return;
+      }
+      if (sel && !e.target.closest('.hand')) select(null);
+    });
+    root.addEventListener('contextmenu', (e) => { if (sel) { e.preventDefault(); select(null); } });
+    root.addEventListener('mouseover', (e) => {
+      const el = e.target.closest('[data-card]');
+      if (el && G) showPreview(el);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!$('screen-battle').classList.contains('active')) return;
+      if (e.key === 'Escape') select(null);
+      if ((e.key === 'e' || e.key === 'E') && isHumanTurn()) endTurnNow();
+    });
+  }
+
+  return { start, bind, render, _state: () => G };
+})();
