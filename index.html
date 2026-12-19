@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ryse of Legends</title>
-<meta name="description" content="Gioco di carte tattico fantasy nel browser: costruisci il mazzo, schiera le creature e conquista il Trono dei Miti.">
+<meta name="description" content="Gioco di carte tattico fantasy nel browser: 6 fazioni, 132 creature con 3 livelli di evoluzione, campagna su mappa e fortino da sviluppare.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -13,7 +13,7 @@
 <body>
 <div id="app">
 
-  <!-- MENU PRINCIPALE -->
+  <!-- TITOLO -->
   <section id="screen-menu" class="screen active">
     <div class="menu-wrap">
       <div class="logo">
@@ -21,36 +21,57 @@
         <h1>Ryse of Legends</h1>
         <p class="tagline">Carte, creature e leggende</p>
       </div>
-      <div class="menu-buttons">
-        <button class="btn big" data-go="campaign">🗺️ Campagna</button>
-        <button class="btn big" data-go="quick">⚔️ Partita rapida</button>
-        <button class="btn big" data-go="hotseat">👥 Sfida un amico</button>
-        <button class="btn big" data-go="decks">🃏 Mazzi e collezione</button>
-        <button class="btn big ghost" data-go="rules">📖 Come si gioca</button>
-      </div>
+      <div class="menu-buttons" id="menu-buttons"></div>
       <div class="menu-stats" id="menu-stats"></div>
     </div>
   </section>
 
-  <!-- CAMPAGNA -->
-  <section id="screen-campaign" class="screen">
-    <header class="topbar"><button class="btn small" data-go="menu">← Menu</button><h2>Campagna</h2><span></span></header>
-    <div class="class-picker" id="campaign-class"></div>
-    <div class="campaign-map" id="campaign-map"></div>
+  <!-- SCELTA EROE -->
+  <section id="screen-choose" class="screen">
+    <header class="topbar"><button class="btn small" data-go="menu">← Indietro</button><h2>Scegli il tuo eroe</h2><span></span></header>
+    <p class="center hint">L'eroe guida la tua fazione di partenza: ricevi un mazzo iniziale delle sue creature. Potrai cambiare eroe in qualsiasi momento nel Fortino.</p>
+    <div class="hero-grid" id="choose-grid"></div>
   </section>
 
-  <!-- PARTITA RAPIDA -->
-  <section id="screen-quick" class="screen">
-    <header class="topbar"><button class="btn small" data-go="menu">← Menu</button><h2>Partita rapida</h2><span></span></header>
-    <div class="panel narrow">
-      <h3>La tua classe</h3>
-      <div class="class-picker" id="quick-class"></div>
-      <h3>Difficoltà</h3>
-      <div class="seg" id="quick-diff">
-        <button data-v="easy">Facile</button><button data-v="normal" class="on">Normale</button><button data-v="hard">Difficile</button>
-      </div>
-      <p class="hint">Vinci per ricevere una bustina con nuove carte.</p>
-      <button class="btn big primary" id="quick-start">Gioca</button>
+  <!-- FORESTA (base) -->
+  <section id="screen-hub" class="screen">
+    <div class="hud" id="hud-hub"></div>
+    <div class="hub-map" id="hub-map"></div>
+    <div class="hub-hint">Clicca su un luogo della foresta</div>
+  </section>
+
+  <!-- FORTINO -->
+  <section id="screen-fortress" class="screen">
+    <div class="hud" id="hud-fortress"></div>
+    <div class="page" id="fortress-body"></div>
+  </section>
+
+  <!-- ACCAMPAMENTO SULL'ALBERO -->
+  <section id="screen-camp" class="screen">
+    <div class="hud" id="hud-camp"></div>
+    <div class="tabs" id="camp-tabs"></div>
+    <div class="page wide" id="camp-body"></div>
+  </section>
+
+  <!-- MERCATO SUL FIUME -->
+  <section id="screen-boat" class="screen">
+    <div class="hud" id="hud-boat"></div>
+    <div class="tabs" id="boat-tabs"></div>
+    <div class="page wide" id="boat-body"></div>
+  </section>
+
+  <!-- ALLENAMENTO -->
+  <section id="screen-training" class="screen">
+    <div class="hud" id="hud-training"></div>
+    <div class="page" id="training-body"></div>
+  </section>
+
+  <!-- CAMPAGNA -->
+  <section id="screen-campaign" class="screen">
+    <div class="hud" id="hud-campaign"></div>
+    <div class="campaign-layout">
+      <div class="campaign-map" id="campaign-map"></div>
+      <aside class="campaign-side" id="campaign-side"></aside>
     </div>
   </section>
 
@@ -58,44 +79,16 @@
   <section id="screen-hotseat" class="screen">
     <header class="topbar"><button class="btn small" data-go="menu">← Menu</button><h2>Sfida un amico</h2><span></span></header>
     <div class="panel narrow">
-      <p class="hint">Due giocatori sullo stesso dispositivo. Tra un turno e l'altro passatevi lo schermo.</p>
-      <h3>Giocatore 1</h3>
-      <div class="class-picker" id="hs-class-0"></div>
-      <h3>Giocatore 2</h3>
-      <div class="class-picker" id="hs-class-1"></div>
-      <button class="btn big primary" id="hs-start">Inizia</button>
-    </div>
-  </section>
-
-  <!-- MAZZI -->
-  <section id="screen-decks" class="screen">
-    <header class="topbar"><button class="btn small" data-go="menu">← Menu</button><h2>Mazzi e collezione</h2><span id="deck-collection-count"></span></header>
-    <div class="deck-layout">
-      <div class="deck-collection">
-        <div class="class-picker compact" id="deck-class"></div>
-        <div class="filters" id="deck-filters"></div>
-        <div class="card-grid" id="collection-grid"></div>
-      </div>
-      <aside class="deck-list">
-        <div class="deck-head">
-          <h3 id="deck-title">Mazzo</h3>
-          <span id="deck-count">0/30</span>
-        </div>
-        <div class="curve" id="deck-curve"></div>
-        <div class="deck-cards" id="deck-cards"></div>
-        <div class="deck-actions">
-          <button class="btn small" id="deck-auto">✨ Automatico</button>
-          <button class="btn small" id="deck-clear">Svuota</button>
-          <button class="btn small primary" id="deck-save">Salva</button>
-        </div>
-        <p class="deck-msg" id="deck-msg"></p>
-      </aside>
+      <p class="hint">Due giocatori sullo stesso dispositivo, con eroi di livello 5 e mazzi casuali della loro fazione. Tra un turno e l'altro passatevi lo schermo.</p>
+      <h3>Giocatore 1</h3><div class="hero-pick" id="hs-hero-0"></div>
+      <h3>Giocatore 2</h3><div class="hero-pick" id="hs-hero-1"></div>
+      <p class="center"><button class="btn big primary" id="hs-start">Inizia</button></p>
     </div>
   </section>
 
   <!-- REGOLE -->
   <section id="screen-rules" class="screen">
-    <header class="topbar"><button class="btn small" data-go="menu">← Menu</button><h2>Come si gioca</h2><span></span></header>
+    <header class="topbar"><button class="btn small" id="rules-back">← Indietro</button><h2>Come si gioca</h2><span></span></header>
     <div class="panel rules" id="rules-body"></div>
   </section>
 
@@ -128,6 +121,7 @@
   <div class="overlay" id="overlay"><div class="overlay-box" id="overlay-box"></div></div>
   <div class="fx-layer" id="fx"></div>
   <div class="tooltip" id="tooltip"></div>
+  <div class="app-toast" id="app-toast"></div>
 </div>
 
 <script src="js/cards.js"></script>
@@ -135,6 +129,7 @@
 <script src="js/ai.js"></script>
 <script src="js/save.js"></script>
 <script src="js/render.js"></script>
+<script src="js/maps.js"></script>
 <script src="js/battle.js"></script>
 <script src="js/app.js"></script>
 </body>

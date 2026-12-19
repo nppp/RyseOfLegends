@@ -53,28 +53,29 @@ const Battle = (() => {
 
   /* ---------- rendering ---------- */
   function heroCol(pi, isMe) {
-    const p = G.players[pi], pw = CLASSES[p.cls].power;
+    const p = G.players[pi];
     const hpPct = Math.max(0, p.hp) / p.maxHp * 100;
     let mana = '';
     for (let i = 0; i < Math.max(p.maxMana, p.mana); i++) mana += `<span class="gem ${i < p.mana ? 'full' : ''}"></span>`;
     const myTurn = G.current === pi && !G.over;
-    const canPower = isMe && isHumanTurn() && Engine.canUsePower(G, pi);
-    const powerSel = sel && sel.kind === 'power' && isMe;
     const targetable = hl.refs.indexOf('h' + pi) !== -1;
+    const powers = p.kit.powers.map(pw => {
+      const can = isMe && isHumanTurn() && Engine.canUsePower(G, pi, pw.key);
+      const used = pw.once ? p.ultUsed : p.powerUsed;
+      const selP = sel && sel.kind === 'power' && sel.key === pw.key && isMe;
+      return `<button class="power ${pw.once ? 'ult' : ''} ${can ? 'usable' : ''} ${selP ? 'selected' : ''} ${used ? 'used' : ''}" data-power="${pi}:${pw.key}" ${isMe ? `data-mypower="${pw.key}"` : ''}>
+        <span class="power-cost">${pw.cost}</span><span class="power-icon">${pw.icon}</span><span class="power-name">${R.esc(pw.name)}</span></button>`;
+    }).join('');
     return `
       <div class="hero-name">${R.esc(p.name)}</div>
-      <div class="hero-class">${CLASSES[p.cls].icon} ${CLASSES[p.cls].name}</div>
+      <div class="hero-class">${FACTIONS[p.hero].icon} ${FACTIONS[p.hero].name} · Liv. ${p.level}</div>
       <div class="hero ${myTurn ? 'active' : ''} ${targetable ? 'target' : ''}" data-ref="h${pi}">
-        <div class="hero-figure" style="--cc:${CLASSES[p.cls].color}"><span>${p.portrait}</span></div>
+        <div class="hero-figure" style="--cc:${FACTIONS[p.hero].color}"><span>${p.portrait}</span></div>
         <div class="hero-hp ${p.hp <= 10 ? 'low' : ''}">${Math.max(0, p.hp)}</div>
       </div>
       <div class="hp-bar"><div style="width:${hpPct}%"></div></div>
       <div class="mana-row" title="Mana"><span class="mana-num">💧 ${p.mana}/${p.maxMana}</span><div class="gems">${mana}</div></div>
-      <button class="power ${canPower ? 'usable' : ''} ${powerSel ? 'selected' : ''} ${p.powerUsed ? 'used' : ''}" data-power="${pi}" ${isMe ? 'id="btn-power"' : ''}>
-        <span class="power-cost">${pw.cost}</span>
-        <span class="power-icon">${CLASSES[p.cls].icon}</span>
-        <span class="power-name">${R.esc(pw.name)}</span>
-      </button>
+      <div class="powers">${powers}</div>
       ${!isMe ? `<div class="mini-hand" title="Carte in mano">${p.hand.map(() => '<span class="mini-back"></span>').join('')}</div><div class="pile">🂠 ${p.deck.length} nel mazzo</div>` : ''}`;
   }
 
@@ -112,12 +113,11 @@ const Battle = (() => {
     const human = isHumanTurn();
     let slots = '';
     for (let i = 0; i < MAX_HAND; i++) {
-      const id = p.hand[i];
-      if (!id) { slots += '<div class="slot empty"><span>✦</span></div>'; continue; }
-      const c = getCard(id);
+      const item = p.hand[i];
+      if (!item) { slots += '<div class="slot empty"><span>✦</span></div>'; continue; }
       const playable = human && Engine.canPlay(G, me, i);
       const selected = sel && sel.kind === 'hand' && sel.i === i;
-      slots += `<div class="slot ${playable ? 'playable' : ''} ${selected ? 'selected' : ''}" data-hand="${i}">${R.card(c, { extraClass: 'in-hand' })}</div>`;
+      slots += `<div class="slot ${playable ? 'playable' : ''} ${selected ? 'selected' : ''}" data-hand="${i}">${R.card(item.id, item.lvl, { extraClass: 'in-hand' })}</div>`;
     }
     $('hand').innerHTML = slots;
     $('deck-pile').innerHTML = `<div class="pile-card">${R.cardBack()}<div class="pile-count">${p.deck.length}</div></div>
@@ -135,16 +135,16 @@ const Battle = (() => {
     if (!G) return null;
     const h = el.closest('[data-hand]');
     if (h) {
-      const i = +h.dataset.hand, id = G.players[viewer].hand[i];
-      if (!id) return null;
-      return { key: 'c' + i + id, html: R.tipCard(getCard(id), isHumanTurn() ? Engine.canPlay(G, viewer, i) : undefined) };
+      const i = +h.dataset.hand, item = G.players[viewer].hand[i];
+      if (!item) return null;
+      return { key: 'c' + i + item.id + item.lvl, html: R.tipCard(item.id, item.lvl, isHumanTurn() ? Engine.canPlay(G, viewer, i) : undefined) };
     }
     const pw = el.closest('[data-power]');
-    if (pw) { const p = G.players[+pw.dataset.power]; return { key: 'p' + pw.dataset.power + p.powerUsed, html: R.tipPower(p) }; }
+    if (pw) { const [pi, k] = pw.dataset.power.split(':'); const p = G.players[+pi]; return { key: 'p' + pw.dataset.power + p.powerUsed + p.ultUsed, html: R.tipPower(p, k) }; }
     const r = el.closest('[data-ref]');
     if (r) {
       const ref = r.dataset.ref;
-      if (ref[0] === 'h') { const p = G.players[+ref[1]]; return { key: ref + p.hp + p.mana, html: R.tipHero(p, +ref[1] === viewer) }; }
+      if (ref[0] === 'h') { const p = G.players[+ref[1]]; return { key: ref + p.hp + p.mana, html: R.tipHero(p) }; }
       const f = Engine.refToUnit(G, ref);
       if (f) return { key: ref + f.u.hp + f.u.atk + f.u.wait + f.u.shield + f.u.actions, html: R.tipUnit(f.u, f.pi === viewer) };
     }
@@ -243,12 +243,12 @@ const Battle = (() => {
   async function showPlayedCard(pi, a) {
     const p = G.players[pi];
     let c = null, label = '';
-    if (a.t === 'play') { c = getCard(p.hand[a.i]); if (c.type === 'creature') return; label = `${p.name} lancia`; }
-    if (a.t === 'power') { label = `${p.name} usa ${CLASSES[p.cls].power.name}`; }
+    if (a.t === 'play') { c = getCard(p.hand[a.i].id); if (c.type === 'creature') return; label = `${p.name} usa`; }
+    if (a.t === 'power') { const pw = Engine.getPower(p, a.k); label = `${p.name}: ${pw.icon} ${pw.name}`; }
     if (!c && !label) return;
     const d = document.createElement('div');
     d.className = 'played-card';
-    d.innerHTML = `<div class="played-label">${R.esc(label)}</div>` + (c ? R.card(c) : '');
+    d.innerHTML = `<div class="played-label">${R.esc(label)}</div>` + (c ? R.card(c.id, 1) : '');
     $('fx').appendChild(d);
     if (a.target) { const el = elFor(a.target); if (el) el.classList.add('aimed'); }
     await sleep(c ? 1000 : 600);
@@ -307,11 +307,11 @@ const Battle = (() => {
     const pi = viewer;
     if (!sel) { render(); return; }
     if (sel.kind === 'hand') {
-      const c = getCard(G.players[pi].hand[sel.i]);
+      const c = getCard(G.players[pi].hand[sel.i].id);
       if (c.type === 'creature') hl.cells = Engine.emptyCells(G, pi).map(x => ({ pi, row: x.row, col: x.col }));
       else hl.refs = Engine.validTargets(G, pi, c.target);
     } else if (sel.kind === 'power') {
-      hl.refs = Engine.validTargets(G, pi, CLASSES[G.players[pi].cls].power.target);
+      hl.refs = Engine.validTargets(G, pi, Engine.getPower(G.players[pi], sel.key).target);
     } else if (sel.kind === 'unit') {
       hl.refs = Engine.attackTargets(G, sel.uid);
       hl.cells = Engine.moveCells(G, sel.uid).map(x => ({ pi, row: x.row, col: x.col }));
@@ -322,29 +322,31 @@ const Battle = (() => {
   function onHandClick(i) {
     if (!isHumanTurn()) return;
     if (sel && sel.kind === 'hand' && sel.i === i) return select(null);
-    const p = G.players[viewer], c = getCard(p.hand[i]);
+    const p = G.players[viewer], c = getCard(p.hand[i].id);
     if (c.cost > p.mana) return toast('Mana insufficiente.');
     if (!Engine.canPlay(G, viewer, i)) return toast(c.type === 'creature' ? 'Non ci sono caselle libere.' : 'Nessun bersaglio valido.');
     if (c.type === 'spell' && !c.target) return perform(viewer, { t: 'play', i });
     select({ kind: 'hand', i });
   }
 
-  function onPowerClick() {
+  function onPowerClick(key) {
     if (!isHumanTurn()) return;
-    const p = G.players[viewer], pw = CLASSES[p.cls].power;
-    if (p.powerUsed) return toast('Potere già usato in questo turno.');
+    const p = G.players[viewer], pw = Engine.getPower(p, key);
+    if (!pw) return;
+    if (pw.once && p.ultUsed) return toast('Abilità suprema già usata in questa battaglia.');
+    if (!pw.once && p.powerUsed) return toast('Potere già usato in questo turno.');
     if (p.mana < pw.cost) return toast('Mana insufficiente.');
-    if (!Engine.canUsePower(G, viewer)) return toast('Non puoi usarlo ora.');
-    if (sel && sel.kind === 'power') return select(null);
-    if (!pw.target) return perform(viewer, { t: 'power' });
-    select({ kind: 'power' });
+    if (!Engine.canUsePower(G, viewer, key)) return toast('Non puoi usarlo ora.');
+    if (sel && sel.kind === 'power' && sel.key === key) return select(null);
+    if (!pw.target) return perform(viewer, { t: 'power', k: key });
+    select({ kind: 'power', key });
   }
 
   function onRefClick(ref) {
     if (!isHumanTurn()) return false;
     if (sel && hl.refs.indexOf(ref) !== -1) {
       if (sel.kind === 'hand') perform(viewer, { t: 'play', i: sel.i, target: ref });
-      else if (sel.kind === 'power') perform(viewer, { t: 'power', target: ref });
+      else if (sel.kind === 'power') perform(viewer, { t: 'power', k: sel.key, target: ref });
       else if (sel.kind === 'unit') perform(viewer, { t: 'atk', uid: sel.uid, target: ref });
       return true;
     }
@@ -388,7 +390,8 @@ const Battle = (() => {
     root.addEventListener('click', (e) => {
       hideTip();
       if (e.target.closest('#btn-end')) { if (isHumanTurn()) endTurnNow(); return; }
-      if (e.target.closest('#btn-power')) { onPowerClick(); return; }
+      const mp = e.target.closest('[data-mypower]');
+      if (mp) { onPowerClick(mp.dataset.mypower); return; }
       if (e.target.closest('#btn-surrender')) { surrender(); return; }
       const h = e.target.closest('[data-hand]');
       if (h) { onHandClick(+h.dataset.hand); return; }

@@ -2,33 +2,32 @@
 /* ==========================================================
    RYSE OF LEGENDS — motore di gioco (nessun accesso al DOM)
    Lo stato è un oggetto JSON puro: si può clonare per l'IA.
+   Le carte in mano e nel mazzo sono {id, lvl}.
    ========================================================== */
 
 const ROWS = 3;          // profondità: 0 = prima linea (verso il centro), 2 = retrovia
 const COLS = 4;          // corsie (righe orizzontali del campo)
 const MAX_HAND = 10;
 const MAX_MANA = 10;
-const HERO_HP = 30;
 
 const Engine = (() => {
 
   function rnd(n) { return Math.floor(Math.random() * n); }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function emptyBoard() { const b = []; for (let r = 0; r < ROWS; r++) b.push(Array(COLS).fill(null)); return b; }
-  /* la creatura più avanzata di una corsia */
   function frontmost(b, lane) { for (let r = 0; r < ROWS; r++) if (b[r][lane]) return b[r][lane]; return null; }
-  /* nessun alleato davanti nella stessa corsia */
   function isFrontmost(b, row, lane) { for (let r = 0; r < row; r++) if (b[r][lane]) return false; return true; }
   function neighbors(row, col) { return [[row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]].filter(([r, c]) => r >= 0 && r < ROWS && c >= 0 && c < COLS); }
   function has(u, k) { return u.kw.indexOf(k) !== -1; }
 
   /* ---------- creazione partita ---------- */
   function createPlayer(cfg) {
-    const hp = HERO_HP + (cfg.hpBonus || 0);
+    const kit = buildHeroKit(cfg.hero, cfg.level || 1);
+    const hp = kit.maxHp + (cfg.hpBonus || 0);
     return {
-      name: cfg.name, cls: cfg.cls, portrait: cfg.portrait || CLASSES[cfg.cls].portrait,
-      hp, maxHp: hp, mana: 0, maxMana: 0, powerUsed: false, fatigue: 0,
-      deck: shuffle(cfg.deck.slice()), hand: [], board: emptyBoard(),
+      name: cfg.name, hero: cfg.hero, level: kit.level, portrait: cfg.portrait || kit.portrait, kit,
+      hp, maxHp: hp, mana: 0, maxMana: 0, powerUsed: false, ultUsed: false, fatigue: 0,
+      deck: shuffle(cfg.deck.map(x => ({ id: x.id, lvl: x.lvl || 1 }))), hand: [], board: emptyBoard(),
       isAI: !!cfg.isAI, difficulty: cfg.difficulty || 'normal',
     };
   }
@@ -40,14 +39,20 @@ const Engine = (() => {
       mode: cfg.mode || 'quick', nextUid: 1, events: [], log: [],
     };
     for (let i = 0; i < 3; i++) draw(G, 0);
-    for (let i = 0; i < 4; i++) draw(G, 1);
-    G.players[1].hand.push('cristallo');
+    for (let i = 0; i < 5; i++) draw(G, 1);
+    G.players[1].hand.push({ id: 'cristallo', lvl: 1 });
+    G.players[1].hand.push({ id: 'cristallo', lvl: 1 });   // chi gioca per secondo riceve due cristalli
+    for (let pi = 0; pi < 2; pi++) {
+      const k = G.players[pi].kit;
+      if (k.battleStart.length) runEffects(G, k.battleStart, { pi, self: null });
+    }
     startTurn(G);
     return G;
   }
 
   function ev(G, e) { G.events.push(e); }
   function log(G, s) { G.log.push(s); if (G.log.length > 60) G.log.shift(); }
+  function unitName(u) { return getCard(u.id).name; }
 
   /* ---------- pesca ---------- */
   function draw(G, pi) {
@@ -59,13 +64,13 @@ const Engine = (() => {
       log(G, `${p.name} non ha più carte: subisce ${p.fatigue} danni da fatica.`);
       return;
     }
-    const id = p.deck.pop();
+    const item = p.deck.pop();
     if (p.hand.length >= MAX_HAND) {
-      log(G, `${p.name} ha la mano piena: ${getCard(id).name} viene bruciata.`);
-      ev(G, { type: 'burn', pi, id });
+      log(G, `${p.name} ha la mano piena: ${getCard(item.id).name} viene bruciata.`);
+      ev(G, { type: 'burn', pi, id: item.id });
       return;
     }
-    p.hand.push(id);
+    p.hand.push(item);
     ev(G, { type: 'draw', pi });
   }
 
@@ -78,9 +83,10 @@ const Engine = (() => {
     eachUnit(G, pi, (u) => {
       u.actions = has(u, 'furia') ? 2 : 1;
       if (has(u, 'rigenera') && u.hp < u.maxHp) heal(G, 'u' + u.uid, 2);
-      const c = getCard(u.id);
-      if (c.onTurnStart) runEffects(G, c.onTurnStart, { pi, self: u.uid });
+      const s = cardStats(u.id, u.lvl);
+      if (s.turn) runEffects(G, s.turn, { pi, self: u.uid });
     });
+    if (p.kit.turnStart.length) runEffects(G, p.kit.turnStart, { pi, self: null });
     if (!(G.turn === 1 && pi === 0)) draw(G, pi);   // chi inizia non pesca al primo turno
     ev(G, { type: 'turn', pi });
     cleanup(G);
@@ -119,18 +125,25 @@ const Engine = (() => {
   }
   function isReady(u) { return u.wait === 0 && u.actions > 0; }
 
-  function makeUnit(G, id, pi) {
-    const c = getCard(id);
-    return {
-      uid: G.nextUid++, id, owner: pi, atk: c.atk, hp: c.hp, maxHp: c.hp,
-      kw: c.kw.slice(), shield: c.kw.indexOf('scudo') !== -1,
-      wait: c.kw.indexOf('rapido') !== -1 ? 0 : 1, frozen: false,
-      actions: c.kw.indexOf('furia') !== -1 ? 2 : 1,
+  function makeUnit(G, id, pi, lvl) {
+    const c = getCard(id), s = cardStats(id, lvl);
+    const u = {
+      uid: G.nextUid++, id, lvl: lvl || 1, owner: pi, atk: s.atk, hp: s.hp, maxHp: s.hp,
+      kw: s.kw.slice(), shield: s.kw.indexOf('scudo') !== -1,
+      wait: s.kw.indexOf('rapido') !== -1 ? 0 : 1, frozen: false,
+      actions: s.kw.indexOf('furia') !== -1 ? 2 : 1, buffed: false,
     };
+    const sb = G.players[pi].kit.summonBuff;
+    if (sb && c.faction === sb.faction) {
+      u.atk += sb.atk; u.hp += sb.hp; u.maxHp += sb.hp;
+      sb.kw.forEach(k => { if (u.kw.indexOf(k) === -1) u.kw.push(k); if (k === 'scudo') u.shield = true; });
+      u.heroBuff = true;
+    }
+    return u;
   }
 
-  function placeUnit(G, pi, id, row, col) {
-    const u = makeUnit(G, id, pi);
+  function placeUnit(G, pi, id, row, col, lvl) {
+    const u = makeUnit(G, id, pi, lvl);
     G.players[pi].board[row][col] = u;
     ev(G, { type: 'summon', ref: 'u' + u.uid });
     return u;
@@ -168,7 +181,6 @@ const Engine = (() => {
 
   function lanes(col) { return [col - 1, col, col + 1].filter(c => c >= 0 && c < COLS); }
 
-  /* può l'unità (pi,row,col) raggiungere l'eroe nemico? (ignora se è pronta) */
   function reachesHero(G, pi, u, row, col) {
     if (has(u, 'muro') || u.atk <= 0) return false;
     if (has(u, 'volare')) return true;
@@ -186,11 +198,8 @@ const Engine = (() => {
     const ranged = has(u, 'distanza'), flying = has(u, 'volare');
     if (!ranged && !flying && !isFrontmost(G.players[pi].board, row, col)) return [];
     const res = [];
-    if (ranged || flying) {
-      eachUnit(G, opi, e => res.push('u' + e.uid));
-    } else {
-      lanes(col).forEach(c => { const f = frontmost(ob, c); if (f) res.push('u' + f.uid); });
-    }
+    if (ranged || flying) eachUnit(G, opi, e => res.push('u' + e.uid));
+    else lanes(col).forEach(c => { const fm = frontmost(ob, c); if (fm) res.push('u' + fm.uid); });
     if (reachesHero(G, pi, u, row, col)) res.push('h' + opi);
     return res;
   }
@@ -215,11 +224,7 @@ const Engine = (() => {
       const f = refToUnit(G, ref);
       if (!f) return 0;
       const u = f.u;
-      if (u.shield) {
-        u.shield = false;
-        ev(G, { type: 'shield', ref });
-        return 0;
-      }
+      if (u.shield) { u.shield = false; ev(G, { type: 'shield', ref }); return 0; }
       u.hp -= n; dealt = n;
       ev(G, { type: 'dmg', ref, n });
       if (src && src.uid) {
@@ -262,6 +267,11 @@ const Engine = (() => {
       case 'allFriendlyUnits': return units(pi);
       case 'allFriendly': return units(pi).concat(['h' + pi]);
       case 'otherFriendly': return units(pi).filter(r => r !== 'u' + ctx.self);
+      case 'kin': {
+        const me = ctx.self && findUnit(G, ctx.self);
+        const fac = me ? getCard(me.u.id).faction : null;
+        return unitsOf(G, pi).filter(u => u.uid !== ctx.self && getCard(u.id).faction === fac).map(u => 'u' + u.uid);
+      }
       case 'enemyFrontRow': { const ob = G.players[opi].board, a = []; for (let c = 0; c < COLS; c++) { const f = frontmost(ob, c); if (f) a.push('u' + f.uid); } return a; }
       case 'adjacent': {
         const f = ctx.self && findUnit(G, ctx.self);
@@ -281,12 +291,13 @@ const Engine = (() => {
     for (const e of effects) {
       if (G.over) return;
       const src = { pi: ctx.pi, uid: null };
+      const p = G.players[ctx.pi];
       switch (e.t) {
         case 'dmg': resolveRefs(G, e.to, ctx).forEach(r => dealDamage(G, r, e.n, src)); break;
         case 'heal': resolveRefs(G, e.to, ctx).forEach(r => heal(G, r, e.n)); break;
         case 'buff': resolveRefs(G, e.to, ctx).forEach(r => {
           const f = refToUnit(G, r); if (!f) return;
-          f.u.atk += e.atk || 0; f.u.hp += e.hp || 0; f.u.maxHp += e.hp || 0;
+          f.u.atk += e.atk || 0; f.u.hp += e.hp || 0; f.u.maxHp += e.hp || 0; f.u.buffed = true;
           ev(G, { type: 'buff', ref: r, atk: e.atk || 0, hp: e.hp || 0 });
         }); break;
         case 'destroy': resolveRefs(G, e.to, ctx).forEach(r => {
@@ -307,12 +318,14 @@ const Engine = (() => {
           f.u.wait = 0; f.u.frozen = false; f.u.actions = Math.max(f.u.actions, has(f.u, 'furia') ? 2 : 1);
         }); break;
         case 'draw': for (let i = 0; i < e.n; i++) draw(G, ctx.pi); break;
-        case 'mana': G.players[ctx.pi].mana += e.n; break;
+        case 'mana': p.mana += e.n; break;
+        case 'maxmana': p.maxMana = Math.min(MAX_MANA, p.maxMana + e.n); break;
+        case 'maxhp': p.maxHp += e.n; p.hp += e.n; ev(G, { type: 'heal', ref: 'h' + ctx.pi, n: e.n }); break;
         case 'summon':
           for (let i = 0; i < e.n; i++) {
             const cell = autoCell(G, ctx.pi, e.id);
             if (!cell) break;
-            placeUnit(G, ctx.pi, e.id, cell.row, cell.col);
+            placeUnit(G, ctx.pi, e.id, cell.row, cell.col, e.lvl || 1);
           }
           break;
       }
@@ -333,13 +346,12 @@ const Engine = (() => {
         }
       }
       if (!dead.length) break;
+      for (const d of dead) { ev(G, { type: 'death', ref: 'u' + d.u.uid }); log(G, `${unitName(d.u)} muore.`); }
       for (const d of dead) {
-        ev(G, { type: 'death', ref: 'u' + d.u.uid });
-        log(G, `${getCard(d.u.id).name} muore.`);
-      }
-      for (const d of dead) {
-        const c = getCard(d.u.id);
-        if (c.onDeath) runEffects(G, c.onDeath, { pi: d.pi, self: null });
+        const s = cardStats(d.u.id, d.u.lvl);
+        if (s.death) runEffects(G, s.death, { pi: d.pi, self: null });
+        const k = G.players[d.pi].kit;
+        if (k.allyDeath.length && !getCard(d.u.id).token) runEffects(G, k.allyDeath, { pi: d.pi, self: null });
       }
     }
     checkWin(G);
@@ -357,8 +369,10 @@ const Engine = (() => {
 
   /* ---------- azioni del giocatore ---------- */
   function canPlay(G, pi, i) {
-    const p = G.players[pi], c = getCard(p.hand[i]);
-    if (!c || G.over || G.current !== pi || c.cost > p.mana) return false;
+    const p = G.players[pi], item = p.hand[i];
+    if (!item || G.over || G.current !== pi) return false;
+    const c = getCard(item.id);
+    if (c.cost > p.mana) return false;
     if (c.type === 'creature') return emptyCells(G, pi).length > 0;
     if (c.target) return validTargets(G, pi, c.target).length > 0;
     return true;
@@ -367,40 +381,45 @@ const Engine = (() => {
   function playCard(G, pi, i, opt) {
     opt = opt || {};
     if (!canPlay(G, pi, i)) return false;
-    const p = G.players[pi], id = p.hand[i], c = getCard(id);
+    const p = G.players[pi], item = p.hand[i], c = getCard(item.id);
     if (c.type === 'creature') {
       const { row, col } = opt;
       if (row == null || p.board[row][col]) return false;
       p.mana -= c.cost; p.hand.splice(i, 1);
-      ev(G, { type: 'play', pi, id });
-      const u = placeUnit(G, pi, id, row, col);
-      log(G, `${p.name} schiera ${c.name}.`);
-      if (c.onPlay) runEffects(G, c.onPlay, { pi, self: u.uid });
+      ev(G, { type: 'play', pi, id: item.id });
+      const u = placeUnit(G, pi, item.id, row, col, item.lvl);
+      log(G, `${p.name} schiera ${c.name} ${'★'.repeat(item.lvl)}.`);
+      const s = cardStats(item.id, item.lvl);
+      if (s.play) runEffects(G, s.play, { pi, self: u.uid });
     } else {
       if (c.target && validTargets(G, pi, c.target).indexOf(opt.target) === -1) return false;
       p.mana -= c.cost; p.hand.splice(i, 1);
-      ev(G, { type: 'play', pi, id, target: opt.target || null });
-      log(G, `${p.name} lancia ${c.name}.`);
+      ev(G, { type: 'play', pi, id: item.id, target: opt.target || null });
+      log(G, `${p.name} usa ${c.name}.`);
       runEffects(G, c.effects, { pi, target: opt.target || null });
     }
     cleanup(G);
     return true;
   }
 
-  function canUsePower(G, pi) {
-    const p = G.players[pi], pw = CLASSES[p.cls].power;
-    if (G.over || G.current !== pi || p.powerUsed || p.mana < pw.cost) return false;
+  function getPower(p, key) { return p.kit.powers.find(x => x.key === key); }
+
+  function canUsePower(G, pi, key) {
+    const p = G.players[pi], pw = getPower(p, key);
+    if (!pw || G.over || G.current !== pi || p.mana < pw.cost) return false;
+    if (pw.once ? p.ultUsed : p.powerUsed) return false;
     if (pw.target) return validTargets(G, pi, pw.target).length > 0;
     if (pw.effects.some(e => e.t === 'summon')) return emptyCells(G, pi).length > 0;
     return true;
   }
 
-  function usePower(G, pi, target) {
-    if (!canUsePower(G, pi)) return false;
-    const p = G.players[pi], pw = CLASSES[p.cls].power;
+  function usePower(G, pi, key, target) {
+    if (!canUsePower(G, pi, key)) return false;
+    const p = G.players[pi], pw = getPower(p, key);
     if (pw.target && validTargets(G, pi, pw.target).indexOf(target) === -1) return false;
-    p.mana -= pw.cost; p.powerUsed = true;
-    ev(G, { type: 'power', pi, target: target || null });
+    p.mana -= pw.cost;
+    if (pw.once) p.ultUsed = true; else p.powerUsed = true;
+    ev(G, { type: 'power', pi, key, target: target || null });
     log(G, `${p.name} usa ${pw.name}.`);
     runEffects(G, pw.effects, { pi, target: target || null });
     return true;
@@ -410,8 +429,8 @@ const Engine = (() => {
     if (attackTargets(G, uid).indexOf(target) === -1) return false;
     const f = findUnit(G, uid), u = f.u;
     u.actions--;
-    const tName = target[0] === 'h' ? G.players[+target[1]].name : getCard(refToUnit(G, target).u.id).name;
-    log(G, `${getCard(u.id).name} attacca ${tName}.`);
+    const tName = target[0] === 'h' ? G.players[+target[1]].name : unitName(refToUnit(G, target).u);
+    log(G, `${unitName(u)} attacca ${tName}.`);
     ev(G, { type: 'attack', ref: 'u' + uid, target });
     const tf = refToUnit(G, target);
     const retaliate = tf && !has(u, 'distanza');
@@ -430,11 +449,10 @@ const Engine = (() => {
     return true;
   }
 
-  /* azione generica (usata da UI e IA) */
   function apply(G, pi, a) {
     switch (a.t) {
       case 'play': return playCard(G, pi, a.i, a);
-      case 'power': return usePower(G, pi, a.target);
+      case 'power': return usePower(G, pi, a.k, a.target);
       case 'atk': return attack(G, a.uid, a.target);
       case 'move': return move(G, a.uid, a.row, a.col);
     }
@@ -444,18 +462,18 @@ const Engine = (() => {
   function legalActions(G, pi) {
     const acts = [], p = G.players[pi];
     if (G.over || G.current !== pi) return acts;
-    p.hand.forEach((id, i) => {
+    p.hand.forEach((item, i) => {
       if (!canPlay(G, pi, i)) return;
-      const c = getCard(id);
+      const c = getCard(item.id);
       if (c.type === 'creature') emptyCells(G, pi).forEach(cell => acts.push({ t: 'play', i, row: cell.row, col: cell.col }));
       else if (c.target) validTargets(G, pi, c.target).forEach(t => acts.push({ t: 'play', i, target: t }));
       else acts.push({ t: 'play', i });
     });
-    if (canUsePower(G, pi)) {
-      const pw = CLASSES[p.cls].power;
-      if (pw.target) validTargets(G, pi, pw.target).forEach(t => acts.push({ t: 'power', target: t }));
-      else acts.push({ t: 'power' });
-    }
+    p.kit.powers.forEach(pw => {
+      if (!canUsePower(G, pi, pw.key)) return;
+      if (pw.target) validTargets(G, pi, pw.target).forEach(t => acts.push({ t: 'power', k: pw.key, target: t }));
+      else acts.push({ t: 'power', k: pw.key });
+    });
     eachUnit(G, pi, u => {
       if (!isReady(u)) return;
       attackTargets(G, u.uid).forEach(t => acts.push({ t: 'atk', uid: u.uid, target: t }));
@@ -468,9 +486,7 @@ const Engine = (() => {
 
   return {
     createGame, endTurn, apply, legalActions, clone, playCard, usePower, attack, move,
-    canPlay, canUsePower, validTargets, attackTargets, moveCells, findUnit, refToUnit,
+    canPlay, canUsePower, getPower, validTargets, attackTargets, moveCells, findUnit, refToUnit,
     emptyCells, isReady, unitsOf, eachUnit, reachesHero, has, shuffle, isFrontmost,
   };
 })();
-
-if (typeof module !== 'undefined') module.exports = { Engine };

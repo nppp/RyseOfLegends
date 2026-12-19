@@ -1,156 +1,283 @@
 'use strict';
 /* ==========================================================
-   RYSE OF LEGENDS — salvataggi, collezione, mazzi, campagna
+   RYSE OF LEGENDS — salvataggi, inventario, mazzo, economia,
+   campagna e allenamento
    ========================================================== */
 
-const DECK_SIZE = 30;
+const DECK_MIN = 10, DECK_MAX = 20;
 
-const CAMPAIGN = [
-  { name: 'Il Bosco Sussurrante',     enemy: 'Druido Selvaggio',     portrait: '🧌', cls: 'ranger',    factions: ['bosco'],             diff: 'easy',   hpBonus: -10, maxRarity: 'common',    story: 'Un druido impazzito ha risvegliato le bestie del bosco. Fermalo prima che raggiunga il villaggio.' },
-  { name: 'Le Cripte Dimenticate',    enemy: 'Negromante Vyrn',      portrait: '🧛', cls: 'mago',      factions: ['abisso'],            diff: 'easy',   hpBonus: -5,  maxRarity: 'common',    story: 'Sotto la vecchia abbazia, i morti tornano a camminare.' },
-  { name: 'Le Fucine Ardenti',        enemy: 'Signore della Brace',  portrait: '👺', cls: 'guerriero', factions: ['fiamma'],            diff: 'normal', hpBonus: 0,   maxRarity: 'rare',      story: 'Le fucine della montagna sputano fuoco e demoni.' },
-  { name: 'I Picchi Gelati',          enemy: 'Sciamana Ylva',        portrait: '🧝‍♀️', cls: 'mago',   factions: ['gelo'],              diff: 'normal', hpBonus: 0,   maxRarity: 'rare',      story: 'Una tormenta eterna avvolge il passo. Qualcuno la controlla.' },
-  { name: 'La Cittadella delle Nuvole',enemy: 'Alto Inquisitore',    portrait: '🤴', cls: 'chierico',  factions: ['cielo'],             diff: 'normal', hpBonus: 2,   maxRarity: 'rare',      story: 'I custodi celesti ti considerano un eretico. Dimostra il tuo valore.' },
-  { name: 'Il Confine Infernale',     enemy: 'Generale Demoniaco',   portrait: '👹', cls: 'guerriero', factions: ['fiamma', 'abisso'],  diff: 'hard',   hpBonus: 2,   maxRarity: 'epic',      story: 'Fuoco e morte marciano insieme verso il regno.' },
-  { name: 'La Tundra Eterna',         enemy: 'Re del Gelo',          portrait: '🥶', cls: 'guerriero', factions: ['gelo', 'neutrale'],  diff: 'hard',   hpBonus: 4,   maxRarity: 'epic',      story: 'Il Re del Gelo vuole congelare il mondo intero.' },
-  { name: 'Il Santuario Caduto',      enemy: 'Serafino Corrotto',    portrait: '😈', cls: 'chierico',  factions: ['cielo', 'abisso'],   diff: 'hard',   hpBonus: 6,   maxRarity: 'epic',      story: 'Un angelo è caduto nell\'oscurità e ha portato con sé i suoi fedeli.' },
-  { name: 'Il Cuore della Foresta',   enemy: 'Antico Custode',       portrait: '🌳', cls: 'ranger',    factions: ['bosco', 'gelo'],     diff: 'hard',   hpBonus: 8,   maxRarity: 'legendary', story: 'Il guardiano più antico del mondo mette alla prova chi cerca il Trono.' },
-  { name: 'Il Trono dei Miti',        enemy: 'Il Sovrano dei Miti',  portrait: '🐲', cls: 'mago',      factions: null,                  diff: 'hard',   hpBonus: 10,  maxRarity: 'legendary', story: 'La battaglia finale. Chi siede sul Trono dei Miti comanda tutte le leggende.' },
+/* ---------------- CAMPAGNA ---------------- */
+/* coordinate x,y in percentuale sulla mappa 1000×640 */
+const MAPS = [
+  {
+    id: 'm0', name: 'Le Terre di Brumafonda', subtitle: 'Mappa I',
+    story: 'Le nebbie di Brumafonda nascondono predoni, morti inquieti e draghi. In fondo alla valle, nella Fortezza di Ossa, ti aspetta Lord Mor\'ghul.',
+    stages: [
+      { name: 'Il Sentiero dei Rovi',  enemy: 'Predoni Goblin',      hero: 'goblin',   level: 1, factions: ['goblin'],             size: 10, maxR: 'common', lv: [1, 0, 0], reward: { id: 'hu_capitano', lvl: 1 }, x: 120, y: 520, icon: '🌾' },
+      { name: 'Il Ponte Spezzato',     enemy: 'Banditi del Guado',   hero: 'umani',    level: 1, factions: ['umani'],              size: 11, maxR: 'common', lv: [1, 0, 0], reward: { id: 'go_capobanda', lvl: 1 }, x: 230, y: 430, icon: '🌉' },
+      { name: 'Il Cimitero Antico',    enemy: 'Il Becchino',         hero: 'nonmorti', level: 2, factions: ['nonmorti'],           size: 12, maxR: 'normal', lv: [1, 0, 0], reward: { id: 'un_negromante', lvl: 1 }, x: 190, y: 290, icon: '🪦' },
+      { name: 'Il Bosco Sussurrante',  enemy: 'Druida Selvaggia',    hero: 'elfi',     level: 2, factions: ['elfi'],               size: 13, maxR: 'normal', lv: [.85, .15, 0], reward: { id: 'hu_maestro', lvl: 1 }, x: 330, y: 190, icon: '🌲' },
+      { name: 'Le Rovine del Tempio',  enemy: 'Inquisitrice Caduta', hero: 'angeli',   level: 3, factions: ['angeli'],             size: 14, maxR: 'normal', lv: [.8, .2, 0], reward: { id: 'el_lunare', lvl: 1 }, x: 470, y: 270, icon: '🏛️' },
+      { name: 'La Palude Nera',        enemy: 'Strega della Palude', hero: 'nonmorti', level: 3, factions: ['nonmorti', 'goblin'], size: 15, maxR: 'rare',   lv: [.75, .25, 0], reward: { id: 'an_serafino', lvl: 1 }, x: 560, y: 410, icon: '🐸' },
+      { name: 'Il Passo dei Venti',    enemy: 'Domatore di Viverne', hero: 'draghi',   level: 4, factions: ['draghi'],             size: 16, maxR: 'rare',   lv: [.7, .3, 0], reward: { id: 'go_razzo', lvl: 2 }, x: 690, y: 500, icon: '🏔️' },
+      { name: 'La Torre dell\'Eremita',enemy: 'Arcimago Teodor',     hero: 'elfi',     level: 5, factions: ['elfi', 'angeli'],     size: 17, maxR: 'rare',   lv: [.6, .35, .05], reward: { id: 'dr_rosso', lvl: 1 }, x: 760, y: 340, icon: '🗼' },
+      { name: 'La Caverna Fumante',    enemy: 'Madre delle Viverne', hero: 'draghi',   level: 5, factions: ['draghi', 'goblin'],   size: 18, maxR: 'rare',   lv: [.5, .4, .1], reward: { id: 'un_conte', lvl: 2 }, x: 700, y: 190, icon: '🌋' },
+      { name: 'La Fortezza di Ossa',   enemy: 'Lord Mor\'ghul',      hero: 'nonmorti', level: 6, factions: ['nonmorti'],           size: 20, maxR: 'unique', lv: [.35, .5, .15], reward: { id: 'dr_ignivar', lvl: 1 }, x: 870, y: 110, icon: '🏰', boss: true, hpBonus: 6 },
+    ],
+  },
+];
+const FUTURE_MAPS = ['Le Isole Cineree', 'Il Deserto di Vetro', 'Le Cime Celesti', 'La Foresta di Spine', 'Le Paludi Eterne', 'Il Regno Sommerso', 'Le Lande di Brace', 'La Città degli Angeli', 'Il Trono dei Miti'];
+
+function stageRewardCoins(i, first) { const base = i === 9 ? 300 : 50 + 12 * i; return first ? base : Math.round(base * 0.3); }
+function stageRewardXp(i, first) { const base = i === 9 ? 200 : 40 + 8 * i; return first ? base : 20; }
+
+/* ---------------- ALLENAMENTO ---------------- */
+const TRAINING = [
+  { id: 'recluta',  name: 'Duello da Recluta',  icon: '🪵', diff: 'easy',   coins: 15, xp: 30, lvOff: -1, size: 12, maxR: 'normal', lv: [1, 0, 0],      desc: 'Avversari deboli, per provare il mazzo.' },
+  { id: 'veterano', name: 'Duello da Veterano', icon: '⚔️', diff: 'normal', coins: 25, xp: 45, lvOff: 0,  size: 15, maxR: 'rare',   lv: [.75, .25, 0],  desc: 'Avversari del tuo livello.' },
+  { id: 'campione', name: 'Duello da Campione', icon: '🏆', diff: 'hard',   coins: 40, xp: 70, lvOff: 1,  size: 18, maxR: 'unique', lv: [.5, .4, .1],   desc: 'Avversari forti e furbi. Grande esperienza.' },
+];
+const TRAINING_BONUS_EVERY = 5;
+
+/* ---------------- NEGOZIO ---------------- */
+const PACKS = [
+  { id: 'esploratore', name: 'Sacca dell\'Esploratore', icon: '🎒', price: 120, n: 4, desc: '4 creature di qualsiasi fazione.' },
+  { id: 'fazione',     name: 'Bustina di Fazione',      icon: '📜', price: 170, n: 4, faction: true, desc: '4 creature della fazione che scegli.' },
+  { id: 'campione',    name: 'Scrigno del Campione',    icon: '🧰', price: 420, n: 5, guarantee: 'rare', desc: '5 creature, almeno una Rara o migliore.' },
 ];
 
 const Save = (() => {
-  const KEY = 'ryse_of_legends_save_v1';
+  const KEY = 'ryse_of_legends_save_v2';
   let mem = null;
 
-  function starter() {
-    const collection = {};
-    COLLECTIBLE.forEach(c => { if (c.rarity === 'common') collection[c.id] = 2; });
-    return { collection, decks: {}, selectedClass: 'guerriero', campaign: 0, wins: 0, losses: 0, seenRules: false };
+  function blank() {
+    return { hero: null, xp: 0, coins: 150, inv: {}, deck: [], campaign: { m0: 0 }, training: { wins: 0, played: 0 }, stats: { wins: 0, losses: 0 }, seenRules: false };
   }
-
   function load() {
     if (mem) return mem;
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) mem = Object.assign(starter(), JSON.parse(raw));
-    } catch (e) { /* storage non disponibile */ }
-    if (!mem) mem = starter();
+    try { const raw = localStorage.getItem(KEY); if (raw) mem = Object.assign(blank(), JSON.parse(raw)); } catch (e) { /* */ }
+    if (!mem) mem = blank();
     return mem;
   }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* */ } }
+  function reset() { mem = blank(); persist(); }
 
-  function persist() {
-    try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* ignora */ }
+  const key = (id, lvl) => id + '@' + lvl;
+  const parse = k => { const [id, l] = k.split('@'); return { id, lvl: +l }; };
+
+  /* ---- livello eroe ---- */
+  function levelInfo(xp) {
+    if (xp == null) xp = load().xp;
+    let level = 1, rest = xp;
+    while (level < HERO_MAX_LEVEL && rest >= xpForLevel(level)) { rest -= xpForLevel(level); level++; }
+    return { level, into: rest, need: level < HERO_MAX_LEVEL ? xpForLevel(level) : 0, max: level >= HERO_MAX_LEVEL };
   }
 
-  function reset() { mem = starter(); persist(); }
-
-  function owned(id) { return load().collection[id] || 0; }
-
-  function maxCopies(c) { return RARITIES[c.rarity].max; }
-
-  function cardAllowedFor(c, cls) {
-    if (!c.collectible) return false;
-    if (c.type === 'spell') return c.cls === null || c.cls === cls;
-    return true;
+  /* ---- inventario ---- */
+  function owned(id, lvl) { return load().inv[key(id, lvl)] || 0; }
+  function inDeck(id, lvl) { return load().deck.filter(x => x.id === id && x.lvl === lvl).length; }
+  function available(id, lvl) { return owned(id, lvl) - inDeck(id, lvl); }
+  function totalOwned(id) { return owned(id, 1) + owned(id, 2) + owned(id, 3); }
+  function addCard(id, lvl, n) { const s = load(), k = key(id, lvl); s.inv[k] = (s.inv[k] || 0) + (n || 1); }
+  function removeCard(id, lvl, n) { const s = load(), k = key(id, lvl); s.inv[k] = Math.max(0, (s.inv[k] || 0) - (n || 1)); if (!s.inv[k]) delete s.inv[k]; }
+  function inventoryList() {
+    return Object.keys(load().inv).map(k => Object.assign(parse(k), { n: load().inv[k] })).filter(x => x.n > 0 && getCard(x.id));
   }
+  function distinctOwned() { return COLLECTIBLE.filter(c => totalOwned(c.id) > 0).length; }
 
-  /* costruzione automatica del mazzo con le carte disponibili */
-  function autoBuild(cls, available, factions, preferRare) {
-    const pool = COLLECTIBLE.filter(c => cardAllowedFor(c, cls) && (available[c.id] || 0) > 0 &&
-      (!factions || c.type === 'spell' || factions.indexOf(c.faction) !== -1 || c.faction === 'neutrale'));
-    const rv = { common: 0, rare: 1, epic: 2, legendary: 3 };
-    const power = c => {
-      let p = (preferRare ? rv[c.rarity] * 1.2 : rv[c.rarity] * 0.6) + Math.random() * 1.5;
-      if (c.type === 'creature') p += (c.atk + c.hp) / (c.cost + 1.5) * 0.8 + c.kw.length * 0.3 + (c.onPlay ? 0.4 : 0);
-      else p += c.cls ? 2.0 : 0.6;
-      return p;
-    };
-    const curve = { 1: 4, 2: 6, 3: 6, 4: 5, 5: 4, 6: 2, 7: 3 };
-    const deck = [], count = {};
-    const addCard = c => {
-      const lim = Math.min(maxCopies(c), available[c.id] || 0);
-      if ((count[c.id] || 0) >= lim) return false;
-      deck.push(c.id); count[c.id] = (count[c.id] || 0) + 1; return true;
-    };
-    let spells = 0;
-    const spellCap = 9;
-    const sorted = pool.slice().sort((a, b) => power(b) - power(a));
-    for (const bucket of Object.keys(curve)) {
-      const b = +bucket;
-      const inB = sorted.filter(c => (b === 7 ? c.cost >= 7 : c.cost === b));
-      let need = curve[bucket];
-      for (const c of inB) {
-        while (need > 0 && (c.type !== 'spell' || spells < spellCap) && addCard(c)) { need--; if (c.type === 'spell') spells++; }
-        if (need <= 0) break;
-      }
+  /* ---- mazzo ---- */
+  function cardPower(id, lvl) {
+    const c = getCard(id), s = cardStats(id, lvl);
+    return (s.atk + s.hp * 0.9 + s.kw.length * 1.2 + (s.play || s.death ? 1.5 : 0)) / (c.cost + 1.2) + lvl * 0.4 + RARITY_ORDER.indexOf(c.rarity) * 0.3 + Math.random() * 0.3;
+  }
+  /* costruisce un mazzo da un insieme {chiave: copie} */
+  function buildDeckFrom(pool, size, preferFaction) {
+    const items = [];
+    Object.keys(pool).forEach(k => { const p = parse(k); for (let i = 0; i < pool[k]; i++) items.push(p); });
+    const scored = items.map(x => ({ x, s: cardPower(x.id, x.lvl) + (preferFaction && getCard(x.id).faction === preferFaction ? 0.6 : 0) }))
+      .sort((a, b) => b.s - a.s);
+    const curveCap = { 1: 0.2, 2: 0.3, 3: 0.3, 4: 0.25, 5: 0.18, 6: 0.12, 7: 0.1, 8: 0.08, 9: 0.06 };
+    const deck = [], uniq = {}, perCost = {};
+    for (const { x } of scored) {
+      if (deck.length >= size) break;
+      const c = getCard(x.id);
+      if (c.rarity === 'unique' && uniq[x.id]) continue;
+      const cap = Math.max(1, Math.ceil((curveCap[Math.min(9, c.cost)] || 0.1) * size));
+      if ((perCost[c.cost] || 0) >= cap) continue;
+      deck.push({ id: x.id, lvl: x.lvl }); uniq[x.id] = 1; perCost[c.cost] = (perCost[c.cost] || 0) + 1;
     }
-    // riempi fino a 30
-    for (const c of sorted) {
-      if (deck.length >= DECK_SIZE) break;
-      if (c.cost === 0) continue;
-      while (deck.length < DECK_SIZE && addCard(c)) { /* */ }
+    for (const { x } of scored) {   // riempi se la curva ha lasciato buchi
+      if (deck.length >= size) break;
+      const c = getCard(x.id);
+      if (c.rarity === 'unique' && uniq[x.id]) continue;
+      const used = deck.filter(d => d.id === x.id && d.lvl === x.lvl).length;
+      if (used >= pool[key(x.id, x.lvl)]) continue;
+      deck.push({ id: x.id, lvl: x.lvl }); uniq[x.id] = 1;
     }
-    return deck.slice(0, DECK_SIZE);
+    return deck.sort((a, b) => getCard(a.id).cost - getCard(b.id).cost);
   }
-
-  function getDeck(cls) {
+  function autoDeck(size) {
     const s = load();
-    let d = s.decks[cls];
-    if (!d || !validDeck(d, cls).ok) {
-      d = autoBuild(cls, s.collection);
-      s.decks[cls] = d; persist();
-    }
-    return d.slice();
+    return buildDeckFrom(Object.assign({}, s.inv), Math.min(size || 16, Object.values(s.inv).reduce((a, b) => a + b, 0)), s.hero);
   }
-
-  function setDeck(cls, deck) { load().decks[cls] = deck.slice(); persist(); }
-
-  function validDeck(deck, cls) {
-    const s = load(), count = {};
-    for (const id of deck) {
-      const c = getCard(id);
-      if (!c || !cardAllowedFor(c, cls)) return { ok: false, msg: 'Carta non valida per questa classe.' };
-      count[id] = (count[id] || 0) + 1;
-      if (count[id] > maxCopies(c)) return { ok: false, msg: `Troppe copie di ${c.name}.` };
-      if (count[id] > (s.collection[id] || 0)) return { ok: false, msg: `Non possiedi abbastanza copie di ${c.name}.` };
+  function validDeck(deck) {
+    const count = {}, uniq = {};
+    for (const x of deck) {
+      const c = getCard(x.id);
+      if (!c || !c.collectible) return { ok: false, msg: 'Carta non valida.' };
+      const k = key(x.id, x.lvl);
+      count[k] = (count[k] || 0) + 1;
+      if (count[k] > owned(x.id, x.lvl)) return { ok: false, msg: `Non possiedi abbastanza copie di ${c.name} ${'★'.repeat(x.lvl)}.` };
+      if (c.rarity === 'unique') { if (uniq[x.id]) return { ok: false, msg: `${c.name} è Unica: una sola copia per mazzo.` }; uniq[x.id] = 1; }
     }
-    if (deck.length !== DECK_SIZE) return { ok: false, msg: `Il mazzo deve avere ${DECK_SIZE} carte (ora ${deck.length}).` };
+    if (deck.length < DECK_MIN || deck.length > DECK_MAX) return { ok: false, msg: `Il mazzo deve avere da ${DECK_MIN} a ${DECK_MAX} carte (ora ${deck.length}).` };
     return { ok: true };
   }
-
-  /* mazzo dell'avversario (accesso a tutte le carte fino a una rarità) */
-  function enemyDeck(cls, factions, maxRarity) {
-    const lim = RARITY_ORDER.indexOf(maxRarity);
-    const avail = {};
-    COLLECTIBLE.forEach(c => { if (RARITY_ORDER.indexOf(c.rarity) <= lim) avail[c.id] = maxCopies(c); });
-    return autoBuild(cls, avail, factions, true);
+  function setDeck(deck) { load().deck = deck.map(x => ({ id: x.id, lvl: x.lvl })); persist(); }
+  function getDeck() {
+    const s = load();
+    if (!validDeck(s.deck).ok) { s.deck = autoDeck(16); persist(); }
+    return s.deck.slice();
   }
 
-  /* bustina di carte */
-  function openPack(n, guaranteed) {
-    const s = load(), got = [];
-    for (let i = 0; i < n; i++) {
-      let rar;
-      if (guaranteed && i === 0) rar = guaranteed;
-      else {
-        const r = Math.random() * 100;
-        rar = r < 55 ? 'common' : r < 85 ? 'rare' : r < 97 ? 'epic' : 'legendary';
+  /* ---- nuova partita ---- */
+  function newGame(hero) {
+    const s = blank();
+    mem = s;
+    s.hero = hero;
+    const commons = COLLECTIBLE.filter(c => c.faction === hero && c.rarity === 'common').sort((a, b) => a.cost - b.cost);
+    commons.forEach((c, i) => addCard(c.id, 1, i < 6 ? 2 : 1));
+    const others = COLLECTIBLE.filter(c => c.faction !== hero && c.rarity === 'common');
+    for (let i = 0; i < 4; i++) addCard(others[Math.floor(Math.random() * others.length)].id, 1);
+    const normals = COLLECTIBLE.filter(c => c.faction === hero && c.rarity === 'normal');
+    addCard(normals[Math.floor(Math.random() * normals.length)].id, 1);
+    s.deck = autoDeck(16);
+    persist();
+    return s;
+  }
+
+  /* ---- barchetta: combina, vendi, compra ---- */
+  function canCombine(id, lvl) { return lvl < 3 && owned(id, lvl) >= 3; }
+  /* se il mazzo usa più copie di quante ne possiedi, sostituisce con la versione evoluta o le toglie */
+  function repairDeck() {
+    const s = load(), used = {}, out = [];
+    for (const x of s.deck) {
+      const k = key(x.id, x.lvl);
+      used[k] = (used[k] || 0) + 1;
+      if (used[k] <= owned(x.id, x.lvl)) { out.push(x); continue; }
+      let placed = false;
+      for (let l = 3; l > x.lvl && !placed; l--) {
+        const k2 = key(x.id, l), u2 = out.filter(y => y.id === x.id && y.lvl === l).length;
+        if (u2 < owned(x.id, l)) { out.push({ id: x.id, lvl: l }); placed = true; }
       }
-      let idx = RARITY_ORDER.indexOf(rar), card = null;
-      // preferisci carte non ancora al massimo; se una rarità è completa sali di livello
-      for (let tries = 0; tries < 4 && !card; tries++) {
-        const r2 = RARITY_ORDER[Math.min(3, idx + tries)];
-        const cand = COLLECTIBLE.filter(c => c.rarity === r2 && (s.collection[c.id] || 0) < maxCopies(c));
-        if (cand.length) card = cand[Math.floor(Math.random() * cand.length)];
-      }
-      if (!card) { const all = COLLECTIBLE.filter(c => c.rarity === rar); card = all[Math.floor(Math.random() * all.length)]; }
-      const before = s.collection[card.id] || 0;
-      if (before < maxCopies(card)) s.collection[card.id] = before + 1;
-      got.push({ id: card.id, isNew: before === 0, duplicate: before >= maxCopies(card) });
+    }
+    s.deck = out;
+  }
+  function combine(id, lvl) {
+    if (!canCombine(id, lvl)) return false;
+    removeCard(id, lvl, 3); addCard(id, lvl + 1, 1); repairDeck(); persist(); return true;
+  }
+  function sellValue(id, lvl) { return Math.round(RARITIES[getCard(id).rarity].sell * LEVEL_VALUE[lvl]); }
+  function sell(id, lvl) {
+    if (available(id, lvl) < 1) return false;
+    removeCard(id, lvl, 1); load().coins += sellValue(id, lvl); persist(); return true;
+  }
+  function cardPrice(id) { return RARITIES[getCard(id).rarity].price; }
+  function buyCard(id) {
+    const s = load(), p = cardPrice(id);
+    if (s.coins < p) return false;
+    s.coins -= p; addCard(id, 1, 1); persist(); return true;
+  }
+  function rollRarity(min) {
+    const opts = RARITY_ORDER.slice(RARITY_ORDER.indexOf(min || 'common'));
+    const tot = opts.reduce((a, r) => a + RARITIES[r].weight, 0);
+    let x = Math.random() * tot;
+    for (const r of opts) { x -= RARITIES[r].weight; if (x <= 0) return r; }
+    return opts[opts.length - 1];
+  }
+  function randomCard(rarity, faction) {
+    const pool = COLLECTIBLE.filter(c => c.rarity === rarity && (!faction || c.faction === faction));
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function openPack(packId, faction) {
+    const s = load(), P = PACKS.find(p => p.id === packId);
+    if (!P || s.coins < P.price) return null;
+    s.coins -= P.price;
+    const got = [];
+    for (let i = 0; i < P.n; i++) {
+      const r = (P.guarantee && i === 0) ? rollRarity(P.guarantee) : rollRarity();
+      const c = randomCard(r, P.faction ? faction : null);
+      got.push({ id: c.id, lvl: 1, isNew: totalOwned(c.id) === 0 });
+      addCard(c.id, 1, 1);
     }
     persist();
     return got;
   }
 
-  return { load, persist, reset, owned, maxCopies, cardAllowedFor, autoBuild, getDeck, setDeck, validDeck, enemyDeck, openPack };
+  /* ---- ricompense ---- */
+  function addXp(n) {
+    const s = load(), before = levelInfo().level;
+    s.xp += n;
+    const after = levelInfo().level;
+    return after > before ? after : null;
+  }
+  function campaignResult(mapIdx, stageIdx, won) {
+    const s = load(), m = MAPS[mapIdx], prog = s.campaign[m.id] || 0;
+    const first = won && stageIdx === prog;
+    const out = { won, coins: 0, xp: 0, card: null, levelUp: null, first };
+    if (won) {
+      out.coins = stageRewardCoins(stageIdx, first);
+      out.xp = stageRewardXp(stageIdx, first);
+      if (first) {
+        s.campaign[m.id] = prog + 1;
+        const r = m.stages[stageIdx].reward;
+        addCard(r.id, r.lvl, 1);
+        out.card = { id: r.id, lvl: r.lvl, isNew: true };
+      }
+      s.stats.wins++;
+    } else { out.xp = 10; s.stats.losses++; }
+    s.coins += out.coins;
+    out.levelUp = addXp(out.xp);
+    persist();
+    return out;
+  }
+  function trainingResult(tierIdx, won) {
+    const s = load(), T = TRAINING[tierIdx];
+    const out = { won, coins: 0, xp: 0, card: null, levelUp: null, bonus: false };
+    s.training.played++;
+    if (won) {
+      out.coins = T.coins; out.xp = T.xp;
+      s.training.wins++; s.stats.wins++;
+      if (s.training.wins % TRAINING_BONUS_EVERY === 0) {
+        const c = randomCard(rollRarity('normal'));
+        addCard(c.id, 1, 1);
+        out.card = { id: c.id, lvl: 1, isNew: totalOwned(c.id) === 1 };
+        out.coins += 50; out.bonus = true;
+      }
+    } else { out.xp = 10; s.stats.losses++; }
+    s.coins += out.coins;
+    out.levelUp = addXp(out.xp);
+    persist();
+    return out;
+  }
+
+  /* ---- mazzi avversari ---- */
+  function enemyDeck(factions, size, maxR, lvDist) {
+    const lim = RARITY_ORDER.indexOf(maxR);
+    const pool = {};
+    COLLECTIBLE.forEach(c => {
+      if (factions && factions.indexOf(c.faction) === -1) return;
+      if (RARITY_ORDER.indexOf(c.rarity) > lim) return;
+      const r = Math.random();
+      const lvl = r < lvDist[0] ? 1 : r < lvDist[0] + lvDist[1] ? 2 : 3;
+      pool[key(c.id, lvl)] = c.rarity === 'unique' ? 1 : 2;
+    });
+    return buildDeckFrom(pool, size, factions ? factions[0] : null);
+  }
+
+  return {
+    load, persist, reset, levelInfo, owned, inDeck, available, totalOwned, addCard, inventoryList, distinctOwned,
+    autoDeck, validDeck, setDeck, getDeck, newGame, canCombine, combine, repairDeck, sellValue, sell, cardPrice, buyCard, openPack,
+    campaignResult, trainingResult, enemyDeck, key,
+  };
 })();

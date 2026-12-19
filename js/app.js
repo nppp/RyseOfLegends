@@ -1,151 +1,543 @@
 'use strict';
 /* ==========================================================
-   RYSE OF LEGENDS — menu, campagna, mazzi, ricompense
+   RYSE OF LEGENDS — base nella foresta, fortino, accampamento,
+   mercato, allenamento, campagna, ricompense
    ========================================================== */
 
 const App = (() => {
   const $ = id => document.getElementById(id);
-  const state = { quickClass: null, quickDiff: 'normal', hsClass: ['guerriero', 'mago'], deckClass: null, deck: [], filter: { faction: 'all', type: 'all', owned: 'all' } };
+  const st = {
+    current: 'menu', rulesBack: 'menu',
+    campTab: 'book', bookFac: 'all', deckFac: 'all', deckDraft: null,
+    boatTab: 'combine', shopFac: 'all', shopRar: 'all', packFac: 'umani', sellFac: 'all',
+    mapIdx: 0, selStage: null, hs: ['umani', 'goblin'],
+  };
+  const DIFF = { easy: 'Facile', normal: 'Normale', hard: 'Difficile' };
 
-  /* ---------- navigazione ---------- */
+  /* ---------- navigazione e utilità ---------- */
   function show(name) {
+    st.current = name;
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
     window.scrollTo(0, 0);
-    const init = { menu: initMenu, campaign: initCampaign, quick: initQuick, hotseat: initHotseat, decks: initDecks, rules: initRules }[name];
+    hideTip();
+    const init = { menu: initMenu, choose: initChoose, hub: initHub, fortress: initFortress, camp: initCamp, boat: initBoat,
+      training: initTraining, campaign: initCampaign, hotseat: initHotseat, rules: initRules }[name];
     if (init) init();
   }
-
-  function overlay(html) { $('overlay-box').innerHTML = html; $('overlay').classList.add('show'); }
+  function overlay(html, cls) { $('overlay-box').className = 'overlay-box ' + (cls || ''); $('overlay-box').innerHTML = html; $('overlay').classList.add('show'); }
   function closeOverlay() { $('overlay').classList.remove('show'); }
-  function confirm(msg, yes) {
-    overlay(`<h2>${R.esc(msg)}</h2><div class="row-btns"><button class="btn" id="cf-no">Annulla</button><button class="btn primary" id="cf-yes">Conferma</button></div>`);
+  function confirm(msg, yes, detail) {
+    overlay(`<h2>${R.esc(msg)}</h2>${detail ? `<p class="hint">${detail}</p>` : ''}<div class="row-btns"><button class="btn" id="cf-no">Annulla</button><button class="btn primary" id="cf-yes">Conferma</button></div>`);
     $('cf-no').onclick = closeOverlay;
     $('cf-yes').onclick = () => { closeOverlay(); yes(); };
   }
+  function toast(msg, bad) {
+    const t = $('app-toast');
+    t.textContent = msg; t.className = 'app-toast' + (bad ? ' bad' : ''); void t.offsetWidth; t.classList.add('show');
+  }
+  const coin = n => `<span class="coin">🪙 ${n}</span>`;
 
-  /* ---------- selettore di classe ---------- */
-  function classPicker(el, current, onPick, compact) {
-    el.innerHTML = Object.keys(CLASSES).map(k => {
-      const c = CLASSES[k];
-      return `<button class="class-btn ${k === current ? 'on' : ''}" data-cls="${k}" style="--cc:${c.color}">
-        <span class="cb-icon">${c.portrait}</span>
-        <span class="cb-name">${c.icon} ${c.name}</span>
-        ${compact ? '' : `<span class="cb-desc">${c.desc}</span><span class="cb-power">⚡ ${c.power.name}: ${c.power.text}</span>`}
-      </button>`;
-    }).join('');
-    el.querySelectorAll('.class-btn').forEach(b => b.onclick = () => {
-      el.querySelectorAll('.class-btn').forEach(x => x.classList.toggle('on', x === b));
-      onPick(b.dataset.cls);
+  function hud(id, title, back) {
+    const s = Save.load(), H = HEROES[s.hero], L = Save.levelInfo();
+    const pct = L.max ? 100 : Math.round(L.into / L.need * 100);
+    $(id).innerHTML = `
+      ${back ? `<button class="btn small" data-go="${back}">← ${back === 'hub' ? 'Foresta' : 'Indietro'}</button>` : `<button class="btn small" data-go="menu">☰ Menu</button>`}
+      <h2>${title}</h2>
+      <div class="hud-right">
+        <span class="hud-coins" title="Dobloni">🪙 <b>${s.coins}</b></span>
+        <button class="hud-hero" data-go="fortress" title="Apri il Fortino">
+          <span class="hh-portrait" style="--cc:${FACTIONS[s.hero].color}">${H.portrait}</span>
+          <span class="hh-info"><b>${H.name}</b><small>Livello ${L.level}${L.max ? ' (max)' : ''}</small><span class="xpbar"><i style="width:${pct}%"></i></span></span>
+        </button>
+      </div>`;
+  }
+
+  /* ---------- tooltip delle carte fuori dalla battaglia ---------- */
+  function hideTip() { const t = $('tooltip'); if (t) t.classList.remove('show'); }
+  function bindTips() {
+    document.addEventListener('mousemove', (e) => {
+      if (st.current === 'battle' || $('screen-battle').classList.contains('active')) return;
+      const el = e.target.closest('[data-card][data-lvl]');
+      const t = $('tooltip');
+      if (!el) return hideTip();
+      const key = el.dataset.card + el.dataset.lvl;
+      if (t.dataset.key !== key) { t.innerHTML = R.tipCard(el.dataset.card, +el.dataset.lvl); t.dataset.key = key; }
+      t.classList.add('show');
+      const w = t.offsetWidth, h = t.offsetHeight;
+      let x = e.clientX + 18, y = e.clientY + 14;
+      if (x + w > innerWidth - 8) x = e.clientX - w - 18;
+      if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - h - 8);
+      t.style.left = x + 'px'; t.style.top = y + 'px';
     });
   }
 
-  /* ---------- menu ---------- */
+  /* ================= MENU ================= */
   function initMenu() {
     const s = Save.load();
-    const ownedCount = COLLECTIBLE.reduce((n, c) => n + Math.min(Save.owned(c.id), Save.maxCopies(c)), 0);
-    const total = COLLECTIBLE.reduce((n, c) => n + Save.maxCopies(c), 0);
-    $('menu-stats').innerHTML = `
-      <span>🏆 Vittorie: <b>${s.wins}</b></span>
-      <span>🗺️ Campagna: <b>${s.campaign}/${CAMPAIGN.length}</b></span>
-      <span>🃏 Collezione: <b>${ownedCount}/${total}</b></span>
-      <button class="link" id="reset-save">Azzera progressi</button>`;
-    $('reset-save').onclick = () => confirm('Azzerare tutti i progressi e la collezione?', () => { Save.reset(); initMenu(); });
-    if (!s.seenRules) { s.seenRules = true; Save.persist(); setTimeout(() => show('rules'), 200); }
+    const has = !!s.hero;
+    $('menu-buttons').innerHTML = `
+      ${has ? '<button class="btn big primary" id="m-continue">🌲 Continua</button>' : ''}
+      <button class="btn big ${has ? '' : 'primary'}" id="m-new">✨ Nuova avventura</button>
+      <button class="btn big" data-go="hotseat">👥 Sfida un amico</button>
+      <button class="btn big ghost" id="m-rules">📖 Come si gioca</button>`;
+    if (has) $('m-continue').onclick = () => show('hub');
+    $('m-new').onclick = () => has ? confirm('Iniziare una nuova avventura?', () => show('choose'), 'Perderai eroe, carte, monete e progressi della campagna.') : show('choose');
+    $('m-rules').onclick = () => { st.rulesBack = 'menu'; show('rules'); };
+    if (has) {
+      const L = Save.levelInfo();
+      $('menu-stats').innerHTML = `<span>${HEROES[s.hero].portrait} <b>${HEROES[s.hero].name}</b> · livello ${L.level}</span><span>🪙 <b>${s.coins}</b></span>
+        <span>🃏 <b>${Save.distinctOwned()}/${COLLECTIBLE.length}</b> creature</span><span>🗺️ <b>${s.campaign.m0 || 0}/10</b></span>`;
+    } else $('menu-stats').innerHTML = '';
   }
 
-  /* ---------- campagna ---------- */
-  function initCampaign() {
-    const s = Save.load();
-    classPicker($('campaign-class'), s.selectedClass, (k) => { s.selectedClass = k; Save.persist(); }, true);
-    $('campaign-map').innerHTML = CAMPAIGN.map((st, i) => {
-      const locked = i > s.campaign, done = i < s.campaign;
-      const facs = st.factions ? st.factions.map(f => FACTIONS[f].icon).join(' ') : '🌍';
-      return `<div class="stage ${locked ? 'locked' : ''} ${done ? 'done' : ''} ${i === s.campaign ? 'next' : ''}" data-stage="${i}">
-        <div class="stage-num">${done ? '✔' : locked ? '🔒' : i + 1}</div>
-        <div class="stage-portrait">${st.portrait}</div>
-        <div class="stage-body">
-          <div class="stage-name">${st.name}</div>
-          <div class="stage-enemy">${st.enemy} · ${CLASSES[st.cls].icon} ${CLASSES[st.cls].name} · ${facs}</div>
-          <div class="stage-story">${st.story}</div>
-          <div class="stage-meta">Salute nemica ${HERO_HP + st.hpBonus} · ${{ easy: 'Facile', normal: 'Normale', hard: 'Difficile' }[st.diff]}${!done ? ' · Ricompensa: bustina da 3 carte' + (i === CAMPAIGN.length - 1 ? ' (Leggendaria garantita)' : '') : ''}</div>
-        </div>
-        ${locked ? '' : `<button class="btn primary small">${done ? 'Rigioca' : 'Combatti'}</button>`}
+  /* ================= SCELTA EROE ================= */
+  function heroCardHtml(f, level, btn) {
+    const H = HEROES[f];
+    return `<div class="hero-card" style="--cc:${FACTIONS[f].color}">
+      <div class="hc-portrait">${H.portrait}</div>
+      <div class="hc-name">${H.name}</div>
+      <div class="hc-title">${FACTIONS[f].icon} ${H.title}</div>
+      <p class="hc-desc">${H.desc}</p>
+      <ul class="hc-abil">${H.abilities.map(ab => `<li><span>${ab.icon}</span> <b>${ab.name}</b> <small>liv. ${ab.lvl}</small></li>`).join('')}</ul>
+      ${btn || ''}
+    </div>`;
+  }
+  function initChoose() {
+    $('choose-grid').innerHTML = FACTION_ORDER.map(f => heroCardHtml(f, 1, `<button class="btn primary" data-pick="${f}">Scegli ${HEROES[f].name}</button>`)).join('');
+    $('choose-grid').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+      Save.newGame(b.dataset.pick);
+      show('hub');
+      setTimeout(() => welcome(), 300);
+    });
+  }
+  function welcome() {
+    overlay(`<div class="result win"><div class="result-icon">🏕️</div><h2>Benvenuto nel tuo fortino!</h2>
+      <p>Questa è la tua base nella foresta. Clicca sui luoghi della mappa:</p>
+      <ul class="welcome-list">
+        <li>🏰 <b>Il Fortino</b>: il tuo eroe, i suoi livelli e le sue abilità.</li>
+        <li>🌳 <b>Accampamento sull'Albero</b>: il libro di tutte le creature e il tuo mazzo.</li>
+        <li>⛵ <b>Mercato sul Fiume</b>: combina 3 carte uguali per evolverle, compra bustine e carte, vendi i doppioni.</li>
+        <li>🎯 <b>Campo d'Allenamento</b>: duelli singoli per esperienza e qualche moneta.</li>
+        <li>⚔️ <b>Verso la Campagna</b>: la mappa delle sfide, con monete e una carta speciale per ogni vittoria.</li>
+      </ul>
+      <p class="hint">Hai già un mazzo iniziale di 16 creature e 150 dobloni.</p>
+      <div class="row-btns"><button class="btn primary" id="w-ok">Iniziamo!</button></div></div>`);
+    $('w-ok').onclick = closeOverlay;
+  }
+
+  /* ================= FORESTA ================= */
+  function initHub() {
+    hud('hud-hub', 'La Foresta di Brumafonda');
+    if (!$('hub-map').firstChild) $('hub-map').innerHTML = Maps.hub();
+    $('hub-map').querySelectorAll('.spot').forEach(g => g.onclick = () => show(g.dataset.place));
+  }
+
+  /* ================= FORTINO ================= */
+  function levelUnlockText(f, lvl) {
+    const H = HEROES[f], parts = [`+2 salute (${heroHp(lvl)})`];
+    H.abilities.forEach(ab => {
+      const idx = ABILITY_RANK_LEVELS[ab.lvl].indexOf(lvl);
+      if (idx === 0) parts.push(`sblocca ${ab.icon} ${ab.name}`);
+      else if (idx > 0) parts.push(`potenzia ${ab.icon} ${ab.name}`);
+    });
+    if (lvl === 1) parts[0] = `${heroHp(1)} salute`;
+    return parts.join(' · ');
+  }
+  function initFortress() {
+    hud('hud-fortress', 'Il Fortino', 'hub');
+    const s = Save.load(), f = s.hero, H = HEROES[f], L = Save.levelInfo();
+    const pct = L.max ? 100 : Math.round(L.into / L.need * 100);
+    const abil = H.abilities.map(ab => {
+      const rank = abilityRank(ab, L.level), max = ab.ranks.length;
+      const levels = ABILITY_RANK_LEVELS[ab.lvl];
+      const next = rank < max ? `<div class="ab-next">Al livello ${levels[rank]}: ${R.esc(abilityText(ab, rank + 1, f))}</div>` : '<div class="ab-next done">Potenziata al massimo.</div>';
+      return `<div class="ab-card ${rank ? '' : 'locked'}">
+        <div class="ab-top"><span class="ab-icon">${ab.icon}</span><div><b>${ab.name}</b><small>${{ power: 'Potere (ogni turno)', ultimate: 'Suprema (una per battaglia)', summonBuff: 'Bonus passivo', turnStart: 'Bonus passivo', battleStart: 'Bonus passivo', allyDeath: 'Bonus passivo' }[ab.type]}</small></div></div>
+        <div class="ab-pips">${levels.map((lv, i) => `<span class="${i < rank ? 'on' : ''}" title="Livello ${lv}">${i < rank ? '●' : '○'}</span>`).join('')}<small>liv. ${levels.join(', ')}</small></div>
+        <div class="ab-text">${rank ? R.esc(abilityText(ab, rank, f)) : `🔒 Si sblocca al livello ${ab.lvl}: ${R.esc(abilityText(ab, 1, f))}`}</div>
+        ${next}
       </div>`;
     }).join('');
-    $('campaign-map').querySelectorAll('.stage:not(.locked)').forEach(el => el.onclick = () => startCampaign(+el.dataset.stage));
+    const track = Array.from({ length: HERO_MAX_LEVEL }, (_, i) => {
+      const lv = i + 1;
+      return `<div class="lv-step ${lv <= L.level ? 'reached' : ''} ${lv === L.level ? 'now' : ''}"><span class="lv-num">${lv}</span><span class="lv-txt">${levelUnlockText(f, lv)}</span></div>`;
+    }).join('');
+    $('fortress-body').innerHTML = `
+      <div class="fort-top">
+        <div class="fort-hero" style="--cc:${FACTIONS[f].color}">
+          <div class="fh-portrait">${H.portrait}</div>
+          <div class="fh-info">
+            <div class="fh-name">${H.name}</div><div class="fh-title">${FACTIONS[f].icon} ${H.title}</div>
+            <div class="fh-stats"><span>⭐ Livello <b>${L.level}</b>/10</span><span>❤️ Salute <b>${heroHp(L.level)}</b></span><span>🏆 Vittorie <b>${s.stats.wins}</b></span></div>
+            <div class="xp-big"><i style="width:${pct}%"></i><span>${L.max ? 'Livello massimo raggiunto' : `Esperienza ${L.into} / ${L.need}`}</span></div>
+            <p class="hint">${H.desc} L'esperienza si guadagna soprattutto al Campo d'Allenamento.</p>
+          </div>
+        </div>
+      </div>
+      <h3>Abilità dell'eroe</h3>
+      <div class="ab-grid">${abil}</div>
+      <div class="fort-cols">
+        <div><h3>Percorso dei livelli</h3><div class="lv-track">${track}</div></div>
+        <div><h3>Cambia eroe</h3><p class="hint">Il livello resta lo stesso: cambiano solo le abilità. Le creature delle altre fazioni restano nel tuo inventario.</p>
+          <div class="hero-switch">${FACTION_ORDER.map(x => `<button class="hs-btn ${x === f ? 'on' : ''}" data-hero="${x}" style="--cc:${FACTIONS[x].color}">
+            <span>${HEROES[x].portrait}</span><b>${HEROES[x].name}</b><small>${FACTIONS[x].icon} ${FACTIONS[x].name}</small></button>`).join('')}</div>
+          <div class="hero-preview" id="hero-preview"></div>
+        </div>
+      </div>`;
+    $('fortress-body').querySelectorAll('[data-hero]').forEach(b => {
+      b.onmouseenter = () => { const k = buildHeroKit(b.dataset.hero, L.level); $('hero-preview').innerHTML = `<b>${HEROES[b.dataset.hero].name} al livello ${L.level}:</b>` + R.kitLines(k); };
+      b.onclick = () => {
+        if (b.dataset.hero === f) return;
+        s.hero = b.dataset.hero; Save.persist();
+        toast(`Ora guidi ${HEROES[s.hero].name}!`);
+        initFortress();
+      };
+    });
+  }
+
+  /* ================= ACCAMPAMENTO ================= */
+  function tabs(el, items, cur, onPick) {
+    $(el).innerHTML = items.map(([k, label]) => `<button class="${k === cur ? 'on' : ''}" data-tab="${k}">${label}</button>`).join('');
+    $(el).querySelectorAll('[data-tab]').forEach(b => b.onclick = () => onPick(b.dataset.tab));
+  }
+  function facFilter(cur, attr, withCounts) {
+    return `<div class="seg fac-seg">` + ['all'].concat(FACTION_ORDER).map(k => {
+      const cnt = withCounts && k !== 'all' ? ` <small>${COLLECTIBLE.filter(c => c.faction === k && Save.totalOwned(c.id) > 0).length}/22</small>` : '';
+      return `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${k === 'all' ? 'Tutte' : FACTIONS[k].icon + ' ' + FACTIONS[k].name}${cnt}</button>`;
+    }).join('') + '</div>';
+  }
+  const byRarityCost = (a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || a.cost - b.cost || a.name.localeCompare(b.name);
+
+  function initCamp() {
+    hud('hud-camp', 'Accampamento sull\'Albero', 'hub');
+    tabs('camp-tabs', [['book', '📖 Libro delle creature'], ['deck', '🃏 Il mio mazzo']], st.campTab, t => { st.campTab = t; initCamp(); });
+    if (st.campTab === 'book') renderBook(); else renderDeck();
+  }
+
+  function renderBook() {
+    const list = COLLECTIBLE.filter(c => st.bookFac === 'all' || c.faction === st.bookFac).sort((a, b) => FACTION_ORDER.indexOf(a.faction) - FACTION_ORDER.indexOf(b.faction) || byRarityCost(a, b));
+    $('camp-body').innerHTML = `
+      <p class="hint">Tutte le creature esistenti. A colori quelle che possiedi (con il numero di copie), in bianco e nero quelle che ti mancano. Clicca una carta per vedere le sue 3 evoluzioni.</p>
+      ${facFilter(st.bookFac, 'bf', true)}
+      <div class="legend">${RARITY_ORDER.map(r => `<span style="color:${RARITIES[r].color}">★ ${RARITIES[r].name}</span>`).join('')}</div>
+      <div class="card-grid">${list.map(c => {
+        const n = Save.totalOwned(c.id);
+        const lv = [1, 2, 3].map(l => Save.owned(c.id, l));
+        const best = lv[2] ? 3 : lv[1] ? 2 : 1;
+        return `<div class="book-item" data-evo="${c.id}">${R.card(c.id, best, { gray: !n, badge: n ? '×' + n : '', extraClass: 'coll' })}
+          <div class="lv-pills">${lv.map((x, i) => `<span class="${x ? 'has' : ''}">${'★'.repeat(i + 1)} ${x}</span>`).join('')}</div></div>`;
+      }).join('')}</div>`;
+    $('camp-body').querySelectorAll('[data-bf]').forEach(b => b.onclick = () => { st.bookFac = b.dataset.bf; renderBook(); });
+    $('camp-body').querySelectorAll('[data-evo]').forEach(el => el.onclick = () => evolutionModal(el.dataset.evo));
+  }
+
+  function evolutionModal(id) {
+    const c = getCard(id);
+    const cols = [1, 2, 3].map(l => {
+      const n = Save.owned(id, l);
+      return `<div class="evo-col">${R.card(id, l, { gray: !n })}<div class="evo-owned">${n ? `Possedute: <b>${n}</b>` : 'Non posseduta'}</div></div>`;
+    });
+    overlay(`<h2>${c.art} ${R.esc(c.name)}</h2><p class="hint">${FACTIONS[c.faction].icon} ${FACTIONS[c.faction].name} · <span style="color:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span> · Al Mercato sul Fiume 3 copie dello stesso livello diventano 1 copia del livello successivo.</p>
+      <div class="evo-row">${cols[0]}<div class="evo-arrow">3 ➜ 1</div>${cols[1]}<div class="evo-arrow">3 ➜ 1</div>${cols[2]}</div>
+      <div class="row-btns"><button class="btn" id="evo-close">Chiudi</button><button class="btn primary" id="evo-boat">⛵ Vai al Mercato</button></div>`, 'wide');
+    $('evo-close').onclick = closeOverlay;
+    $('evo-boat').onclick = () => { closeOverlay(); st.boatTab = 'combine'; show('boat'); };
+  }
+
+  /* ---- mazzo ---- */
+  function renderDeck() {
+    if (!st.deckDraft) st.deckDraft = Save.getDeck();
+    const draft = st.deckDraft;
+    const inDraft = (id, lvl) => draft.filter(x => x.id === id && x.lvl === lvl).length;
+    const inv = Save.inventoryList().filter(x => st.deckFac === 'all' || getCard(x.id).faction === st.deckFac)
+      .sort((a, b) => getCard(a.id).cost - getCard(b.id).cost || b.lvl - a.lvl || getCard(a.id).name.localeCompare(getCard(b.id).name));
+    const rows = draft.slice().sort((a, b) => getCard(a.id).cost - getCard(b.id).cost || getCard(a.id).name.localeCompare(getCard(b.id).name));
+    const grouped = [];
+    rows.forEach(x => { const g = grouped.find(y => y.id === x.id && y.lvl === x.lvl); if (g) g.n++; else grouped.push({ id: x.id, lvl: x.lvl, n: 1 }); });
+    const curve = Array(9).fill(0); draft.forEach(x => curve[Math.min(8, getCard(x.id).cost)]++);
+    const mx = Math.max(1, ...curve);
+    const v = Save.validDeck(draft);
+    const saved = JSON.stringify(Save.load().deck) === JSON.stringify(draft);
+    $('camp-body').innerHTML = `
+      <div class="deck-layout">
+        <div class="deck-collection">
+          <p class="hint">Il tuo inventario. Clicca una carta per aggiungerla al mazzo (da ${DECK_MIN} a ${DECK_MAX} carte, le Uniche una sola volta). Puoi mescolare tutte le fazioni.</p>
+          ${facFilter(st.deckFac, 'df')}
+          <div class="card-grid">${inv.map(x => {
+            const free = x.n - inDraft(x.id, x.lvl);
+            return `<div class="inv-item ${free ? '' : 'used'}" data-add="${x.id}@${x.lvl}">${R.card(x.id, x.lvl, { extraClass: 'coll', count: `${free} disponibil${free === 1 ? 'e' : 'i'} su ${x.n}` })}</div>`;
+          }).join('') || '<p class="hint">Nessuna creatura di questa fazione.</p>'}</div>
+        </div>
+        <aside class="deck-list">
+          <div class="deck-head"><h3>Il mio mazzo</h3><span id="deck-count" class="${v.ok ? 'ok' : 'err'}">${draft.length}/${DECK_MAX}</span></div>
+          <div class="curve">${curve.map((n, i) => `<div class="bar"><div style="height:${n / mx * 100}%"></div><span>${i === 8 ? '8+' : i}</span></div>`).join('')}</div>
+          <div class="deck-cards">${grouped.map(g => {
+            const c = getCard(g.id);
+            return `<div class="deck-row rar-${c.rarity}" data-remove="${g.id}@${g.lvl}" data-card="${g.id}" data-lvl="${g.lvl}" style="--fc:${FACTIONS[c.faction].color}">
+              <span class="dr-cost">${c.cost}</span><span class="dr-art">${c.art}</span><span class="dr-name">${R.esc(c.name)}</span>${R.stars(g.lvl, c.rarity)}<span class="dr-n">×${g.n}</span></div>`;
+          }).join('') || '<p class="hint">Il mazzo è vuoto.</p>'}</div>
+          <div class="deck-actions">
+            <button class="btn small" id="deck-auto">✨ Automatico</button>
+            <button class="btn small" id="deck-clear">Svuota</button>
+            <button class="btn small primary" id="deck-save" ${saved ? 'disabled' : ''}>${saved ? '✔ Salvato' : 'Salva'}</button>
+          </div>
+          <p class="deck-msg ${v.ok ? 'ok' : 'err'}">${v.ok ? (saved ? 'Mazzo pronto per la battaglia.' : 'Mazzo valido: ricordati di salvare.') : v.msg}</p>
+        </aside>
+      </div>`;
+    $('camp-body').querySelectorAll('[data-df]').forEach(b => b.onclick = () => { st.deckFac = b.dataset.df; renderDeck(); });
+    $('camp-body').querySelectorAll('[data-add]').forEach(el => el.onclick = () => {
+      const [id, l] = el.dataset.add.split('@'), lvl = +l, c = getCard(id);
+      if (draft.length >= DECK_MAX) return toast(`Il mazzo può avere al massimo ${DECK_MAX} carte.`, true);
+      if (inDraft(id, lvl) >= Save.owned(id, lvl)) return toast('Hai già inserito tutte le copie che possiedi.', true);
+      if (c.rarity === 'unique' && draft.some(x => x.id === id)) return toast(`${c.name} è Unica: una sola copia per mazzo.`, true);
+      draft.push({ id, lvl }); renderDeck();
+    });
+    $('camp-body').querySelectorAll('[data-remove]').forEach(el => el.onclick = () => {
+      const [id, l] = el.dataset.remove.split('@');
+      const i = draft.findIndex(x => x.id === id && x.lvl === +l); if (i >= 0) draft.splice(i, 1); renderDeck();
+    });
+    $('deck-auto').onclick = () => { st.deckDraft = Save.autoDeck(16); renderDeck(); };
+    $('deck-clear').onclick = () => { st.deckDraft = []; renderDeck(); };
+    $('deck-save').onclick = () => {
+      const r = Save.validDeck(draft);
+      if (!r.ok) return toast(r.msg, true);
+      Save.setDeck(draft); toast('Mazzo salvato!'); renderDeck();
+    };
+  }
+
+  /* ================= MERCATO SUL FIUME ================= */
+  function initBoat() {
+    hud('hud-boat', 'Mercato sul Fiume', 'hub');
+    st.deckDraft = null;
+    tabs('boat-tabs', [['combine', '🔮 Combina'], ['packs', '🎒 Bustine'], ['shop', '🛒 Carte singole'], ['sell', '💰 Vendi']], st.boatTab, t => { st.boatTab = t; initBoat(); });
+    ({ combine: renderCombine, packs: renderPacks, shop: renderShop, sell: renderSell })[st.boatTab]();
+  }
+
+  function renderCombine() {
+    const inv = Save.inventoryList().filter(x => x.lvl < 3).sort((a, b) => (b.n >= 3) - (a.n >= 3) || b.n - a.n || byRarityCost(getCard(a.id), getCard(b.id)));
+    $('boat-body').innerHTML = `
+      <div class="boat-intro"><span class="bi-icon">🧙‍♂️</span><p>"Portami <b>3 copie uguali</b> dello stesso livello e le fonderò in <b>una sola creatura più forte</b>: ★ ➜ ★★ ➜ ★★★. Se una copia era nel tuo mazzo, ci metto al suo posto la versione evoluta."</p></div>
+      <div class="combine-grid">${inv.map(x => {
+        const c = getCard(x.id), ready = x.n >= 3;
+        const a = cardStats(x.id, x.lvl), b = cardStats(x.id, x.lvl + 1);
+        return `<div class="combine-item ${ready ? 'ready' : ''}">
+          ${R.card(x.id, x.lvl, { extraClass: 'coll small' })}
+          <div class="ci-info"><b>${R.esc(c.name)}</b>${R.stars(x.lvl, c.rarity)}
+            <div class="ci-bar"><i style="width:${Math.min(100, x.n / 3 * 100)}%"></i><span>${x.n} / 3</span></div>
+            <small>${'★'.repeat(x.lvl + 1)}: ${a.atk}/${a.hp} ➜ <b>${b.atk}/${b.hp}</b>${b.kw.length > a.kw.length ? ' + ' + b.kw.filter(k => !a.kw.includes(k)).map(k => KEYWORDS[k].name).join(', ') : ''}</small>
+            <button class="btn small ${ready ? 'primary' : ''}" data-comb="${x.id}@${x.lvl}" ${ready ? '' : 'disabled'}>Combina ➜ ${'★'.repeat(x.lvl + 1)}</button>
+          </div></div>`;
+      }).join('') || '<p class="hint">Non hai ancora creature da combinare.</p>'}</div>`;
+    $('boat-body').querySelectorAll('[data-comb]').forEach(b => b.onclick = () => {
+      const [id, l] = b.dataset.comb.split('@'), lvl = +l;
+      if (!Save.combine(id, lvl)) return;
+      overlay(`<div class="result win"><h2>Evoluzione riuscita!</h2>
+        <div class="merge-anim"><div class="merge-src">${[0, 1, 2].map(i => `<div style="--i:${i}">${R.card(id, lvl)}</div>`).join('')}</div><div class="merge-dst">${R.card(id, lvl + 1)}</div></div>
+        <p>${R.esc(getCard(id).name)} è salita a <b>${'★'.repeat(lvl + 1)}</b>.</p>
+        <div class="row-btns"><button class="btn primary" id="m-ok">Fantastico!</button></div></div>`, 'wide');
+      $('m-ok').onclick = () => { closeOverlay(); initBoat(); };
+    });
+  }
+
+  function renderPacks() {
+    const s = Save.load();
+    $('boat-body').innerHTML = `
+      <div class="boat-intro"><span class="bi-icon">🧔</span><p>"Bustine fresche, appena arrivate dal porto! Le carte comuni escono spesso, le Uniche… quasi mai."</p></div>
+      <div class="legend">Probabilità per carta: ${RARITY_ORDER.map(r => `<span style="color:${RARITIES[r].color}">★ ${RARITIES[r].name} ${RARITIES[r].weight}%</span>`).join('')}</div>
+      <div class="pack-grid">${PACKS.map(P => `
+        <div class="pack-card">
+          <div class="pk-icon">${P.icon}</div><div class="pk-name">${P.name}</div><p>${P.desc}</p>
+          ${P.faction ? `<div class="pk-fac">${FACTION_ORDER.map(f => `<button data-pf="${f}" class="${st.packFac === f ? 'on' : ''}" title="${FACTIONS[f].name}">${FACTIONS[f].icon}</button>`).join('')}</div><small>${FACTIONS[st.packFac].name}</small>` : ''}
+          <button class="btn primary" data-pack="${P.id}" ${s.coins < P.price ? 'disabled' : ''}>Compra · 🪙 ${P.price}</button>
+        </div>`).join('')}</div>`;
+    $('boat-body').querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { st.packFac = b.dataset.pf; renderPacks(); });
+    $('boat-body').querySelectorAll('[data-pack]').forEach(b => b.onclick = () => {
+      const got = Save.openPack(b.dataset.pack, st.packFac);
+      if (!got) return toast('Non hai abbastanza dobloni.', true);
+      revealCards('Cosa c\'è nella bustina?', got, () => initBoat());
+      hud('hud-boat', 'Mercato sul Fiume', 'hub');
+    });
+  }
+
+  function revealCards(title, got, done) {
+    overlay(`<div class="result win"><h2>${title}</h2><div class="pack">${got.map((r, i) =>
+      `<div class="pack-slot" style="--d:${i * 0.2}s"><div class="flip"><div class="flip-back">${R.cardBack()}</div><div class="flip-front">${R.card(r.id, r.lvl)}${r.isNew ? '<span class="badge-new">NUOVA</span>' : ''}</div></div></div>`).join('')}</div>
+      <p class="hint">Clicca sulle carte per girarle.</p><div class="row-btns"><button class="btn primary" id="rv-ok">Prendi le carte</button></div></div>`, 'wide');
+    document.querySelectorAll('.pack-slot').forEach(sl => sl.onclick = () => sl.classList.add('open'));
+    setTimeout(() => document.querySelectorAll('.pack-slot').forEach((sl, i) => setTimeout(() => sl.classList.add('open'), i * 250)), 1400);
+    $('rv-ok').onclick = () => { closeOverlay(); if (done) done(); };
+  }
+
+  function renderShop() {
+    const s = Save.load();
+    const list = COLLECTIBLE.filter(c => (st.shopFac === 'all' || c.faction === st.shopFac) && (st.shopRar === 'all' || c.rarity === st.shopRar)).sort(byRarityCost);
+    $('boat-body').innerHTML = `
+      <div class="boat-intro"><span class="bi-icon">👩‍🌾</span><p>"Cerchi una creatura precisa? Te la vendo a livello ★. Più è rara, più costa."</p></div>
+      ${facFilter(st.shopFac, 'sf')}
+      <div class="seg">${['all'].concat(RARITY_ORDER).map(r => `<button data-sr="${r}" class="${st.shopRar === r ? 'on' : ''}">${r === 'all' ? 'Tutte' : `<span style="color:${RARITIES[r].color}">★</span> ${RARITIES[r].name} · 🪙 ${RARITIES[r].price}`}</button>`).join('')}</div>
+      <div class="card-grid">${list.map(c => {
+        const p = Save.cardPrice(c.id), n = Save.totalOwned(c.id);
+        return `<div class="shop-item">${R.card(c.id, 1, { extraClass: 'coll', badge: n ? '×' + n : '' })}<button class="btn small ${s.coins >= p ? 'primary' : ''}" data-buy="${c.id}" ${s.coins >= p ? '' : 'disabled'}>🪙 ${p} Compra</button></div>`;
+      }).join('')}</div>`;
+    $('boat-body').querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { st.shopFac = b.dataset.sf; renderShop(); });
+    $('boat-body').querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { st.shopRar = b.dataset.sr; renderShop(); });
+    $('boat-body').querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
+      const id = b.dataset.buy;
+      if (!Save.buyCard(id)) return toast('Non hai abbastanza dobloni.', true);
+      toast(`Hai comprato ${getCard(id).name}!`);
+      hud('hud-boat', 'Mercato sul Fiume', 'hub'); renderShop();
+    });
+  }
+
+  function renderSell() {
+    const inv = Save.inventoryList().filter(x => st.sellFac === 'all' || getCard(x.id).faction === st.sellFac)
+      .sort((a, b) => byRarityCost(getCard(a.id), getCard(b.id)) || a.lvl - b.lvl);
+    $('boat-body').innerHTML = `
+      <div class="boat-intro"><span class="bi-icon">🧑‍💼</span><p>"Compro i tuoi doppioni! Pago di più per le carte rare e per quelle evolute. Le copie che usi nel mazzo restano a te."</p></div>
+      ${facFilter(st.sellFac, 'xf')}
+      <div class="card-grid">${inv.map(x => {
+        const free = Save.available(x.id, x.lvl), val = Save.sellValue(x.id, x.lvl);
+        return `<div class="shop-item">${R.card(x.id, x.lvl, { extraClass: 'coll', count: `${x.n} copi${x.n === 1 ? 'a' : 'e'}${x.n - free ? ` · ${x.n - free} nel mazzo` : ''}` })}
+          <button class="btn small" data-sell="${x.id}@${x.lvl}" ${free ? '' : 'disabled'}>Vendi · 🪙 ${val}</button></div>`;
+      }).join('') || '<p class="hint">Niente da vendere.</p>'}</div>`;
+    $('boat-body').querySelectorAll('[data-xf]').forEach(b => b.onclick = () => { st.sellFac = b.dataset.xf; renderSell(); });
+    $('boat-body').querySelectorAll('[data-sell]').forEach(b => b.onclick = () => {
+      const [id, l] = b.dataset.sell.split('@');
+      if (!Save.sell(id, +l)) return toast('Questa copia è nel tuo mazzo.', true);
+      toast(`Venduta: +🪙 ${Save.sellValue(id, +l)}`);
+      hud('hud-boat', 'Mercato sul Fiume', 'hub'); renderSell();
+    });
+  }
+
+  /* ================= ALLENAMENTO ================= */
+  function initTraining() {
+    hud('hud-training', 'Campo d\'Allenamento', 'hub');
+    st.deckDraft = null;
+    const s = Save.load(), L = Save.levelInfo();
+    const toBonus = TRAINING_BONUS_EVERY - (s.training.wins % TRAINING_BONUS_EVERY);
+    $('training-body').innerHTML = `
+      <div class="boat-intro"><span class="bi-icon">🧔‍♂️</span><p>"Qui ci si allena! Duelli singoli contro avversari di ogni fazione: poche monete, ma tanta <b>esperienza</b> per il tuo eroe."</p></div>
+      <div class="train-bonus"><div><b>Premio fedeltà</b>: ogni ${TRAINING_BONUS_EVERY} vittorie ricevi <b>una carta Normale o migliore</b> e <b>🪙 50</b>.</div>
+        <div class="ci-bar big"><i style="width:${(s.training.wins % TRAINING_BONUS_EVERY) / TRAINING_BONUS_EVERY * 100}%"></i><span>${s.training.wins % TRAINING_BONUS_EVERY} / ${TRAINING_BONUS_EVERY} · ancora ${toBonus}</span></div>
+        <small>Duelli giocati: ${s.training.played} · vinti: ${s.training.wins}</small></div>
+      <div class="train-grid">${TRAINING.map((T, i) => {
+        const lv = Math.max(1, Math.min(10, L.level + T.lvOff));
+        return `<div class="train-card">
+          <div class="tc-icon">${T.icon}</div><div class="tc-name">${T.name}</div><p>${T.desc}</p>
+          <ul><li>Difficoltà: <b>${DIFF[T.diff]}</b></li><li>Eroe avversario: livello <b>${lv}</b></li><li>Mazzo avversario: ${T.size} carte</li></ul>
+          <div class="tc-rew">Vittoria: <b>⭐ ${T.xp} esperienza</b> · ${coin(T.coins)}</div>
+          <button class="btn primary" data-train="${i}">Combatti</button></div>`;
+      }).join('')}</div>`;
+    $('training-body').querySelectorAll('[data-train]').forEach(b => b.onclick = () => startTraining(+b.dataset.train));
+  }
+
+  function startTraining(i) {
+    const s = Save.load(), T = TRAINING[i], L = Save.levelInfo();
+    const fac = FACTION_ORDER[Math.floor(Math.random() * 6)];
+    const lv = Math.max(1, Math.min(10, L.level + T.lvOff));
+    const names = { umani: 'Capitano Brann', elfi: 'Arciera Lyra', nonmorti: 'Necromante Vyrn', goblin: 'Sgherro Nix', draghi: 'Domatrice Kael', angeli: 'Paladina Isolde' };
+    Battle.start({
+      mode: 'training',
+      p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
+      p1: { name: names[fac], hero: fac, level: lv, deck: Save.enemyDeck([fac], T.size, T.maxR, T.lv), isAI: true, difficulty: T.diff },
+    }, (res) => {
+      const out = Save.trainingResult(i, res.winner === 0);
+      rewardScreen(out, { again: () => startTraining(i), back: () => show('training'), extra: out.bonus ? '<p class="gold">🎁 Premio fedeltà: 5 vittorie raggiunte!</p>' : '' });
+    });
+  }
+
+  /* ================= CAMPAGNA ================= */
+  function initCampaign() {
+    hud('hud-campaign', MAPS[st.mapIdx].name, 'hub');
+    st.deckDraft = null;
+    const s = Save.load(), map = MAPS[st.mapIdx], prog = s.campaign[map.id] || 0;
+    if (st.selStage == null) st.selStage = Math.min(prog, 9);
+    $('campaign-map').innerHTML = Maps.campaign(st.mapIdx, prog);
+    $('campaign-map').querySelectorAll('.node').forEach(n => n.onclick = () => { st.selStage = +n.dataset.stage; renderStagePanel(); markSel(); });
+    markSel();
+    renderStagePanel();
+  }
+  function markSel() { $('campaign-map').querySelectorAll('.node').forEach(n => n.classList.toggle('sel', +n.dataset.stage === st.selStage)); }
+
+  function renderStagePanel() {
+    const s = Save.load(), map = MAPS[st.mapIdx], prog = s.campaign[map.id] || 0, i = st.selStage, S = map.stages[i];
+    const locked = i > prog, done = i < prog;
+    const H = HEROES[S.hero];
+    $('campaign-side').innerHTML = `
+      <div class="cs-map"><small>${map.subtitle}</small><b>${map.name}</b><p>${map.story}</p>
+        <div class="ci-bar"><i style="width:${prog * 10}%"></i><span>${prog} / 10 sfide</span></div></div>
+      <div class="cs-stage ${locked ? 'locked' : ''}">
+        <div class="cs-head"><span class="cs-portrait" style="--cc:${FACTIONS[S.hero].color}">${S.boss ? '😈' : H.portrait}</span>
+          <div><small>Sfida ${i + 1}${S.boss ? ' · BOSS' : ''}</small><b>${S.name}</b><span>${R.esc(S.enemy)} · ${FACTIONS[S.hero].icon} eroe ${FACTIONS[S.hero].name} liv. ${S.level}</span></div></div>
+        <ul><li>Mazzo nemico: <b>${S.size}</b> carte · fazioni ${S.factions.map(f => FACTIONS[f].icon).join(' ')}</li>
+          <li>Salute nemica: <b>${heroHp(S.level) + (S.hpBonus || 0)}</b></li></ul>
+        ${locked ? '<div class="cs-lock">🔒 Supera le sfide precedenti per sbloccarla.</div>' : ''}
+        <div class="cs-rew"><b>${done ? 'Rigiocandola' : 'Ricompensa'}:</b> ${coin(stageRewardCoins(i, !done))} · ⭐ ${stageRewardXp(i, !done)} esperienza</div>
+        ${!done ? `<div class="cs-card"><small>${S.boss ? 'Carta Unica' : 'Carta speciale'} alla prima vittoria:</small>${R.card(S.reward.id, S.reward.lvl, { extraClass: 'coll' })}</div>` : '<div class="cs-done">✔ Sfida già superata. La carta speciale è già tua.</div>'}
+        ${locked ? '' : `<button class="btn big primary" id="cs-fight">⚔️ ${done ? 'Rigioca' : 'Combatti'}</button>`}
+      </div>
+      <div class="cs-future"><b>Altre mappe</b>${FUTURE_MAPS.map((n, k) => `<div>🔒 Mappa ${['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][k]}: ${n} <small>(prossimamente)</small></div>`).join('')}</div>`;
+    if (!locked) $('cs-fight').onclick = () => startCampaign(i);
   }
 
   function startCampaign(i) {
-    const s = Save.load(), st = CAMPAIGN[i], cls = s.selectedClass;
+    const s = Save.load(), map = MAPS[st.mapIdx], S = map.stages[i], L = Save.levelInfo();
     Battle.start({
       mode: 'campaign',
-      p0: { name: 'Tu', cls, deck: Save.getDeck(cls) },
-      p1: { name: st.enemy, cls: st.cls, portrait: st.portrait, deck: Save.enemyDeck(st.cls, st.factions, st.maxRarity), isAI: true, difficulty: st.diff, hpBonus: st.hpBonus },
+      p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
+      p1: { name: S.enemy, hero: S.hero, level: S.level, portrait: S.boss ? '😈' : null, deck: Save.enemyDeck(S.factions, S.size, S.maxR, S.lv), isAI: true,
+        difficulty: i < 2 ? 'easy' : i < 6 ? 'normal' : 'hard', hpBonus: S.hpBonus || 0 },
     }, (res) => {
-      const won = res.winner === 0;
-      recordResult(won);
-      let reward = null;
-      if (won && i === s.campaign) {
-        s.campaign = i + 1; Save.persist();
-        reward = Save.openPack(3, i === CAMPAIGN.length - 1 ? 'legendary' : (i >= 4 ? 'rare' : null));
-      }
-      resultScreen(won, reward, {
-        again: () => startCampaign(i),
-        next: won && i + 1 < CAMPAIGN.length ? () => startCampaign(i + 1) : null,
-        back: () => show('campaign'),
-        extra: won && i === CAMPAIGN.length - 1 ? '<p class="gold">Hai conquistato il Trono dei Miti! Sei una leggenda.</p>' : '',
-      });
+      const out = Save.campaignResult(st.mapIdx, i, res.winner === 0);
+      const next = out.won && i + 1 < 10 ? () => { st.selStage = i + 1; startCampaign(i + 1); } : null;
+      st.selStage = out.won ? Math.min(i + 1, 9) : i;
+      rewardScreen(out, { again: () => startCampaign(i), back: () => show('campaign'), next,
+        extra: out.won && i === 9 && out.first ? '<p class="gold">Hai sconfitto Lord Mor\'ghul e liberato le Terre di Brumafonda!</p>' : '' });
     });
   }
 
-  /* ---------- partita rapida ---------- */
-  function initQuick() {
-    const s = Save.load();
-    if (!state.quickClass) state.quickClass = s.selectedClass;
-    classPicker($('quick-class'), state.quickClass, k => { state.quickClass = k; });
-    $('quick-diff').querySelectorAll('button').forEach(b => {
-      b.classList.toggle('on', b.dataset.v === state.quickDiff);
-      b.onclick = () => { state.quickDiff = b.dataset.v; initQuick(); };
-    });
-    $('quick-start').onclick = startQuick;
+  /* ================= RICOMPENSE ================= */
+  function rewardScreen(out, o) {
+    const L = Save.levelInfo(), pct = L.max ? 100 : Math.round(L.into / L.need * 100);
+    let lvlHtml = '';
+    if (out.levelUp) {
+      const f = Save.load().hero;
+      lvlHtml = `<div class="levelup">⭐ <b>Livello ${out.levelUp}!</b> ${levelUnlockText(f, out.levelUp)}</div>`;
+    }
+    overlay(`<div class="result ${out.won ? 'win' : 'lose'}">
+      <div class="result-icon">${out.won ? '🏆' : '💀'}</div>
+      <h2>${out.won ? 'Vittoria!' : 'Sconfitta'}</h2>
+      ${o.extra || ''}
+      <div class="rewards"><div class="rw">${coin('+' + out.coins)}<small>dobloni</small></div><div class="rw">⭐ +${out.xp}<small>esperienza</small></div></div>
+      <div class="xp-big"><i style="width:${pct}%"></i><span>Livello ${L.level} · ${L.max ? 'massimo' : `${L.into} / ${L.need}`}</span></div>
+      ${lvlHtml}
+      ${out.card ? `<h3>Nuova carta!</h3><div class="pack"><div class="pack-slot"><div class="flip"><div class="flip-back">${R.cardBack()}</div><div class="flip-front">${R.card(out.card.id, out.card.lvl)}</div></div></div></div>` : ''}
+      ${!out.won ? '<p class="hint">Suggerimento: combina le carte al Mercato sul Fiume e allenati per far salire di livello il tuo eroe.</p>' : ''}
+      <div class="row-btns">
+        <button class="btn" id="r-back">Torna alla mappa</button>
+        <button class="btn" id="r-again">Riprova</button>
+        ${o.next ? '<button class="btn primary" id="r-next">Prossima sfida →</button>' : ''}
+      </div></div>`, 'wide');
+    document.querySelectorAll('.pack-slot').forEach(sl => { sl.onclick = () => sl.classList.add('open'); setTimeout(() => sl.classList.add('open'), 1200); });
+    $('r-back').onclick = () => { closeOverlay(); o.back(); };
+    $('r-again').onclick = () => { closeOverlay(); o.again(); };
+    if (o.next) $('r-next').onclick = () => { closeOverlay(); o.next(); };
   }
 
-  function startQuick() {
-    const classes = Object.keys(CLASSES), ecls = classes[Math.floor(Math.random() * 4)];
-    const facs = Object.keys(FACTIONS).filter(f => f !== 'neutrale');
-    const f1 = facs[Math.floor(Math.random() * facs.length)];
-    let f2 = facs[Math.floor(Math.random() * facs.length)];
-    const names = ['Mercenaria Kael', 'Barone Morgrim', 'Veggente Isolde', 'Capitano Ruggine', 'Strega Velkira', 'Cavaliere Oscuro', 'Domatore Brann', 'Arcimago Teodor'];
-    const portraits = ['🧝‍♀️', '🧛', '🧙‍♀️', '🏴‍☠️', '🧟‍♀️', '🦹', '🧔', '🧙'];
-    const k = Math.floor(Math.random() * names.length);
-    const diff = state.quickDiff;
-    const maxR = { easy: 'rare', normal: 'epic', hard: 'legendary' }[diff];
-    Battle.start({
-      mode: 'quick',
-      p0: { name: 'Tu', cls: state.quickClass, deck: Save.getDeck(state.quickClass) },
-      p1: { name: names[k], cls: ecls, portrait: portraits[k], deck: Save.enemyDeck(ecls, [f1, f2], maxR), isAI: true, difficulty: diff },
-    }, (res) => {
-      const won = res.winner === 0;
-      recordResult(won);
-      const reward = won ? Save.openPack(diff === 'easy' ? 1 : diff === 'normal' ? 2 : 3) : null;
-      resultScreen(won, reward, { again: startQuick, back: () => show('quick') });
-    });
-  }
-
-  /* ---------- hotseat ---------- */
+  /* ================= HOTSEAT ================= */
   function initHotseat() {
-    classPicker($('hs-class-0'), state.hsClass[0], k => { state.hsClass[0] = k; }, true);
-    classPicker($('hs-class-1'), state.hsClass[1], k => { state.hsClass[1] = k; }, true);
+    [0, 1].forEach(p => {
+      $('hs-hero-' + p).innerHTML = FACTION_ORDER.map(f => `<button class="hs-btn ${st.hs[p] === f ? 'on' : ''}" data-h="${f}" style="--cc:${FACTIONS[f].color}"><span>${HEROES[f].portrait}</span><b>${HEROES[f].name}</b><small>${FACTIONS[f].icon} ${FACTIONS[f].name}</small></button>`).join('');
+      $('hs-hero-' + p).querySelectorAll('[data-h]').forEach(b => b.onclick = () => { st.hs[p] = b.dataset.h; initHotseat(); });
+    });
     $('hs-start').onclick = startHotseat;
   }
   function startHotseat() {
-    const all = {};
-    COLLECTIBLE.forEach(c => { all[c.id] = Save.maxCopies(c); });
-    const deckFor = cls => Save.autoBuild(cls, all, null, false);
+    const deck = f => Save.enemyDeck([f], 16, 'unique', [.6, .3, .1]);
     Battle.start({
       mode: 'hotseat',
-      p0: { name: 'Giocatore 1', cls: state.hsClass[0], deck: deckFor(state.hsClass[0]) },
-      p1: { name: 'Giocatore 2', cls: state.hsClass[1], deck: deckFor(state.hsClass[1]) },
+      p0: { name: 'Giocatore 1', hero: st.hs[0], level: 5, deck: deck(st.hs[0]) },
+      p1: { name: 'Giocatore 2', hero: st.hs[1], level: 5, deck: deck(st.hs[1]) },
     }, (res) => {
       const w = res.winner;
       overlay(`<div class="result win"><div class="result-icon">🏆</div>
@@ -156,162 +548,67 @@ const App = (() => {
     });
   }
 
-  /* ---------- risultato ---------- */
-  function recordResult(won) {
-    const s = Save.load();
-    if (won) s.wins++; else s.losses++;
-    Save.persist();
-  }
-
-  function resultScreen(won, reward, o) {
-    let packHtml = '';
-    if (reward && reward.length) {
-      packHtml = `<h3>Nuove carte!</h3><div class="pack">${reward.map((r, i) =>
-        `<div class="pack-slot" style="--d:${i * 0.25}s"><div class="flip"><div class="flip-back">${R.cardBack()}</div><div class="flip-front">${R.card(getCard(r.id))}${r.isNew ? '<span class="badge-new">NUOVA</span>' : ''}</div></div></div>`).join('')}</div>
-        <p class="hint">Clicca sulle carte per girarle.</p>`;
-    }
-    overlay(`<div class="result ${won ? 'win' : 'lose'}">
-      <div class="result-icon">${won ? '🏆' : '💀'}</div>
-      <h2>${won ? 'Vittoria!' : 'Sconfitta'}</h2>
-      ${o.extra || ''}
-      ${packHtml}
-      <div class="row-btns">
-        <button class="btn" id="r-back">Indietro</button>
-        <button class="btn" id="r-again">Riprova</button>
-        ${o.next ? '<button class="btn primary" id="r-next">Prossima sfida →</button>' : ''}
-      </div></div>`);
-    document.querySelectorAll('.pack-slot').forEach(sl => sl.onclick = () => sl.classList.add('open'));
-    setTimeout(() => document.querySelectorAll('.pack-slot').forEach(sl => sl.classList.add('open')), 2500);
-    $('r-back').onclick = () => { closeOverlay(); o.back(); };
-    $('r-again').onclick = () => { closeOverlay(); o.again(); };
-    if (o.next) $('r-next').onclick = () => { closeOverlay(); o.next(); };
-  }
-
-  /* ---------- mazzi ---------- */
-  function initDecks() {
-    const s = Save.load();
-    if (!state.deckClass) state.deckClass = s.selectedClass;
-    state.deck = Save.getDeck(state.deckClass);
-    classPicker($('deck-class'), state.deckClass, k => { state.deckClass = k; state.deck = Save.getDeck(k); renderDecks(); }, true);
-    const f = state.filter;
-    const facBtns = ['all'].concat(Object.keys(FACTIONS)).map(k =>
-      `<button data-f="faction" data-v="${k}" class="${f.faction === k ? 'on' : ''}" title="${k === 'all' ? 'Tutte' : FACTIONS[k].name}">${k === 'all' ? 'Tutte' : FACTIONS[k].icon}</button>`).join('');
-    $('deck-filters').innerHTML = `
-      <div class="seg">${facBtns}</div>
-      <div class="seg"><button data-f="type" data-v="all" class="${f.type === 'all' ? 'on' : ''}">Tutto</button><button data-f="type" data-v="creature" class="${f.type === 'creature' ? 'on' : ''}">Creature</button><button data-f="type" data-v="spell" class="${f.type === 'spell' ? 'on' : ''}">Incantesimi</button></div>
-      <div class="seg"><button data-f="owned" data-v="all" class="${f.owned === 'all' ? 'on' : ''}">Tutte</button><button data-f="owned" data-v="owned" class="${f.owned === 'owned' ? 'on' : ''}">Possedute</button></div>`;
-    $('deck-filters').querySelectorAll('button').forEach(b => b.onclick = () => { state.filter[b.dataset.f] = b.dataset.v; initDecks(); });
-    $('deck-auto').onclick = () => { state.deck = Save.autoBuild(state.deckClass, Save.load().collection); renderDecks(); msg('Mazzo creato automaticamente. Ricordati di salvare.'); };
-    $('deck-clear').onclick = () => { state.deck = []; renderDecks(); };
-    $('deck-save').onclick = () => {
-      const v = Save.validDeck(state.deck, state.deckClass);
-      if (!v.ok) return msg(v.msg, true);
-      Save.setDeck(state.deckClass, state.deck);
-      Save.load().selectedClass = state.deckClass; Save.persist();
-      msg('Mazzo salvato! ✔');
-    };
-    renderDecks();
-  }
-
-  function msg(t, err) { const m = $('deck-msg'); m.textContent = t; m.className = 'deck-msg' + (err ? ' err' : ' ok'); }
-
-  function renderDecks() {
-    const cls = state.deckClass, f = state.filter;
-    const count = {};
-    state.deck.forEach(id => { count[id] = (count[id] || 0) + 1; });
-    const list = COLLECTIBLE.filter(c => Save.cardAllowedFor(c, cls))
-      .filter(c => f.faction === 'all' || c.faction === f.faction)
-      .filter(c => f.type === 'all' || c.type === f.type)
-      .filter(c => f.owned === 'all' || Save.owned(c.id) > 0)
-      .sort((a, b) => a.cost - b.cost || (a.type === b.type ? 0 : a.type === 'spell' ? -1 : 1) || a.name.localeCompare(b.name));
-    $('collection-grid').innerHTML = list.map(c => {
-      const own = Math.min(Save.owned(c.id), Save.maxCopies(c)), used = count[c.id] || 0;
-      const cls2 = own === 0 ? 'unowned' : (used >= own ? 'maxed' : '');
-      return R.card(c, { extraClass: 'coll ' + cls2, attrs: `data-add="${c.id}"`, count: `${used}/${own}` });
-    }).join('');
-    $('collection-grid').querySelectorAll('[data-add]').forEach(el => el.onclick = () => addToDeck(el.dataset.add));
-
-    const ids = Object.keys(count).sort((a, b) => getCard(a).cost - getCard(b).cost || getCard(a).name.localeCompare(getCard(b).name));
-    $('deck-cards').innerHTML = ids.map(id => {
-      const c = getCard(id);
-      return `<div class="deck-row rar-${c.rarity}" data-remove="${id}" data-card="${id}" style="--fc:${R.cardColor(c)}">
-        <span class="dr-cost">${c.cost}</span><span class="dr-art">${c.art}</span><span class="dr-name">${R.esc(c.name)}</span><span class="dr-n">×${count[id]}</span></div>`;
-    }).join('') || '<p class="hint">Clicca sulle carte a sinistra per aggiungerle.</p>';
-    $('deck-cards').querySelectorAll('[data-remove]').forEach(el => el.onclick = () => {
-      const i = state.deck.indexOf(el.dataset.remove); if (i >= 0) state.deck.splice(i, 1); renderDecks();
-    });
-    $('deck-title').textContent = `Mazzo ${CLASSES[cls].icon} ${CLASSES[cls].name}`;
-    $('deck-count').textContent = `${state.deck.length}/${DECK_SIZE}`;
-    $('deck-count').className = state.deck.length === DECK_SIZE ? 'ok' : 'err';
-    const curve = [0, 0, 0, 0, 0, 0, 0, 0];
-    state.deck.forEach(id => { curve[Math.min(7, getCard(id).cost)]++; });
-    const mx = Math.max(1, ...curve);
-    $('deck-curve').innerHTML = curve.map((n, i) => `<div class="bar"><div style="height:${n / mx * 100}%"></div><span>${i === 7 ? '7+' : i}</span></div>`).join('');
-    const ownedCount = COLLECTIBLE.filter(c => Save.owned(c.id) > 0).length;
-    $('deck-collection-count').textContent = `${ownedCount}/${COLLECTIBLE.length} carte scoperte`;
-  }
-
-  function addToDeck(id) {
-    const c = getCard(id);
-    const n = state.deck.filter(x => x === id).length;
-    if (Save.owned(id) === 0) return msg('Non possiedi ancora questa carta: vincila nelle bustine!', true);
-    if (state.deck.length >= DECK_SIZE) return msg('Il mazzo è già completo (30 carte).', true);
-    if (n >= Math.min(Save.owned(id), Save.maxCopies(c))) return msg(`Hai già inserito tutte le copie disponibili di ${c.name}.`, true);
-    state.deck.push(id); msg('');
-    renderDecks();
-  }
-
-  /* ---------- regole ---------- */
+  /* ================= REGOLE ================= */
   function initRules() {
+    $('rules-back').onclick = () => show(st.rulesBack);
     const kw = Object.keys(KEYWORDS).map(k => `<li><b>${KEYWORDS[k].icon} ${KEYWORDS[k].name}</b>: ${KEYWORDS[k].desc}</li>`).join('');
-    const fac = Object.keys(FACTIONS).map(k => `<li><b>${FACTIONS[k].icon} ${FACTIONS[k].name}</b>: ${FACTIONS[k].desc}</li>`).join('');
-    const cls = Object.keys(CLASSES).map(k => `<li><b>${CLASSES[k].icon} ${CLASSES[k].name}</b>: ${CLASSES[k].desc} <i>Potere: ${CLASSES[k].power.name} (${CLASSES[k].power.cost} mana) — ${CLASSES[k].power.text}</i></li>`).join('');
+    const fac = FACTION_ORDER.map(k => `<li><b>${FACTIONS[k].icon} ${FACTIONS[k].name}</b> (eroe: ${HEROES[k].portrait} ${HEROES[k].name}): ${FACTIONS[k].desc}</li>`).join('');
     $('rules-body').innerHTML = `
-      <h3>🎯 Obiettivo</h3>
-      <p>Porta a zero la salute dell'eroe avversario (di solito 30).</p>
+      <h3>🎯 Obiettivo</h3><p>Porta a zero la salute dell'eroe avversario.</p>
       <h3>🔄 Il turno</h3>
       <ul>
         <li>All'inizio del turno guadagni un cristallo di <b>mana</b> (massimo 10), recuperi tutto il mana e peschi una carta.</li>
-        <li>Spendi il mana per giocare <b>creature</b> e <b>incantesimi</b>, oppure per il <b>potere eroico</b> della tua classe (una volta per turno).</li>
-        <li>Ogni creatura pronta può fare <b>una azione</b>: attaccare oppure spostarsi in una casella vicina.</li>
-        <li>Le creature appena schierate devono aspettare un turno (⏳), a meno che abbiano <b>Rapido</b>.</li>
+        <li>Spendi il mana per schierare <b>creature</b> o per usare il <b>potere</b> del tuo eroe (una volta per turno). Dal livello 9 l'eroe ha anche un'<b>abilità suprema</b>, usabile una volta per battaglia.</li>
+        <li>Ogni creatura pronta può fare <b>una azione</b>: attaccare oppure spostarsi in una casella vicina. Le creature appena schierate aspettano un turno (💤), a meno che abbiano <b>Rapido</b>.</li>
       </ul>
       <h3>🗺️ Il campo di battaglia</h3>
       <ul>
-        <li>Il campo ha <b>4 corsie</b> orizzontali. I tuoi alleati stanno a <b>sinistra</b>, i nemici a <b>destra</b>, e ogni lato ha 3 caselle per corsia.</li>
-        <li>La casella più vicina al centro è la <b>prima linea</b>, quella più vicina al tuo eroe è la <b>retrovia</b>.</li>
-        <li>Una creatura da mischia può attaccare solo se è la <b>più avanzata della sua corsia</b>. Colpisce la creatura nemica più avanzata nella <b>sua corsia o in quelle accanto</b>.</li>
-        <li>Se nella sua corsia e in quelle accanto non ci sono nemici, può colpire direttamente <b>l'eroe</b>.</li>
+        <li>Il campo ha <b>4 corsie</b>. I tuoi alleati stanno a <b>sinistra</b>, i nemici a <b>destra</b>, con 3 caselle per corsia su ogni lato.</li>
+        <li>Una creatura da mischia attacca solo se è la <b>più avanzata della sua corsia</b>, e colpisce la creatura nemica più avanzata nella sua corsia o in quelle accanto. Se lì non ci sono nemici, colpisce <b>l'eroe</b>.</li>
         <li>Chi viene attaccato in mischia <b>contrattacca</b>. Gli attacchi a <b>Distanza</b> non subiscono contrattacco.</li>
-        <li>Copri bene le corsie per proteggere il tuo eroe, e tieni i tiratori dietro i guerrieri.</li>
       </ul>
-      <h3>🖱️ Comandi</h3>
+      <h3>⭐ Livelli e rarità delle carte</h3>
       <ul>
-        <li>Clicca una carta in mano, poi una casella libera (creature) o un bersaglio (incantesimi).</li>
-        <li>Clicca una tua creatura pronta (alone verde), poi un bersaglio rosso per attaccare, oppure una casella evidenziata per spostarla.</li>
-        <li>Passa il mouse su creature, carte, eroi e poteri per leggere che cosa fanno.</li>
-        <li>Tasto destro o <kbd>Esc</kbd> annulla; <kbd>E</kbd> termina il turno.</li>
+        <li>Ogni creatura ha <b>3 livelli</b> (★, ★★, ★★★). A ogni livello migliorano attacco e salute, e spesso anche gli effetti o le parole chiave.</li>
+        <li>Al <b>Mercato sul Fiume</b> 3 copie uguali dello stesso livello diventano 1 copia del livello successivo.</li>
+        <li>Il colore delle stelle indica la rarità: <span style="color:${RARITIES.common.color}">★ Comune</span>, <span style="color:${RARITIES.normal.color}">★ Normale</span>, <span style="color:${RARITIES.rare.color}">★ Rara</span>, <span style="color:${RARITIES.unique.color}">★ Unica</span>. Le carte Uniche possono stare nel mazzo una sola volta.</li>
+        <li>Il mazzo ha da <b>${DECK_MIN} a ${DECK_MAX} carte</b>, di qualsiasi fazione.</li>
+      </ul>
+      <h3>🏕️ La foresta</h3>
+      <ul>
+        <li><b>Il Fortino</b>: livello del tuo eroe (massimo 10) e abilità. A ogni livello l'eroe guadagna salute. Ai livelli 1, 3, 6 e 9 ottiene una nuova abilità, e gli altri livelli potenziano quelle che ha già.</li>
+        <li><b>Accampamento sull'Albero</b>: libro di tutte le creature ed editor del mazzo.</li>
+        <li><b>Mercato sul Fiume</b>: combina, compra bustine e carte singole, vendi i doppioni.</li>
+        <li><b>Campo d'Allenamento</b>: duelli per esperienza e qualche moneta, con un premio ogni ${TRAINING_BONUS_EVERY} vittorie.</li>
+        <li><b>Campagna</b>: 10 sfide con un boss finale. Ogni sfida superata dà monete, esperienza e una carta speciale.</li>
       </ul>
       <h3>✨ Parole chiave</h3><ul>${kw}</ul>
-      <h3>🛡️ Classi</h3><ul>${cls}</ul>
-      <h3>🏰 Fazioni</h3><ul>${fac}</ul>
-      <h3>🃏 Mazzi e collezione</h3>
-      <p>Un mazzo ha 30 carte: al massimo 2 copie per carta (1 per le leggendarie). Le creature di ogni fazione sono usabili da tutte le classi; gli incantesimi di classe solo dalla loro classe. Inizi con tutte le carte comuni: vinci partite e sfide della campagna per ottenere bustine con carte rare, epiche e leggendarie.</p>
-      <p class="center"><button class="btn primary big" data-go="menu">Ho capito, giochiamo!</button></p>`;
+      <h3>🏰 Fazioni ed eroi</h3><ul>${fac}</ul>
+      <h3>🖱️ Comandi</h3>
+      <ul><li>Clicca una carta in mano, poi una casella libera. Clicca una tua creatura pronta (alone verde), poi un bersaglio rosso.</li>
+        <li>Passa il mouse su creature, carte, eroi e poteri per leggere che cosa fanno. Tasto destro o <kbd>Esc</kbd> annulla, <kbd>E</kbd> termina il turno.</li></ul>`;
   }
 
-  /* ---------- avvio ---------- */
+  /* ================= AVVIO ================= */
   function init() {
     document.addEventListener('click', (e) => {
       const g = e.target.closest('[data-go]');
-      if (g) show(g.dataset.go);
+      if (!g) return;
+      const to = g.dataset.go;
+      if (to !== 'menu' && to !== 'hotseat' && to !== 'rules' && !Save.load().hero) return show('choose');
+      if (st.deckDraft && st.current === 'camp' && JSON.stringify(st.deckDraft) !== JSON.stringify(Save.load().deck) && Save.validDeck(st.deckDraft).ok) {
+        Save.setDeck(st.deckDraft); toast('Mazzo salvato automaticamente.');
+      }
+      if (st.current === 'camp') st.deckDraft = null;
+      show(to);
     });
     $('overlay').addEventListener('click', (e) => { if (e.target.id === 'overlay' && !$('overlay-box').querySelector('.result, .pass')) closeOverlay(); });
     Battle.bind();
+    bindTips();
     show('menu');
   }
 
-  return { init, show, overlay, closeOverlay, confirm };
+  return { init, show, overlay, closeOverlay, confirm, setCurrent: n => { st.current = n; } };
 })();
 
 document.addEventListener('DOMContentLoaded', App.init);
