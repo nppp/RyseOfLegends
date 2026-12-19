@@ -157,11 +157,35 @@ const App = (() => {
               <button class="hub-spot spot" data-place="${k}" style="left:${p.label[0]}%;top:${p.label[1]}%">${p.name}<small>${p.hint}</small></button>`; }).join('')}</div></div>`
         : Maps.hub();
     }
+    $('hub-codes').onclick = codesModal;
     $('hub-map').querySelectorAll('.spot').forEach(g => {
       g.onclick = () => { if (g.dataset.place === 'campaign') { st.mapIdx = null; st.selStage = null; } show(g.dataset.place); };
       g.onmouseenter = () => $('hub-map').querySelectorAll(`[data-place="${g.dataset.place}"]`).forEach(x => x.classList.add('lit'));
       g.onmouseleave = () => $('hub-map').querySelectorAll('.lit').forEach(x => x.classList.remove('lit'));
     });
+  }
+
+  /* codici regalo: si scrivono nella foresta e sbloccano carte, monete o esperienza */
+  function codesModal() {
+    overlay(`<h2>🎁 Codici regalo</h2>
+      <p class="hint">Hai ricevuto un codice? Scrivilo qui per sbloccare il tuo premio. Ogni codice si usa una sola volta.</p>
+      <div class="code-row"><input id="code-in" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Scrivi il codice"><button class="btn primary" id="code-go">Attiva</button></div>
+      <div id="code-out" class="code-out"></div>
+      <div class="row-btns"><button class="btn" id="code-close">Chiudi</button></div>`);
+    const go = () => {
+      const r = Codes.redeem($('code-in').value);
+      if (!r.ok) { $('code-out').innerHTML = `<div class="code-bad">${R.esc(r.msg)}</div>`; return; }
+      const g = r.gift;
+      $('code-out').innerHTML = `<div class="code-good"><b>${R.esc(r.msg)}</b>
+        <div class="code-prizes">${g.coins ? `<span>${coin('+' + g.coins)}</span>` : ''}${g.xp ? `<span>⭐ +${g.xp} esperienza</span>` : ''}</div>
+        <div class="code-cards">${(g.cards || []).map(c => R.card(c.id, c.lvl || 1, { extraClass: 'coll', badge: (c.n || 1) > 1 ? '×' + c.n : '' })).join('')}</div></div>`;
+      $('code-in').value = '';
+      hud('hud-hub', 'La Foresta di Brumafonda');
+    };
+    $('code-go').onclick = go;
+    $('code-in').onkeydown = e => { if (e.key === 'Enter') go(); };
+    $('code-close').onclick = closeOverlay;
+    setTimeout(() => $('code-in').focus(), 50);
   }
 
   /* ================= FORTINO ================= */
