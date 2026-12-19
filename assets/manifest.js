@@ -4,6 +4,7 @@ window.ART = {
  "units": {},
  "heroes": {},
  "maps": {
-  "battle-m0": "battle-m0.jpg"
+  "battle-m0": "battle-m0.jpg",
+  "forest": "forest.jpg"
  }
 };

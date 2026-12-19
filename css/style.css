@@ -837,3 +837,15 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .unit .u-sprite { bottom: 14%; }
 .battle.has-bg .battle-top, .battle.has-bg .hero-name, .battle.has-bg .hero-class { text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .8); }
 .battle.has-bg .top-help { color: #e9e4d6; }
+
+/* home con immagine dipinta */
+.hub-area { position: absolute; border-radius: 40%; cursor: pointer; transition: background .2s, box-shadow .2s; }
+.hub-area:hover, .hub-area.lit { background: radial-gradient(ellipse, rgba(255, 240, 170, .28), rgba(255, 240, 170, 0) 70%); box-shadow: 0 0 40px rgba(255, 230, 140, .25); }
+.hub-spot { display: flex; flex-direction: column; align-items: center; line-height: 1.1; font-size: clamp(12px, 1.2vw, 17px); box-shadow: 0 4px 12px rgba(0, 0, 0, .5); z-index: 2; }
+.hub-spot small { font-family: 'Inter', sans-serif; font-weight: 600; font-size: .65em; color: #f3d98b; opacity: 0; max-height: 0; transition: opacity .2s, max-height .2s; }
+.hub-spot:hover small, .hub-spot.lit small { opacity: 1; max-height: 2em; }
+.hub-spot.lit { box-shadow: 0 0 16px rgba(255, 240, 160, .9); }
+.map-photo { container-type: size; overflow: hidden; }
+.map-photo .mp-frame { width: min(100cqw, calc(100cqh * 16 / 9)); max-width: none; max-height: none; aspect-ratio: 16 / 9; }
+.camp-photo .mp-frame { width: min(100cqw, calc(100cqh * 3 / 2)); aspect-ratio: 3 / 2; }
+.hub-hint { bottom: auto; top: 78px; }

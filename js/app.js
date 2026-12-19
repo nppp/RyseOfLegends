@@ -132,10 +132,15 @@ const App = (() => {
     if (!$('hub-map').firstChild) {
       $('hub-map').innerHTML = img
         ? `<div class="map-photo"><div class="mp-blur" style="background-image:url('${img}')"></div><div class="mp-frame"><div class="mp-bg" style="background-image:url('${img}')"></div>
-            ${Object.keys(Maps.HUB_SPOTS).map(k => { const p = Maps.HUB_SPOTS[k]; return `<button class="hub-spot spot" data-place="${k}" style="left:${p.x}%;top:${p.y}%">${p.label}</button>`; }).join('')}</div></div>`
+            ${Object.keys(Maps.HUB_SPOTS).map(k => { const p = Maps.HUB_SPOTS[k]; return `<div class="hub-area spot" data-place="${k}" style="left:${p.area[0]}%;top:${p.area[1]}%;width:${p.area[2]}%;height:${p.area[3]}%"></div>
+              <button class="hub-spot spot" data-place="${k}" style="left:${p.label[0]}%;top:${p.label[1]}%">${p.name}<small>${p.hint}</small></button>`; }).join('')}</div></div>`
         : Maps.hub();
     }
-    $('hub-map').querySelectorAll('.spot').forEach(g => g.onclick = () => show(g.dataset.place));
+    $('hub-map').querySelectorAll('.spot').forEach(g => {
+      g.onclick = () => show(g.dataset.place);
+      g.onmouseenter = () => $('hub-map').querySelectorAll(`[data-place="${g.dataset.place}"]`).forEach(x => x.classList.add('lit'));
+      g.onmouseleave = () => $('hub-map').querySelectorAll('.lit').forEach(x => x.classList.remove('lit'));
+    });
   }
 
   /* ================= FORTINO ================= */

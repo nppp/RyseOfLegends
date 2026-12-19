@@ -332,13 +332,13 @@ const Maps = (() => {
     return `<svg viewBox="0 0 1000 640" preserveAspectRatio="none" class="campaign-svg nodes-only" xmlns="http://www.w3.org/2000/svg">${nodesSvg(MAPS[mapIdx], progress)}</svg>`;
   }
 
-  /* posizioni dei luoghi della foresta in percentuale (per lo sfondo a immagine) */
+  /* luoghi della foresta sull'immagine di sfondo (percentuali): area cliccabile e posizione dell'etichetta */
   const HUB_SPOTS = {
-    camp: { x: 18, y: 30, label: 'Accampamento sull\'Albero' },
-    fortress: { x: 35, y: 52, label: 'Il Fortino' },
-    boat: { x: 52, y: 72, label: 'Mercato sul Fiume' },
-    training: { x: 76, y: 32, label: 'Campo d\'Allenamento' },
-    campaign: { x: 92, y: 80, label: 'Verso la Campagna' },
+    camp:     { area: [4, 3, 30, 40],   label: [18, 41], name: 'Accampamento sull\'Albero', hint: 'Libro delle creature e mazzo' },
+    fortress: { area: [27, 17, 36, 43], label: [45, 61], name: 'Il Fortino', hint: 'Il tuo eroe e le sue abilità' },
+    boat:     { area: [30, 70, 34, 28], label: [47, 93], name: 'Mercato sul Fiume', hint: 'Combina, compra e vendi carte' },
+    training: { area: [70, 24, 24, 26], label: [82, 51], name: 'Campo d\'Allenamento', hint: 'Duelli per esperienza' },
+    campaign: { area: [75, 59, 20, 30], label: [85, 91], name: 'Verso la Campagna', hint: 'Mappa delle sfide' },
   };
 
   return { hub, campaign, campaignNodesOnly, HUB_SPOTS };
