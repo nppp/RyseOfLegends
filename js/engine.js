@@ -429,6 +429,26 @@ const Engine = (() => {
   }
 
   /* una creatura avanza e attacca (automatico) */
+  /* La creatura è già "a contatto" e deve fermarsi ad attaccare?
+     - chi tira da lontano e chi ha Vigilanza: appena un nemico è a tiro;
+     - tutti gli altri (fanti, cavalleria, volanti): avanzano il più possibile e si fermano
+       solo quando il nemico è subito davanti, oppure a 2 caselle con qualcuno in mezzo
+       (per esempio dietro a un alleato: allora colpiscono oltre di lui). */
+  function engaged(G, u, row, col) {
+    const t = autoTarget(G, u, row, col);
+    if (!t) return false;
+    if (has(u, 'distanza') || has(u, 'vigilanza')) return true;
+    const d = dir(u.owner);
+    let tc, tr = row;
+    if (t[0] === 'h') tc = d > 0 ? COLS : -1;
+    else { const f = findUnit(G, +t.slice(1)); if (!f) return true; tc = f.col; tr = f.row; }
+    if (tr !== row) return true;
+    const dist = (tc - col) * d;
+    if (dist <= 1) return true;
+    if (dist === 2) { const mid = col + d; return mid >= 0 && mid < COLS && !!G.board[row][mid]; }
+    return false;
+  }
+
   function unitAct(G, uid) {
     if (G.over) return false;
     const f = findUnit(G, uid);
@@ -439,7 +459,7 @@ const Engine = (() => {
     const d = dir(u.owner);
     // movimento: si ferma se bloccata o appena un nemico è a tiro
     let moved = 0;
-    if (u.speed > 0 && !autoTarget(G, u, row, col)) {
+    if (u.speed > 0 && !engaged(G, u, row, col)) {
       const from = col, fromRow = row;
       let pos = col;
       for (let s = 0; s < u.speed; s++) {
@@ -450,7 +470,7 @@ const Engine = (() => {
         pos = nc; moved++;
         if (!o) {
           G.board[row][col] = null; G.board[row][pos] = u; col = pos;
-          if (autoTarget(G, u, row, col)) break;
+          if (engaged(G, u, row, col)) break;
         }
       }
       // chi vola e finisce il movimento sopra un'altra creatura atterra nella prima casella libera più avanti
