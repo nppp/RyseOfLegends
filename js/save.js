@@ -15,16 +15,16 @@ const MAPS = [
     id: 'm0', name: 'Le Terre di Brumafonda', subtitle: 'Mappa I', rows: 2,
     story: 'Le nebbie di Brumafonda nascondono predoni, morti inquieti e draghi. In fondo alla valle, nella Fortezza di Ossa, ti aspetta Lord Mor\'ghul.',
     stages: [
-      { name: 'Il Sentiero dei Rovi',  enemy: 'Predoni Goblin',      hero: 'goblin',   level: 1, factions: ['goblin'],             size: 10, maxR: 'common', lv: [1, 0, 0], reward: { id: 'hu_capitano', lvl: 1 }, x: 118, y: 515, icon: '🌾' },
-      { name: 'Il Ponte Spezzato',     enemy: 'Banditi del Guado',   hero: 'umani',    level: 1, factions: ['umani'],              size: 11, maxR: 'common', lv: [1, 0, 0], reward: { id: 'go_capobanda', lvl: 1 }, x: 280, y: 461, icon: '🌉' },
+      { name: 'Il Sentiero dei Rovi',  enemy: 'Predoni Goblin',      hero: 'goblin',   level: 1, factions: ['goblin'],             size: 10, maxR: 'common', lv: [1, 0, 0], reward: { id: 'hu_cavaliere', lvl: 1 }, x: 118, y: 515, icon: '🌾' },
+      { name: 'Il Ponte Spezzato',     enemy: 'Banditi del Guado',   hero: 'umani',    level: 1, factions: ['umani'],              size: 11, maxR: 'common', lv: [1, 0, 0], reward: { id: 'go_lupo', lvl: 1 }, x: 280, y: 461, icon: '🌉' },
       { name: 'Il Cimitero Antico',    enemy: 'Il Becchino',         hero: 'nonmorti', level: 2, factions: ['nonmorti'],           size: 12, maxR: 'normal', lv: [1, 0, 0], reward: { id: 'un_negromante', lvl: 1 }, x: 150, y: 307, icon: '🪦' },
-      { name: 'Il Bosco Sussurrante',  enemy: 'Druida Selvaggia',    hero: 'elfi',     level: 2, factions: ['elfi'],               size: 13, maxR: 'normal', lv: [.85, .15, 0], reward: { id: 'hu_maestro', lvl: 1 }, x: 290, y: 200, icon: '🌲' },
-      { name: 'Le Rovine del Tempio',  enemy: 'Inquisitrice Caduta', hero: 'angeli',   level: 3, factions: ['angeli'],             size: 14, maxR: 'normal', lv: [.8, .2, 0], reward: { id: 'el_lunare', lvl: 1 }, x: 425, y: 332, icon: '🏛️' },
-      { name: 'La Palude Nera',        enemy: 'Strega della Palude', hero: 'nonmorti', level: 3, factions: ['nonmorti', 'goblin'], size: 15, maxR: 'rare',   lv: [.75, .25, 0], reward: { id: 'an_serafino', lvl: 1 }, x: 600, y: 431, icon: '🐸' },
-      { name: 'Il Passo dei Venti',    enemy: 'Domatore di Viverne', hero: 'draghi',   level: 4, factions: ['draghi'],             size: 16, maxR: 'rare',   lv: [.7, .3, 0], reward: { id: 'go_razzo', lvl: 2 }, x: 800, y: 454, icon: '🏔️' },
-      { name: 'La Torre dell\'Eremita',enemy: 'Arcimago Teodor',     hero: 'elfi',     level: 5, factions: ['elfi', 'angeli'],     size: 17, maxR: 'rare',   lv: [.6, .35, .05], reward: { id: 'dr_rosso', lvl: 1 }, x: 810, y: 277, icon: '🗼' },
-      { name: 'La Caverna Fumante',    enemy: 'Madre delle Viverne', hero: 'draghi',   level: 5, factions: ['draghi', 'goblin'],   size: 18, maxR: 'rare',   lv: [.5, .4, .1], reward: { id: 'un_conte', lvl: 2 }, x: 640, y: 189, icon: '🌋' },
-      { name: 'La Fortezza di Ossa',   enemy: 'Lord Mor\'ghul',      hero: 'nonmorti', level: 6, factions: ['nonmorti'],           size: 20, maxR: 'unique', lv: [.35, .5, .15], reward: { id: 'dr_ignivar', lvl: 1 }, x: 825, y: 115, icon: '🏰', boss: true, hpBonus: 6 },
+      { name: 'Il Bosco Sussurrante',  enemy: 'Druida Selvaggia',    hero: 'elfi',     level: 2, factions: ['elfi'],               size: 13, maxR: 'normal', lv: [.85, .15, 0], reward: { id: 'el_cervo', lvl: 1 }, x: 290, y: 200, icon: '🌲' },
+      { name: 'Le Rovine del Tempio',  enemy: 'Inquisitrice Caduta', hero: 'angeli',   level: 3, factions: ['angeli'],             size: 14, maxR: 'normal', lv: [.8, .2, 0], reward: { id: 'an_guardiano', lvl: 1 }, x: 425, y: 332, icon: '🏛️' },
+      { name: 'La Palude Nera',        enemy: 'Strega della Palude', hero: 'nonmorti', level: 3, factions: ['nonmorti', 'goblin'], size: 15, maxR: 'rare',   lv: [.75, .25, 0], reward: { id: 'un_cavaliere', lvl: 1 }, x: 600, y: 431, icon: '🐸' },
+      { name: 'Il Passo dei Venti',    enemy: 'Domatore di Viverne', hero: 'draghi',   level: 4, factions: ['draghi'],             size: 16, maxR: 'rare',   lv: [.7, .3, 0], reward: { id: 'dr_viverna', lvl: 2 }, x: 800, y: 454, icon: '🏔️' },
+      { name: 'La Torre dell\'Eremita',enemy: 'Arcimago Teodor',     hero: 'elfi',     level: 5, factions: ['elfi', 'angeli'],     size: 17, maxR: 'rare',   lv: [.6, .35, .05], reward: { id: 'el_aquila', lvl: 1 }, x: 810, y: 277, icon: '🗼' },
+      { name: 'La Caverna Fumante',    enemy: 'Madre delle Viverne', hero: 'draghi',   level: 5, factions: ['draghi', 'goblin'],   size: 18, maxR: 'rare',   lv: [.5, .4, .1], reward: { id: 'dr_rosso', lvl: 1 }, x: 640, y: 189, icon: '🌋' },
+      { name: 'La Fortezza di Ossa',   enemy: 'Lord Mor\'ghul',      hero: 'nonmorti', level: 6, factions: ['nonmorti'],           size: 20, maxR: 'unique', lv: [.35, .5, .15], reward: { id: 'un_conte', lvl: 1 }, x: 825, y: 115, icon: '🏰', boss: true, hpBonus: 6 },
     ],
   },
 ];
@@ -58,13 +58,30 @@ const Save = (() => {
   let mem = null;
 
   function blank() {
-    return { hero: null, xp: 0, coins: 150, inv: {}, deck: [], campaign: { m0: 0 }, training: { wins: 0, played: 0 }, stats: { wins: 0, losses: 0 }, seenRules: false };
+    return { v: 3, hero: null, xp: 0, coins: 150, inv: {}, deck: [], campaign: { m0: 0 }, training: { wins: 0, played: 0 }, stats: { wins: 0, losses: 0 }, seenRules: false };
   }
   function load() {
     if (mem) return mem;
-    try { const raw = localStorage.getItem(KEY); if (raw) mem = Object.assign(blank(), JSON.parse(raw)); } catch (e) { /* */ }
+    try { const raw = localStorage.getItem(KEY); if (raw) { const d = JSON.parse(raw); mem = Object.assign(blank(), d, { v: d.v || 2 }); } } catch (e) { /* */ }
     if (!mem) mem = blank();
+    if (mem.v !== 3) migrate();
     return mem;
+  }
+  /* versione 3: nuove 60 creature. Si tengono eroe, livello, monete e progressi;
+     la collezione riparte dal mazzo iniziale della razza e le carte vecchie diventano monete */
+  function migrate() {
+    const old = mem;
+    let refund = 0;
+    Object.keys(old.inv || {}).forEach(k => { const { id, lvl } = parse(k); if (!getCard(id)) refund += 6 * [0, 1, 3, 9][lvl || 1] * old.inv[k]; });
+    old.inv = {}; old.deck = []; old.v = 3;
+    if (old.hero) {
+      mem = old;
+      starterCollection(old.hero);
+      old.coins += Math.min(1500, refund) + 200;
+      old.deck = autoDeck();
+      old.migrated = true;
+    }
+    persist();
   }
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* */ } }
   function reset() { mem = blank(); persist(); }
@@ -154,15 +171,18 @@ const Save = (() => {
     const s = blank();
     mem = s;
     s.hero = hero;
+    starterCollection(hero);
+    s.deck = autoDeck();
+    persist();
+    return s;
+  }
+  function starterCollection(hero) {
     const commons = COLLECTIBLE.filter(c => c.faction === hero && c.rarity === 'common').sort((a, b) => a.cost - b.cost);
-    commons.forEach((c, i) => addCard(c.id, 1, i < 6 ? 2 : 1));
+    commons.forEach(c => addCard(c.id, 1, 3));
     const others = COLLECTIBLE.filter(c => c.faction !== hero && c.rarity === 'common');
     for (let i = 0; i < 4; i++) addCard(others[Math.floor(Math.random() * others.length)].id, 1);
     const normals = COLLECTIBLE.filter(c => c.faction === hero && c.rarity === 'normal');
     addCard(normals[Math.floor(Math.random() * normals.length)].id, 1);
-    s.deck = autoDeck();
-    persist();
-    return s;
   }
 
   /* ---- barchetta: combina, vendi, compra ---- */

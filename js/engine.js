@@ -469,7 +469,12 @@ const Engine = (() => {
       if (o && o.owner !== u.owner) victims.push('u' + o.uid);
     });
     const tUid = tf ? tf.u.uid : null;
-    victims.forEach((v, i) => dealDamage(G, v, u.atk + (bonus || 0), src));
+    victims.forEach(v => {
+      let n = u.atk + (bonus || 0);
+      const vf = v[0] === 'u' ? refToUnit(G, v) : null;
+      if (u.ab.carica && vf && has(vf.u, 'distanza')) n *= 2;   // la carica travolge i tiratori
+      dealDamage(G, v, n, src);
+    });
     if (tf && u.ab.indebolimento) {
       const t1 = findUnit(G, tUid);
       if (t1 && t1.u.hp > 0 && t1.u.atk > 0) { const n = Math.min(t1.u.atk, u.ab.indebolimento); t1.u.atk -= n; ev(G, { type: 'debuff', ref: 'u' + tUid, atk: n }); }

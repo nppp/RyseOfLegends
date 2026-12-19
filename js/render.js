@@ -8,10 +8,11 @@ const R = (() => {
   function facColor(c) { return FACTIONS[c.faction].color; }
   /* illustrazioni: se esiste un'immagine in assets/ (vedi assets/manifest.js) la usa, altrimenti l'emoji */
   const ART = (typeof window !== 'undefined' && window.ART) || { cards: {}, units: {}, heroes: {}, maps: {} };
-  function cardArt(c) { return ART.cards[c.id] ? `<img class="art-img" src="assets/cards/${ART.cards[c.id]}" alt="" draggable="false">` : `<span>${c.art}</span>`; }
+  const artKey = c => c.artId || c.id;
+  function cardArt(c) { return ART.cards[artKey(c)] ? `<img class="art-img" src="assets/cards/${ART.cards[artKey(c)]}" alt="" draggable="false">` : `<span>${c.art}</span>`; }
   function unitArt(c) {
-    if (ART.units[c.id]) return `<img class="unit-img" src="assets/units/${ART.units[c.id]}" alt="" draggable="false">`;
-    if (ART.cards[c.id]) return `<img class="unit-img card-fallback" src="assets/cards/${ART.cards[c.id]}" alt="" draggable="false">`;
+    if (ART.units[artKey(c)]) return `<img class="unit-img" src="assets/units/${ART.units[artKey(c)]}" alt="" draggable="false">`;
+    if (ART.cards[artKey(c)]) return `<img class="unit-img card-fallback" src="assets/cards/${ART.cards[artKey(c)]}" alt="" draggable="false">`;
     return `<span>${c.art}</span>`;
   }
   function heroArt(fac, fallback) { return ART.heroes[fac] ? `<img class="hero-img" src="assets/heroes/${ART.heroes[fac]}" alt="" draggable="false">` : `<span>${fallback}</span>`; }
@@ -40,11 +41,26 @@ const R = (() => {
         <div class="c-name">${esc(c.name)}</div><div class="c-type">Oggetto speciale</div><div class="c-text">${esc(c.text)}</div></div></div>`;
     }
     const s = cardStats(id, lvl);
+    /* carta dipinta con la sua cornice: si presenta come in Rise of Mythos */
+    if (ART.cards[artKey(c)]) {
+      const lines = abilityLabels(s.kw, s.ab, s.range).map(l => `<div>${l.label}</div>`).join('') + (s.text ? '<div class="fx">Effetto speciale</div>' : '');
+      return `<div class="card framed rar-${c.rarity} lv${lvl} ${opts.gray ? 'gray' : ''} ${opts.extraClass || ''}" data-card="${id}" data-lvl="${lvl}" ${opts.attrs || ''} style="--fc:${facColor(c)};--rc:${RARITIES[c.rarity].color}">
+        <div class="c-frame">
+          <img class="f-img" src="assets/cards/${ART.cards[artKey(c)]}" alt="" draggable="false">
+          ${hourglass}
+          <div class="f-stars">${stars(lvl, c.rarity)}</div>
+          ${lines ? `<div class="f-abil">${lines}</div>` : ''}
+          <div class="f-atk">${s.atk}</div><div class="f-hp">${s.hp}</div>
+        </div>
+        ${opts.badge ? `<div class="c-badge">${opts.badge}</div>` : ''}
+        ${opts.count != null ? `<div class="c-count">${opts.count}</div>` : ''}
+      </div>`;
+    }
     return `<div class="card rar-${c.rarity} lv${lvl} ${opts.gray ? 'gray' : ''} ${opts.extraClass || ''}" data-card="${id}" data-lvl="${lvl}" ${opts.attrs || ''} style="--fc:${facColor(c)};--rc:${RARITIES[c.rarity].color}">
       <div class="c-frame">
         ${hourglass}
         <div class="c-stars">${stars(lvl, c.rarity)}</div>
-        <div class="c-art ${ART.cards[c.id] ? 'has-img' : ''}">${cardArt(c)}${abilOverlay(s.kw, s.ab)}</div>
+        <div class="c-art ${ART.cards[c.id] ? 'has-img' : ''}">${cardArt(c)}${abilOverlay(s.kw, s.ab, s.range)}</div>
         <div class="c-name">${esc(c.name)}</div>
         <div class="c-type">${ROLES[roleOf(c.id)].icon} ${ROLES[roleOf(c.id)].name} · ${FACTIONS[c.faction].icon} ${RARITIES[c.rarity].name}</div>
         <div class="c-text">${esc(s.text || '')}</div>
@@ -91,8 +107,8 @@ const R = (() => {
   function cardBack() { return '<div class="card-back"><span>🐉</span></div>'; }
 
   /* ---------- tooltip ---------- */
-  function kwList(kw, ab) { return abilityLabels(kw, ab).map(l => `<div class="tt-kw"><b>${KEYWORDS[l.k].icon} ${l.label}</b> ${abilityDesc(l.k, l.n)}</div>`).join(''); }
-  function abilOverlay(kw, ab) {
+  function kwList(kw, ab, range) { return abilityLabels(kw, ab, range).map(l => `<div class="tt-kw"><b>${KEYWORDS[l.k].icon} ${l.label}</b> ${abilityDesc(l.k, l.n)}</div>`).join(''); }
+  function abilOverlay(kw, ab, range) {
     const l = abilityLabels(kw, ab);
     return l.length ? `<div class="c-abil">${l.map(x => `<span>${x.label}</span>`).join('')}</div>` : '';
   }
@@ -104,7 +120,7 @@ const R = (() => {
     return h.length ? `<div class="tt-help">${h.join('<br>')}</div>` : '';
   }
   function head(c, lvl) {
-    return `<div class="tt-head" style="--fc:${facColor(c)}"><span class="tt-art">${c.art}</span><div><div class="tt-name">${esc(c.name)}</div>
+    return `<div class="tt-head" style="--fc:${facColor(c)}"><span class="tt-art">${ART.cards[artKey(c)] ? `<img src="assets/cards/${ART.cards[artKey(c)]}" alt="">` : c.art}</span><div><div class="tt-name">${esc(c.name)}</div>
       <div class="tt-sub">${FACTIONS[c.faction].icon} ${FACTIONS[c.faction].name} · <span style="color:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span> · ${stars(lvl, c.rarity)}</div></div></div>`;
   }
   function tipUnit(u, isMine) {
@@ -122,7 +138,7 @@ const R = (() => {
     return `${head(c, u.lvl)}
       <div class="tt-stats"><span class="tt-atk">⚔️ ${u.atk} attacco</span><span class="tt-hp">❤️ ${u.hp}/${u.maxHp} salute</span></div>
       <div class="tt-stats small"><span>👣 Movimento ${u.speed}</span><span>🎯 Gittata ${u.range}</span></div>
-      ${effectLine(s.text)}${kwList(u.kw, u.ab)}
+      ${effectLine(s.text)}${kwList(u.kw, u.ab, u.range)}
       <div class="tt-help">${u.range > 1 ? '🏹 A fine turno avanza finché un nemico è entro ' + u.range + ' caselle, poi lo colpisce da lontano.' : (u.speed ? '🗡️ A fine turno avanza di ' + u.speed + ' caselle e attacca il nemico che ha davanti.' : '🧱 Resta ferma e colpisce chi arriva accanto.')}</div>
       ${st.length ? `<div class="tt-state">${st.join('<br>')}</div>` : ''}${effectHelp(s)}`;
   }
@@ -133,7 +149,7 @@ const R = (() => {
     return `${head(c, lvl)}
       <div class="tt-stats"><span class="tt-cost">⌛ ${c.wait ? 'pronta dopo ' + (c.wait === 1 ? '1 turno' : c.wait + ' turni') : 'si gioca subito'}</span><span class="tt-atk">⚔️ ${s.atk}</span><span class="tt-hp">❤️ ${s.hp}</span></div>
       <div class="tt-stats small"><span>👣 Movimento ${s.speed}</span><span>🎯 Gittata ${s.range}</span></div>
-      ${effectLine(s.text)}${kwList(s.kw, s.ab)}${effectHelp(s)}
+      ${effectLine(s.text)}${kwList(s.kw, s.ab, s.range)}${effectHelp(s)}
       <div class="tt-help">Trascinala in una delle 3 caselle vicine al tuo eroe. Le carte usate e le creature morte non tornano.</div>
       ${playable === false ? '<div class="tt-warn">Non puoi giocarla ora.</div>' : ''}`;
   }

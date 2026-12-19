@@ -111,17 +111,13 @@ D0=hard D1=normal L=5 node tests/sim.js 100   # difficoltà e livello degli eroi
 
 Progetto personale. Carte, nomi e testi sono originali; le illustrazioni sono emoji di sistema.
 
-### Tutte le carte con Gemini, a tavole
+### Carte, avatar ed eroi da Gemini
 
-Per non generare e salvare 142 immagini una per una: `assets/PROMPTS-CARTE.md` contiene 18 prompt, ognuno chiede **una sola immagine con 9 carte in griglia 3×3**.
-Salva le tavole come `tavola-01.png` … `tavola-18.png` in una cartella, poi:
+Le 60 creature (10 per razza: 4 comuni, 3 normali, 2 rare, 1 unica) e i 6 eroi vengono da due immagini a griglia generate con i prompt di `assets/PROMPTS-RAZZE.md`:
 
 ```
-python3 tools/slice_sheets.py <cartella>   # ritaglia le carte a 384×512 in assets/cards/
+python3 tools/slice_grid.py carte tutte-le-carte.png   # 10x6: carte in assets/cards, avatar scontornati in assets/units
+python3 tools/slice_grid.py eroi  eroi.png             # 3x2: ritratti in assets/heroes
 node tools/build-manifest.js
 ```
-I prompt si rigenerano con `node tools/make-sheet-prompts.js`.
-
-### Avatar del campo ricavati dalle carte
-
-`python3 tools/make_avatars.py` ritaglia il personaggio da ogni illustrazione in `assets/cards/` e salva l'avatar con sfondo trasparente in `assets/units/` (serve `pip install "rembg[cpu]"`). Le carte che hanno già un avatar vengono saltate; `--redo` li rifà. Poi `node tools/build-manifest.js`.
+Per gli avatar serve `pip install "rembg[cpu]"`. Con un'immagine a risoluzione più alta basta rilanciare i comandi.

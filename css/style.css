@@ -893,3 +893,41 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 /* poteri dell'eroe con clessidra */
 .power .power-cost.waiting { background: #59606e; color: #fff; font-size: .8em; }
 .power .power-cost.ready { background: radial-gradient(circle, #fff6a8, #ffc928 60%, #c47d00); color: #4a2e00; }
+
+/* ==========================================================
+   CARTE DIPINTE (cornice già nell'illustrazione) come in Rise of Mythos:
+   clessidra in alto a sinistra, stelle in alto, abilità scritte sul
+   personaggio, attacco in basso a sinistra e salute in basso a destra
+   ========================================================== */
+.card.framed { height: 13.33em; }
+.card.framed .c-frame, .card.framed.rar-normal .c-frame, .card.framed.rar-rare .c-frame, .card.framed.rar-unique .c-frame {
+  border: none; border-radius: .55em; background: #111; padding: 0; animation: none; box-shadow: 0 .3em .8em rgba(0, 0, 0, .6); }
+.card.framed .c-frame::before { display: none; }
+.card.framed.rar-rare .c-frame { box-shadow: 0 0 .7em rgba(255, 160, 40, .55), 0 .3em .8em rgba(0, 0, 0, .6); }
+.card.framed.rar-unique .c-frame { box-shadow: 0 0 .9em rgba(255, 60, 40, .7), 0 .3em .8em rgba(0, 0, 0, .6); }
+.card.framed .f-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; }
+.card.framed .c-cost { top: .3em; left: .3em; width: 1.9em; height: 1.9em; font-size: 1.1em; z-index: 3; }
+.card.framed .f-stars { position: absolute; top: .45em; left: 0; right: 0; text-align: center; z-index: 3; font-size: .95em; }
+.card.framed .f-stars .stars span { text-shadow: 0 0 .25em #000, 0 0 .1em #000; }
+.card.framed .f-stars .stars span.off { color: rgba(255, 255, 255, .3); }
+.card.framed .f-abil { position: absolute; left: 7%; right: 7%; top: 56%; z-index: 2; padding: .2em .4em; border-radius: .3em;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .7), rgba(0, 0, 0, .35) 80%, transparent); }
+.card.framed .f-abil div { font: 800 .74em/1.25 Inter, sans-serif; color: #fff; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card.framed .f-abil div.fx { color: #e6d2ff; }
+.card.framed .f-atk, .card.framed .f-hp { position: absolute; bottom: .55em; z-index: 3; font: 900 1.7em/1 Inter, sans-serif; color: #fff;
+  -webkit-text-stroke: .05em #000; text-shadow: 0 .06em 0 #000, 0 0 .25em #000; }
+.card.framed .f-atk { left: .5em; }
+.card.framed .f-hp { right: .5em; }
+.card.framed.gray .c-frame { filter: grayscale(1) brightness(.5); }
+.card.framed.lv2 .c-frame { outline: .12em solid rgba(255, 255, 255, .35); outline-offset: -.12em; }
+.card.framed.lv3 .c-frame { outline: .14em solid #ffd76a; outline-offset: -.14em; }
+.slot.waiting .card.framed .f-img { filter: brightness(.55) saturate(.7); }
+/* ritratti degli eroi dipinti: dentro il cerchio, inquadrati sul volto */
+.hero-figure { overflow: hidden; position: relative; }
+.hero-figure .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; border-radius: 50%; }
+.tt-art img { width: 2.6em; height: 3.47em; object-fit: cover; border-radius: .3em; display: block; box-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+/* ritratti dipinti degli eroi nei menu */
+.hh-portrait, .fh-portrait, .cs-portrait, .hc-portrait { overflow: hidden; position: relative; }
+.hh-portrait .hero-img, .cs-portrait .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; border-radius: 50%; }
+.fh-portrait .hero-img, .hc-portrait .hero-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; display: block; border-radius: inherit; }
+.hs-btn span .hero-img, .hero-switch span .hero-img { width: 2.4em; height: 2.4em; object-fit: cover; object-position: 50% 10%; border-radius: 50%; display: block; }

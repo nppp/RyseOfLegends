@@ -46,7 +46,7 @@ const App = (() => {
       <div class="hud-right">
         <span class="hud-coins" title="Dobloni">🪙 <b>${s.coins}</b></span>
         <button class="hud-hero" data-go="fortress" title="Apri il Fortino">
-          <span class="hh-portrait" style="--cc:${FACTIONS[s.hero].color}">${H.portrait}</span>
+          <span class="hh-portrait" style="--cc:${FACTIONS[s.hero].color}">${R.heroArt(s.hero, H.portrait)}</span>
           <span class="hh-info"><b>${H.name}</b><small>Livello ${L.level}${L.max ? ' (max)' : ''}</small><span class="xpbar"><i style="width:${pct}%"></i></span></span>
         </button>
       </div>`;
@@ -94,7 +94,7 @@ const App = (() => {
   function heroCardHtml(f, level, btn) {
     const H = HEROES[f];
     return `<div class="hero-card" style="--cc:${FACTIONS[f].color}">
-      <div class="hc-portrait">${H.portrait}</div>
+      <div class="hc-portrait">${R.heroArt(f, H.portrait)}</div>
       <div class="hc-name">${H.name}</div>
       <div class="hc-title">${FACTIONS[f].icon} ${H.title}</div>
       <p class="hc-desc">${H.desc}</p>
@@ -127,6 +127,11 @@ const App = (() => {
 
   /* ================= FORESTA ================= */
   function initHub() {
+    const sv = Save.load();
+    if (sv.migrated) {
+      delete sv.migrated; Save.persist();
+      setTimeout(() => toast('Le creature sono cambiate: 60 nuovi personaggi! Hai ricevuto il nuovo mazzo iniziale e monete in cambio delle carte vecchie.'), 400);
+    }
     hud('hud-hub', 'La Foresta di Brumafonda');
     const img = R.mapImage('forest');
     if (!$('hub-map').firstChild) {
@@ -176,7 +181,7 @@ const App = (() => {
     $('fortress-body').innerHTML = `
       <div class="fort-top">
         <div class="fort-hero" style="--cc:${FACTIONS[f].color}">
-          <div class="fh-portrait">${H.portrait}</div>
+          <div class="fh-portrait">${R.heroArt(f, H.portrait)}</div>
           <div class="fh-info">
             <div class="fh-name">${H.name}</div><div class="fh-title">${FACTIONS[f].icon} ${H.title}</div>
             <div class="fh-stats"><span>⭐ Livello <b>${L.level}</b>/10</span><span>❤️ Salute <b>${heroHp(L.level)}</b></span><span>🏆 Vittorie <b>${s.stats.wins}</b></span></div>
@@ -191,7 +196,7 @@ const App = (() => {
         <div><h3>Percorso dei livelli</h3><div class="lv-track">${track}</div></div>
         <div><h3>Cambia eroe</h3><p class="hint">Il livello resta lo stesso: cambiano solo le abilità. Le creature delle altre fazioni restano nel tuo inventario.</p>
           <div class="hero-switch">${FACTION_ORDER.map(x => `<button class="hs-btn ${x === f ? 'on' : ''}" data-hero="${x}" style="--cc:${FACTIONS[x].color}">
-            <span>${HEROES[x].portrait}</span><b>${HEROES[x].name}</b><small>${FACTIONS[x].icon} ${FACTIONS[x].name}</small></button>`).join('')}</div>
+            <span>${R.heroArt(x, HEROES[x].portrait)}</span><b>${HEROES[x].name}</b><small>${FACTIONS[x].icon} ${FACTIONS[x].name}</small></button>`).join('')}</div>
           <div class="hero-preview" id="hero-preview"></div>
         </div>
       </div>`;
@@ -213,7 +218,7 @@ const App = (() => {
   }
   function facFilter(cur, attr, withCounts) {
     return `<div class="seg fac-seg">` + ['all'].concat(FACTION_ORDER).map(k => {
-      const cnt = withCounts && k !== 'all' ? ` <small>${COLLECTIBLE.filter(c => c.faction === k && Save.totalOwned(c.id) > 0).length}/22</small>` : '';
+      const cnt = withCounts && k !== 'all' ? ` <small>${COLLECTIBLE.filter(c => c.faction === k && Save.totalOwned(c.id) > 0).length}/${COLLECTIBLE.filter(c => c.faction === k).length}</small>` : '';
       return `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${k === 'all' ? 'Tutte' : FACTIONS[k].icon + ' ' + FACTIONS[k].name}${cnt}</button>`;
     }).join('') + '</div>';
   }
@@ -502,7 +507,7 @@ const App = (() => {
       <div class="cs-map"><small>${map.subtitle}</small><b>${map.name}</b><p>${map.story}</p>
         <div class="ci-bar"><i style="width:${prog * 10}%"></i><span>${prog} / 10 sfide</span></div></div>
       <div class="cs-stage ${locked ? 'locked' : ''}">
-        <div class="cs-head"><span class="cs-portrait" style="--cc:${FACTIONS[S.hero].color}">${S.boss ? '😈' : H.portrait}</span>
+        <div class="cs-head"><span class="cs-portrait" style="--cc:${FACTIONS[S.hero].color}">${R.heroArt(S.hero, H.portrait)}</span>
           <div><small>Sfida ${i + 1}${S.boss ? ' · BOSS' : ''}</small><b>${S.name}</b><span>${R.esc(S.enemy)} · ${FACTIONS[S.hero].icon} eroe ${FACTIONS[S.hero].name} liv. ${S.level}</span></div></div>
         <ul><li>Mazzo nemico: <b>${S.size}</b> carte · il tuo: <b>${Save.getDeck().length}</b> (max ${Save.deckMax()})</li>
           <li>Fazioni nemiche: ${S.factions.map(f => FACTIONS[f].icon + ' ' + FACTIONS[f].name).join(', ')} · campo a ${map.rows || 2} righe</li>
@@ -565,7 +570,7 @@ const App = (() => {
   /* ================= HOTSEAT ================= */
   function initHotseat() {
     [0, 1].forEach(p => {
-      $('hs-hero-' + p).innerHTML = FACTION_ORDER.map(f => `<button class="hs-btn ${st.hs[p] === f ? 'on' : ''}" data-h="${f}" style="--cc:${FACTIONS[f].color}"><span>${HEROES[f].portrait}</span><b>${HEROES[f].name}</b><small>${FACTIONS[f].icon} ${FACTIONS[f].name}</small></button>`).join('');
+      $('hs-hero-' + p).innerHTML = FACTION_ORDER.map(f => `<button class="hs-btn ${st.hs[p] === f ? 'on' : ''}" data-h="${f}" style="--cc:${FACTIONS[f].color}"><span>${R.heroArt(f, HEROES[f].portrait)}</span><b>${HEROES[f].name}</b><small>${FACTIONS[f].icon} ${FACTIONS[f].name}</small></button>`).join('');
       $('hs-hero-' + p).querySelectorAll('[data-h]').forEach(b => b.onclick = () => { st.hs[p] = b.dataset.h; initHotseat(); });
     });
     $('hs-start').onclick = startHotseat;
