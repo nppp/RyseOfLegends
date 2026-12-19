@@ -985,3 +985,22 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .book-row .evo-tabs button b { letter-spacing: 0; margin-left: .15em; }
 .book-row .evo-stack { margin-bottom: 1.7em; }
 .book-row .evo-tabs { position: relative; z-index: 5; }
+/* cornici un po' più sottili */
+.card.framed .c-frame::after { padding: .4em; }
+/* scheda della carta nel libro */
+.card-detail { display: flex; gap: 26px; align-items: flex-start; text-align: left; }
+.cd-left { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #2a3350, #0d111c); }
+.cd-left .card { font-size: clamp(17px, 2.5vh, 24px); }
+.cd-tabs button { font-size: 13px; padding: 4px 10px; }
+.cd-owned { color: var(--muted); font-size: 13px; }
+.cd-right { flex: 1; min-width: 300px; max-width: 520px; max-height: 78vh; overflow-y: auto; }
+.cd-right h2 { margin: 0 0 4px; }
+.cd-right h3 { margin: 16px 0 8px; font: 800 15px Cinzel, Georgia, serif; color: var(--gold2); }
+.cd-sub { color: var(--muted); font-size: 13.5px; }
+.cd-abil { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; margin-bottom: 6px; border-radius: 8px; background: rgba(255, 255, 255, .05); border-left: 3px solid var(--gold2); font-size: 13.5px; }
+.cd-abil b { color: #fff; }
+.cd-abil span { color: #d8d0bd; line-height: 1.4; }
+.cd-abil.fx { border-left-color: #c9a8ff; }
+.cd-legend { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #d8d0bd; }
+.cd-legend .cd-ico { display: inline-block; width: 1.6em; text-align: center; }
+@media (max-width: 760px) { .card-detail { flex-direction: column; align-items: center; } }

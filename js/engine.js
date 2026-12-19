@@ -172,10 +172,10 @@ const Engine = (() => {
   function canPass(G, u, row, c) {
     const o = G.board[row][c];
     if (!o) return true;
-    if (!has(u, 'volare') || has(o, 'volare')) return false;
-    // deve esistere una casella libera più avanti dove atterrare
+    if (!has(u, 'volare')) return false;
+    // il volo sorvola qualsiasi creatura: serve solo una casella libera più avanti dove atterrare
     const d = dir(u.owner);
-    for (let x = c + d; x >= 0 && x < COLS; x += d) { const q = G.board[row][x]; if (!q) return true; if (has(q, 'volare')) return false; }
+    for (let x = c + d; x >= 0 && x < COLS; x += d) if (!G.board[row][x]) return true;
     return false;
   }
 
@@ -426,6 +426,12 @@ const Engine = (() => {
           G.board[row][col] = null; G.board[row][pos] = u; col = pos;
           if (autoTarget(G, u, row, col)) break;
         }
+      }
+      // chi vola e finisce il movimento sopra un'altra creatura atterra nella prima casella libera più avanti
+      if (pos !== col && has(u, 'volare')) {
+        let x = pos;
+        while (x >= 0 && x < COLS && G.board[row][x]) x += d;
+        if (x >= 0 && x < COLS) { G.board[row][col] = null; G.board[row][x] = u; moved += Math.abs(x - pos); col = x; }
       }
       if (col !== from || row !== fromRow) ev(G, { type: 'move', ref: 'u' + uid, from, to: col, row, fromRow });
       moved = Math.abs(col - from) + Math.abs(row - fromRow);

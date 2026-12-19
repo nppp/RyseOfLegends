@@ -251,7 +251,7 @@ const App = (() => {
           <div class="evo-tabs">${lv.map((x, i) => `<button class="${x ? 'has' : ''} ${i + 1 === best ? 'on' : ''}" data-lvl="${i + 1}">${'★'.repeat(i + 1)} <b>${x}</b></button>`).join('')}</div></div>`;
       }).join('')}</div>`).join('')}</div>`;
     $('camp-body').querySelectorAll('[data-bf]').forEach(b => b.onclick = () => { st.bookFac = b.dataset.bf; renderBook(); });
-    $('camp-body').querySelectorAll('[data-evo]').forEach(el => el.onclick = () => evolutionModal(el.dataset.evo));
+    $('camp-body').querySelectorAll('[data-evo]').forEach(el => el.onclick = () => cardDetail(el.dataset.evo, +el.dataset.front || 1));
     /* sfogliare i 3 livelli: pulsanti sotto la pila, rotella sopra la pila, trascinamento col dito */
     $('camp-body').querySelectorAll('.book-item').forEach(item => {
       const stack = item.querySelector('.evo-stack');
@@ -271,6 +271,39 @@ const App = (() => {
       stack.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
       stack.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 30) step(dx < 0 ? 1 : -1); sx = null; });
     });
+  }
+
+  /* scheda della carta: la carta grande a sinistra, a destra cosa significa ogni cosa */
+  function cardDetail(id, lvl) {
+    const c = getCard(id), s = cardStats(id, lvl);
+    const lv = [1, 2, 3].map(l => Save.owned(id, l));
+    const legend = `<div class="cd-legend">
+      <div><span class="cd-ico">⌛</span><b>Clessidra ${c.wait}</b>: ${c.wait ? `turni che deve passare in mano prima di poterla giocare` : 'si gioca appena arriva in mano'}.</div>
+      <div><span class="cd-ico">⚔️</span><b>Attacco ${s.atk}</b> (numero in basso a sinistra): i danni che infligge a ogni colpo.</div>
+      <div><span class="cd-ico">❤️</span><b>Salute ${s.hp}</b> (numero in basso a destra): quando arriva a 0 la creatura muore.</div>
+      <div><span class="cd-ico">👣</span><b>Movimento ${s.speed}</b>: caselle che avanza a fine turno, sempre nella sua riga.</div>
+      <div><span class="cd-ico">🎯</span><b>Gittata ${s.range}</b>: fino a quante caselle colpisce${s.range === 2 ? ' (corpo a corpo, anche oltre un alleato)' : ''}.</div>
+      <div><span class="cd-ico" style="color:${RARITIES[c.rarity].color}">★</span><b>${RARITIES[c.rarity].name}</b>: colore della cornice e delle stelle. Le stelle piene sono il livello (★ ★★ ★★★).</div>
+    </div>`;
+    const abil = abilityLabels(s.kw, s.ab, s.range);
+    overlay(`<div class="card-detail">
+        <div class="cd-left">${R.card(id, lvl, { extraClass: 'pv-big', gray: !lv[lvl - 1] })}
+          <div class="evo-tabs cd-tabs">${lv.map((x, i) => `<button class="${x ? 'has' : ''} ${i + 1 === lvl ? 'on' : ''}" data-cdl="${i + 1}">${'★'.repeat(i + 1)} <b>${x}</b></button>`).join('')}</div>
+          <div class="cd-owned">${lv[lvl - 1] ? `Possiedi <b>${lv[lvl - 1]}</b> ${lv[lvl - 1] === 1 ? 'copia' : 'copie'} di questo livello` : 'Non possiedi questo livello'}</div>
+        </div>
+        <div class="cd-right">
+          <h2>${R.esc(c.name)}</h2>
+          <div class="cd-sub">${FACTIONS[c.faction].icon} ${FACTIONS[c.faction].name} · <span style="color:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span> · ${ROLES[roleOf(id)].icon} ${ROLES[roleOf(id)].name} · livello ${'★'.repeat(lvl)}</div>
+          <h3>Abilità</h3>
+          ${abil.length ? abil.map(l => `<div class="cd-abil"><b>${KEYWORDS[l.k].icon} ${l.label}</b><span>${R.esc(abilityDesc(l.k, l.n))}</span></div>`).join('') : '<p class="hint">Nessuna abilità: combatte con attacco e salute.</p>'}
+          ${s.text ? `<div class="cd-abil fx"><b>✨ Effetto speciale</b><span>${R.esc(s.text)}</span></div>` : ''}
+          <h3>Come leggere la carta</h3>${legend}
+          <p class="hint">Al Mercato sul Fiume 3 copie dello stesso livello diventano 1 copia del livello successivo.</p>
+          <div class="row-btns"><button class="btn" id="cd-close">Chiudi</button><button class="btn primary" id="cd-boat">⛵ Vai al Mercato</button></div>
+        </div></div>`, 'wide');
+    document.querySelectorAll('[data-cdl]').forEach(b => b.onclick = () => cardDetail(id, +b.dataset.cdl));
+    $('cd-close').onclick = closeOverlay;
+    $('cd-boat').onclick = () => { closeOverlay(); st.boatTab = 'combine'; show('boat'); };
   }
 
   function evolutionModal(id) {
@@ -636,7 +669,7 @@ const App = (() => {
       <ul>
         <li>Ogni riga ha <b>10 caselle</b>: le prime 5 sono la tua metà campo, le altre 5 quella del nemico. La prima campagna si gioca su <b>2 righe</b>; più avanti il campo si allarga a 4.</li>
         <li>Una creatura <b>resta sempre nella riga</b> in cui la schieri: non cambia mai riga. Se un alleato le sta davanti, aspetta.</li>
-        <li>I fanti avanzano di <b>2 caselle</b> per turno, la <b>Cavalleria</b> di <b>3</b>.</li>
+        <li>I fanti avanzano di <b>2 caselle</b> per turno, la <b>Cavalleria</b> di <b>3</b>. Chi ha <b>Volo</b> vola di 3 caselle sorvolando qualsiasi creatura e atterra nella prima casella libera.</li>
         <li>Una creatura si ferma appena ha un nemico a tiro. Chi combatte corpo a corpo colpisce fino a <b>2 caselle</b>, anche oltre un alleato: un lanciere dietro a un soldato corazzato colpisce il nemico che gli sta davanti. Gli archi tirano più lontano: <b>Arco corto 3</b>, <b>Arco 4</b>, <b>Assedio 5</b>.</li>
         <li>Solo alcune abilità colpiscono nelle righe vicine: <b>Fendente</b> (il bersaglio e chi gli sta sopra e sotto) e <b>Vigilanza</b> (i nemici nelle 8 caselle attorno, anche quelli che l'hanno superata: finché ne ha uno vicino resta ferma a colpirlo).</li>
         <li>Chi arriva in fondo alla riga colpisce l'<b>eroe nemico</b>. Rispondono agli attacchi solo le creature con <b>Contrattacco</b>.</li>
