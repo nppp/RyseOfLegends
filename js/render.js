@@ -43,7 +43,7 @@ const R = (() => {
         <div class="c-stars">${stars(lvl, c.rarity)}</div>
         <div class="c-art ${ART.cards[c.id] ? 'has-img' : ''}">${cardArt(c)}${abilOverlay(s.kw, s.ab)}</div>
         <div class="c-name">${esc(c.name)}</div>
-        <div class="c-type">${FACTIONS[c.faction].icon} ${FACTIONS[c.faction].name} · ${RARITIES[c.rarity].name}</div>
+        <div class="c-type">${ROLES[roleOf(c.id)].icon} ${ROLES[roleOf(c.id)].name} · ${FACTIONS[c.faction].icon} ${RARITIES[c.rarity].name}</div>
         <div class="c-text">${esc(s.text || '')}</div>
         <div class="c-atk">${s.atk}</div><div class="c-hp">${s.hp}</div>
       </div>
@@ -67,6 +67,7 @@ const R = (() => {
     return `<div class="${cls.join(' ')}" data-ref="u${u.uid}" data-card="${c.id}" style="--fc:${facColor(c)};--rc:${RARITIES[c.rarity].color}">
       <div class="u-ring"></div>
       <div class="u-sprite">${unitArt(c)}</div>
+      <div class="u-name"><b>${ROLES[roleOf(c.id)].icon}</b>${esc(c.name)}</div>
       ${u.shield ? '<div class="u-bubble"></div>' : ''}
       ${kws ? `<div class="u-kw">${kws}</div>` : ''}
       <div class="u-stats"><span class="u-atk ${atkCls}">${u.atk}</span><i>|</i><span class="u-hp ${hpCls}">${u.hp}</span></div>

@@ -9,14 +9,15 @@ const Battle = (() => {
   let G = null, cfg = null, onEnd = null;
   let sel = null;                 // {kind:'hand', i} | {kind:'power', key}
   let hl = { refs: [], cells: [] };
-  let busy = false, viewer = 0, finished = false, fast = false;
+  let busy = false, viewer = 0, finished = false, fast = false, auto = false, fastBeforeAuto = false;
   let drag = null;
   const $ = id => document.getElementById(id);
-  const sleep = ms => new Promise(r => setTimeout(r, fast ? ms * 0.45 : ms));
+  const sleep = ms => new Promise(r => setTimeout(r, auto ? ms * 0.3 : (fast ? ms * 0.45 : ms)));
 
   /* ---------- avvio ---------- */
   function start(gameCfg, endCb) {
     cfg = gameCfg; onEnd = endCb; finished = false;
+    if (auto) { auto = false; fast = fastBeforeAuto; }
     G = Engine.createGame(gameCfg);
     G.events = [];
     viewer = 0; sel = null; hl = { refs: [], cells: [] }; busy = false;
@@ -39,6 +40,7 @@ const Battle = (() => {
     const p = G.players[G.current];
     if (p.isAI) { runAI(); return; }
     if (G.mode === 'hotseat') { await passScreen(p); viewer = G.current; render(); }
+    if (auto && G.mode !== 'hotseat') { await sleep(500); if (auto && isHumanTurn()) endTurnNow(); return; }
     banner(G.mode === 'hotseat' ? `Turno di ${p.name}` : 'Il tuo turno');
   }
 
@@ -120,7 +122,8 @@ const Battle = (() => {
     $('deck-pile').innerHTML = `<div class="pile-card" title="Carte rimaste nel mazzo">${R.cardBack()}<div class="pile-count">${p.deck.length}</div></div>
       <div class="mana-orb" title="Mana disponibile"><b>${p.mana}</b><small>/${p.maxMana}</small></div>`;
     $('actions').innerHTML = `<button class="btn end-turn ${human ? 'pulse' : ''}" id="btn-end" ${human ? '' : 'disabled'}>${human ? 'Fine turno ⚔️' : (G.over ? 'Fine' : (busy ? 'Battaglia…' : 'Turno nemico…'))}</button>
-      <button class="btn small ghost ${fast ? 'on' : ''}" id="btn-fast" title="Animazioni veloci">⏩ ${fast ? 'Veloce' : 'Normale'}</button>`;
+      <div class="speed-row"><button class="btn small ghost ${fast ? 'on' : ''}" id="btn-fast" title="Animazioni veloci" ${auto ? 'disabled' : ''}>⏩ ${fast ? 'Veloce' : 'Normale'}</button>
+      <button class="btn small ghost ${auto ? 'on' : ''} ${!auto && nothingLeft() ? 'hint' : ''}" id="btn-auto" title="I turni finiscono da soli, a velocità massima, finché non lo spegni">🔁 Auto${auto ? ' ON' : ''}</button></div>`;
     $('turn-label').textContent = G.over ? 'Battaglia terminata' :
       `Turno ${G.turn} · ${G.current === viewer && !G.players[G.current].isAI ? (G.mode === 'hotseat' ? G.players[G.current].name : 'Tocca a te: schiera le carte') : G.players[G.current].name}`;
     $('log').innerHTML = G.log.slice(-40).map(s => `<div>${R.esc(s)}</div>`).join('');
@@ -359,6 +362,21 @@ const Battle = (() => {
     await endTurnNow();
   }
 
+  /* battaglia automatica: i turni del giocatore finiscono da soli, ad animazioni rapide */
+  function toggleAuto() {
+    auto = !auto;
+    if (auto) { fastBeforeAuto = fast; fast = true; } else fast = fastBeforeAuto;
+    render();
+    if (auto && isHumanTurn()) endTurnNow();
+  }
+  /* il giocatore non ha più niente da giocare: niente in mano né nel mazzo e nessun potere usabile */
+  function nothingLeft() {
+    if (!G || G.over) return false;
+    const p = G.players[viewer];
+    if (p.hand.length || p.deck.length) return false;
+    return !['A', 'U'].some(k => Engine.getPower(p, k) && Engine.canUsePower(G, viewer, k));
+  }
+
   function clearSel() { sel = null; hl = { refs: [], cells: [] }; }
   function select(newSel) {
     sel = newSel; hl = { refs: [], cells: [] };
@@ -458,6 +476,7 @@ const Battle = (() => {
       hideTip();
       if (e.target.closest('#btn-end')) { if (isHumanTurn()) endTurnNow(); return; }
       if (e.target.closest('#btn-fast')) { fast = !fast; render(); return; }
+      if (e.target.closest('#btn-auto')) { toggleAuto(); return; }
       const mp = e.target.closest('[data-mypower]');
       if (mp) { onPowerClick(mp.dataset.mypower); return; }
       if (e.target.closest('#btn-surrender')) { surrender(); return; }

@@ -35,12 +35,12 @@ DO NOT include: text, letters, numbers, names, card frames, borders inside the c
 CELLS (read left to right, top to bottom):
 1. top-left: "Recluta" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry
 2. top-center: "Arciere del Villaggio" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, ranged attacker holding a bow or ranged weapon
-3. top-right: "Fante con Lancia" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, watchful sentinel stance, defensive fighting stance ready to riposte
-4. middle-left: "Scudiero" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, holding a large shield, heavily armored
-5. center: "Balestriere" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, ranged attacker holding a bow or ranged weapon, armor-piercing weapon
-6. middle-right: "Guardia Cittadina" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, watchful sentinel stance, defensive fighting stance ready to riposte, heavily armored
+3. top-right: "Fante con Lancia" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, watchful sentinel stance
+4. middle-left: "Scudiero" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, holding a large shield
+5. center: "Balestriere" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, ranged attacker holding a bow or ranged weapon
+6. middle-right: "Guardia Cittadina" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, heavily armored
 7. bottom-left: "Frate Guaritore" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, healer with glowing hands
-8. bottom-center: "Mercenario" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, fast, mounted or running, charging mount, lance forward
+8. bottom-center: "Mercenario" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, fast, mounted or running
 9. bottom-right: "Cavaliere" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, charging mount, lance forward
 ```
 
@@ -63,9 +63,9 @@ STYLE OF EVERY CELL: painted fantasy trading-card illustration, semi-realistic d
 DO NOT include: text, letters, numbers, names, card frames, borders inside the cells, icons, stats, watermarks, user interface.
 
 CELLS (read left to right, top to bottom):
-1. top-left: "Catapulta" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, ranged attacker holding a bow or ranged weapon, wielding a huge two-handed weapon in a wide sweeping slash
+1. top-left: "Catapulta" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, ranged attacker holding a bow or ranged weapon
 2. top-center: "Capitano della Guardia" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, defensive fighting stance ready to riposte
-3. top-right: "Paladino" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, holding a large shield, self-sacrificing protector with a tower shield, heavily armored
+3. top-right: "Paladino" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, holding a large shield, self-sacrificing protector with a tower shield
 4. middle-left: "Esploratore Reale" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, ranged attacker holding a bow or ranged weapon
 5. center: "Sacerdotessa" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, healer with glowing hands
 6. middle-right: "Cavalleria Pesante" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, fast, mounted or running, charging mount, lance forward
@@ -94,8 +94,8 @@ DO NOT include: text, letters, numbers, names, card frames, borders inside the c
 
 CELLS (read left to right, top to bottom):
 1. top-left: "Cavaliere del Grifone" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, flying, wings spread, charging mount, lance forward, elite and imposing
-2. top-center: "Maestro d'Armi" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, berserker, two weapons, aggressive pose, wielding a huge two-handed weapon in a wide sweeping slash, heroic champion pose, elite and imposing
-3. top-right: "Re Aldric il Giusto" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, holding a large shield, self-sacrificing protector with a tower shield, defensive fighting stance ready to riposte, heavily armored, legendary and majestic, epic scale
+2. top-center: "Maestro d'Armi" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, berserker, two weapons, aggressive pose, wielding a huge two-handed weapon in a wide sweeping slash, elite and imposing
+3. top-right: "Re Aldric il Giusto" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, holding a large shield, self-sacrificing protector with a tower shield, heavily armored, legendary and majestic, epic scale
 4. middle-left: "Santa Elyria" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry, legendary and majestic, epic scale
 5. center: "Fante" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry
 6. middle-right: "Veterano" (Italian name), from the Umani faction: medieval human, polished steel armor with blue and silver heraldry
@@ -126,11 +126,11 @@ CELLS (read left to right, top to bottom):
 1. top-left: "Sentinella Elfica" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon
 2. top-center: "Lupo del Bosco" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, furious, veins glowing
 3. top-right: "Druido Novizio" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, healer with glowing hands
-4. middle-left: "Arciere Silvano" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon, armor-piercing weapon
-5. center: "Cinghiale Selvatico" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, fast, mounted or running, charging mount, lance forward
+4. middle-left: "Arciere Silvano" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon
+5. center: "Cinghiale Selvatico" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, fast, mounted or running
 6. middle-right: "Falco Messaggero" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, flying, wings spread
 7. bottom-left: "Arbusto Vivente" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, regenerating, living bark or glowing green aura
-8. bottom-center: "Cacciatrice" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon, armor-piercing weapon
+8. bottom-center: "Cacciatrice" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon
 9. bottom-right: "Cervo Bianco" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight
 ```
 
@@ -155,7 +155,7 @@ DO NOT include: text, letters, numbers, names, card frames, borders inside the c
 CELLS (read left to right, top to bottom):
 1. top-left: "Orso Bruno" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight
 2. top-center: "Driade" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight
-3. top-right: "Guardiano Ent" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, watchful sentinel stance, regenerating, living bark or glowing green aura, heavily armored
+3. top-right: "Guardiano Ent" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, regenerating, living bark or glowing green aura, heavily armored
 4. middle-left: "Pantera d'Ombra" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, fast, mounted or running, charging mount, lance forward
 5. center: "Veggente della Luna" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon, casting a withering curse
 6. middle-right: "Unicorno" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, healer with glowing hands, charging mount, lance forward
@@ -219,7 +219,7 @@ CELLS (read left to right, top to bottom):
 4. middle-left: "Zombie" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, risen from the grave
 5. center: "Pipistrello" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, flying, wings spread
 6. middle-right: "Cadavere Esplosivo" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow
-7. bottom-left: "Ghoul Affamato" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, vampiric, red blood aura, risen from the grave, furious, veins glowing
+7. bottom-left: "Ghoul Affamato" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, risen from the grave
 8. bottom-center: "Arciere d'Osso" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, ranged attacker holding a bow or ranged weapon
 9. bottom-right: "Spettro" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, flying, wings spread
 ```
@@ -243,14 +243,14 @@ STYLE OF EVERY CELL: painted fantasy trading-card illustration, semi-realistic d
 DO NOT include: text, letters, numbers, names, card frames, borders inside the cells, icons, stats, watermarks, user interface.
 
 CELLS (read left to right, top to bottom):
-1. top-left: "Mummia" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, risen from the grave, heavily armored
+1. top-left: "Mummia" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, risen from the grave
 2. top-center: "Negromante" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow
 3. top-right: "Strega delle Ossa" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, ranged attacker holding a bow or ranged weapon, poisonous, dripping green venom
 4. middle-left: "Cavaliere della Morte" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, vampiric, red blood aura, watchful sentinel stance
 5. center: "Banshee" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, flying, wings spread, casting a withering curse
 6. middle-right: "Abominio" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, risen from the grave, wielding a huge two-handed weapon in a wide sweeping slash
 7. bottom-left: "Vampiro Novizio" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, vampiric, red blood aura
-8. bottom-center: "Lich" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, ranged attacker holding a bow or ranged weapon, stunning magic or heavy blunt weapon, casting a withering curse, elite and imposing
+8. bottom-center: "Lich" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, ranged attacker holding a bow or ranged weapon, stunning magic or heavy blunt weapon, elite and imposing
 9. bottom-right: "Conte Vampiro" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, vampiric, red blood aura, flying, wings spread, elite and imposing
 ```
 
@@ -306,11 +306,11 @@ CELLS (read left to right, top to bottom):
 1. top-left: "Goblin Razziatore" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, fast, mounted or running
 2. top-center: "Fiondatore" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, ranged attacker holding a bow or ranged weapon
 3. top-right: "Bombarolo" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, furious, veins glowing
-4. middle-left: "Cavalcalupi" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, fast, mounted or running, charging mount, lance forward
+4. middle-left: "Cavalcalupi" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, fast, mounted or running
 5. center: "Scavatore" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes
 6. middle-right: "Ladro Goblin" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes
-7. bottom-left: "Goblin Scudato" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, holding a large shield, heavily armored
-8. bottom-center: "Lanciere Tozzo" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, watchful sentinel stance, defensive fighting stance ready to riposte
+7. bottom-left: "Goblin Scudato" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, holding a large shield
+8. bottom-center: "Lanciere Tozzo" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, watchful sentinel stance
 9. bottom-right: "Sciamano Verde" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, healer with glowing hands
 ```
 
@@ -341,7 +341,7 @@ CELLS (read left to right, top to bottom):
 6. middle-right: "Dirigibile" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, flying, wings spread
 7. bottom-left: "Alchimista" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, poisonous, dripping green venom
 8. bottom-center: "Ogre Mercenario" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, wielding a huge two-handed weapon in a wide sweeping slash, elite and imposing
-9. bottom-right: "Goblin a Razzo" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, fast, mounted or running, flying, wings spread, charging mount, lance forward, elite and imposing
+9. bottom-right: "Goblin a Razzo" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, fast, mounted or running, flying, wings spread, elite and imposing
 ```
 
 ## tavola-12 — Goblin (5 carte)
@@ -363,7 +363,7 @@ STYLE OF EVERY CELL: painted fantasy trading-card illustration, semi-realistic d
 DO NOT include: text, letters, numbers, names, card frames, borders inside the cells, icons, stats, watermarks, user interface.
 
 CELLS (read left to right, top to bottom):
-1. top-left: "Macchina d'Assedio" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, ranged attacker holding a bow or ranged weapon, massive war hammer, wielding a huge two-handed weapon in a wide sweeping slash, elite and imposing
+1. top-left: "Macchina d'Assedio" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, ranged attacker holding a bow or ranged weapon, wielding a huge two-handed weapon in a wide sweeping slash, elite and imposing
 2. top-center: "Gran Sciamano" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, elite and imposing
 3. top-right: "Re Grizzak" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, legendary and majestic, epic scale
 4. middle-left: "Gigante Meccanico" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, wielding a huge two-handed weapon in a wide sweeping slash, heavily armored, legendary and majestic, epic scale
@@ -397,10 +397,10 @@ CELLS (read left to right, top to bottom):
 2. top-center: "Coboldo" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, fast, mounted or running
 3. top-right: "Salamandra" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, furious, veins glowing
 4. middle-left: "Draghetto" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread
-5. center: "Viverna" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, poisonous, dripping green venom
-6. middle-right: "Custode del Nido" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, defensive fighting stance ready to riposte, heavily armored
+5. center: "Viverna" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread
+6. middle-right: "Custode del Nido" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, heavily armored
 7. bottom-left: "Serpe di Fuoco" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, poisonous, dripping green venom
-8. bottom-center: "Cavaliere Draconico" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, watchful sentinel stance, charging mount, lance forward
+8. bottom-center: "Cavaliere Draconico" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, charging mount, lance forward
 9. bottom-right: "Drake di Lava" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, furious, veins glowing
 ```
 
@@ -427,7 +427,7 @@ CELLS (read left to right, top to bottom):
 2. top-center: "Drago Soffiafuoco" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, armor-piercing weapon
 3. top-right: "Viverna Reale" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, fast, mounted or running
 4. middle-left: "Sacerdote del Drago" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, healer with glowing hands
-5. center: "Guardiano di Scaglie" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, holding a large shield, self-sacrificing protector with a tower shield, heavily armored
+5. center: "Guardiano di Scaglie" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, holding a large shield, self-sacrificing protector with a tower shield
 6. middle-right: "Cacciatore di Draghi" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, ranged attacker holding a bow or ranged weapon, massive war hammer
 7. bottom-left: "Fenice" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread
 8. bottom-center: "Drago Rosso" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, wielding a huge two-handed weapon in a wide sweeping slash, elite and imposing
@@ -453,8 +453,8 @@ STYLE OF EVERY CELL: painted fantasy trading-card illustration, semi-realistic d
 DO NOT include: text, letters, numbers, names, card frames, borders inside the cells, icons, stats, watermarks, user interface.
 
 CELLS (read left to right, top to bottom):
-1. top-left: "Idra" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, berserker, two weapons, aggressive pose, wielding a huge two-handed weapon in a wide sweeping slash, furious, veins glowing, elite and imposing
-2. top-center: "Drago Nero" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, vampiric, red blood aura, armor-piercing weapon, elite and imposing
+1. top-left: "Idra" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, berserker, two weapons, aggressive pose, wielding a huge two-handed weapon in a wide sweeping slash, elite and imposing
+2. top-center: "Drago Nero" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, vampiric, red blood aura, elite and imposing
 3. top-right: "Ignivar il Primo Drago" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread, wielding a huge two-handed weapon in a wide sweeping slash, armor-piercing weapon, legendary and majestic, epic scale
 4. middle-left: "Madre dei Draghi" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, heavily armored, legendary and majestic, epic scale
 5. center: "Draghetto" (Italian name), from the Draghi faction: dragon or draconic being, red-orange scales, glowing embers and smoke, flying, wings spread
@@ -487,10 +487,10 @@ CELLS (read left to right, top to bottom):
 2. top-center: "Recluta Celeste" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, holding a large shield
 3. top-right: "Novizia della Luce" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, healer with glowing hands
 4. middle-left: "Colomba della Pace" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light
-5. center: "Lanciere Celeste" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, watchful sentinel stance, defensive fighting stance ready to riposte
-6. middle-right: "Arciere Solare" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, ranged attacker holding a bow or ranged weapon, armor-piercing weapon
-7. bottom-left: "Pegaso" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, fast, mounted or running, charging mount, lance forward
-8. bottom-center: "Guardiano del Cancello" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, holding a large shield, watchful sentinel stance, self-sacrificing protector with a tower shield
+5. center: "Lanciere Celeste" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, watchful sentinel stance
+6. middle-right: "Arciere Solare" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, ranged attacker holding a bow or ranged weapon
+7. bottom-left: "Pegaso" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread
+8. bottom-center: "Guardiano del Cancello" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, self-sacrificing protector with a tower shield
 9. bottom-right: "Spada Divina" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, massive war hammer
 ```
 
@@ -513,14 +513,14 @@ STYLE OF EVERY CELL: painted fantasy trading-card illustration, semi-realistic d
 DO NOT include: text, letters, numbers, names, card frames, borders inside the cells, icons, stats, watermarks, user interface.
 
 CELLS (read left to right, top to bottom):
-1. top-left: "Monaco Guerriero" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, defensive fighting stance ready to riposte, heavily armored
-2. top-center: "Valchiria" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, holding a large shield, charging mount, lance forward
+1. top-left: "Monaco Guerriero" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, heavily armored
+2. top-center: "Valchiria" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, charging mount, lance forward
 3. top-right: "Angelo Custode" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, healer with glowing hands
-4. middle-left: "Paladino Celeste" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, holding a large shield, watchful sentinel stance, self-sacrificing protector with a tower shield
+4. middle-left: "Paladino Celeste" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, holding a large shield, self-sacrificing protector with a tower shield
 5. center: "Giudice Alato" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, massive war hammer
 6. middle-right: "Custode della Fiamma" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light
 7. bottom-left: "Coro Celeste" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light
-8. bottom-center: "Arcangelo" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, holding a large shield, defensive fighting stance ready to riposte, elite and imposing
+8. bottom-center: "Arcangelo" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, holding a large shield, elite and imposing
 9. bottom-right: "Serafino" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, elite and imposing
 ```
 
@@ -543,7 +543,7 @@ STYLE OF EVERY CELL: painted fantasy trading-card illustration, semi-realistic d
 DO NOT include: text, letters, numbers, names, card frames, borders inside the cells, icons, stats, watermarks, user interface.
 
 CELLS (read left to right, top to bottom):
-1. top-left: "Vendicatore" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, berserker, two weapons, aggressive pose, heroic champion pose, elite and imposing
+1. top-left: "Vendicatore" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, berserker, two weapons, aggressive pose, elite and imposing
 2. top-center: "Oracolo" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, healer with glowing hands, elite and imposing
 3. top-right: "Seraphiel la Radiosa" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, self-sacrificing protector with a tower shield, legendary and majestic, epic scale
 4. middle-left: "Spada dell'Alba" (Italian name), from the Angeli faction: celestial angelic being, white and gold armor, feathered wings, holy light, flying, wings spread, berserker, two weapons, aggressive pose, heroic champion pose, legendary and majestic, epic scale

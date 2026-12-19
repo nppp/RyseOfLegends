@@ -870,3 +870,15 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .u-sprite .unit-img { height: calc(var(--sprite, var(--cell)) * 1.08); max-width: calc(var(--cell) * 1.25); }
 .unit.ally .u-sprite .unit-img { transform: none; }
 .unit.enemy .u-sprite .unit-img:not(.card-fallback) { transform: scaleX(-1); }
+/* nome e ruolo sopra ogni creatura sul campo */
+.unit .u-name { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); max-width: 96%; display: flex; align-items: center; gap: 3px;
+  padding: 1px 6px 1px 2px; border-radius: 9px; background: rgba(20, 14, 6, .72); border: 1px solid color-mix(in srgb, var(--rc) 70%, transparent);
+  color: #f6ecd2; font: 700 max(9px, calc(var(--cell) * .095))/1.15 Inter, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 3; pointer-events: none; }
+.unit .u-name b { font-size: 1.15em; flex: none; }
+.unit .u-kw { top: 22%; }
+.unit .u-status { top: 22%; }
+.speed-row { display: flex; gap: 6px; }
+.speed-row .btn { flex: 1; white-space: nowrap; }
+#btn-auto.on { background: #2f8a45; color: #fff; border-color: #6fdc8c; }
+#btn-auto.hint { animation: autohint 1.2s ease-in-out infinite; }
+@keyframes autohint { 50% { box-shadow: 0 0 14px #ffe28a; border-color: #ffe28a; } }

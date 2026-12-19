@@ -299,7 +299,53 @@ CARDS.forEach(c => {
     else if (c.kw.indexOf(k) === -1) c.kw.push(k);
   });
   if (c.up3) c.up3 = c.up3.filter(k => VALUED.indexOf(k) === -1);
+  simplify(c);
+  // ritocchi di bilanciamento dopo la semplificazione
+  if (c.faction === 'angeli') { c.hp += 1; if (c.cost >= 3) c.atk += 1; }
+  if (c.faction === 'draghi' && c.cost >= 4) c.hp += 1;
 });
+
+/* Semplificazione: poche abilità per carta, così ogni creatura si ricorda a colpo d'occhio.
+   Comune 1, Normale 2, Rara 2, Unica 3. Si tengono quelle che definiscono il ruolo;
+   ogni abilità tolta diventa statistica (+1 salute, poi +1 attacco, alternando). */
+function simplify(c) {
+  const MAX = { common: 1, normal: 2, rare: 2, unique: 3 }[c.rarity];
+  const ORDER = ['distanza', 'volare', 'muro', 'cura', 'rapido', 'carica', 'rianima', 'veleno', 'vampiro', 'furia', 'fendente', 'stordimento',
+    'rigenera', 'perforazione', 'spezza', 'eroico', 'rabbia', 'indebolimento', 'martire', 'scudo', 'armatura', 'vigilanza', 'contrattacco'];
+  const all = c.kw.concat(Object.keys(c.ab));
+  all.sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y));
+  all.slice(MAX).forEach((k, i) => {
+    const extra = c.ab[k] ? Math.max(0, c.ab[k] - 1) : 0;
+    if (i % 2 === 0 || c.atk === 0) c.hp += 1 + extra; else { c.atk += 1; c.hp += extra; }
+    if (c.ab[k]) delete c.ab[k]; else c.kw.splice(c.kw.indexOf(k), 1);
+  });
+}
+
+/* Ruolo della creatura: un'icona e un nome che si riconoscono subito sul campo */
+const ROLES = {
+  arciere:  { icon: '🏹', name: 'Tiratore' },
+  assedio:  { icon: '🎯', name: 'Assedio' },
+  volante:  { icon: '🪽', name: 'Volante' },
+  torre:    { icon: '🗼', name: 'Torre' },
+  guaritore:{ icon: '✚',  name: 'Guaritore' },
+  cavaliere:{ icon: '🐎', name: 'Cavalleria' },
+  difensore:{ icon: '🛡️', name: 'Difensore' },
+  bruto:    { icon: '🪓', name: 'Bruto' },
+  fante:    { icon: '⚔️', name: 'Fante' },
+};
+function roleOf(id) {
+  const c = CARD_MAP[id];
+  if (!c || c.type !== 'creature') return null;
+  const has = k => c.kw.indexOf(k) !== -1 || (c.ab && c.ab[k]);
+  if (has('distanza')) return (c.range || 4) >= 5 ? 'assedio' : 'arciere';
+  if (has('volare')) return 'volante';
+  if (has('muro')) return 'torre';
+  if (has('cura')) return 'guaritore';
+  if (has('rapido') || has('carica')) return 'cavaliere';
+  if (has('armatura') || has('scudo') || has('martire') || has('vigilanza') || (c.hp >= c.atk * 2 && c.hp >= 4)) return 'difensore';
+  if (c.atk >= c.hp && c.atk >= 4 || has('fendente') || has('furia')) return 'bruto';
+  return 'fante';
+}
 const COLLECTIBLE = CARDS.filter(c => c.collectible);
 function getCard(id) { return CARD_MAP[id]; }
 
