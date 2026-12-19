@@ -11,7 +11,7 @@ const R = (() => {
   const artKey = c => c.artId || c.id;
   /* illustrazioni dove il personaggio guarda a sinistra: si specchiano al contrario delle altre,
      così sul campo ogni creatura guarda sempre verso il nemico */
-  const FACE_LEFT = new Set(['el_esploratore', 'el_danzatrice', 'un_ghoul', 'un_arciere', 'go_bombarolo', 'go_macchina', 'go_troll', 'dr_salamandra', 'dr_coboldo', 'dr_viverna', 'dr_antico', 'dr_guardiano', 'an_valchiria']);
+  const FACE_LEFT = new Set(['el_esploratore', 'el_danzatrice', 'un_ghoul', 'un_arciere', 'go_bombarolo', 'go_macchina', 'go_troll', 'dr_salamandra', 'dr_coboldo', 'dr_viverna', 'dr_antico', 'hu_berserker', 'an_valchiria']);
   function cardArt(c) { return ART.cards[artKey(c)] ? `<img class="art-img" src="assets/cards/${ART.cards[artKey(c)]}" alt="" draggable="false">` : `<span>${c.art}</span>`; }
   function unitArt(c) {
     if (ART.units[artKey(c)]) return `<img class="unit-img ${FACE_LEFT.has(artKey(c)) ? 'face-left' : ''}" src="assets/units/${ART.units[artKey(c)]}" alt="" draggable="false">`;
