@@ -5,6 +5,9 @@ window.ART = {
  "heroes": {},
  "maps": {
   "battle-m0": "battle-m0.jpg",
-  "forest": "forest.jpg"
+  "forest": "forest.jpg",
+  "m0": "m0.jpg",
+  "m1": "m1.jpg",
+  "m2": "m2.jpg"
  }
 };

@@ -483,7 +483,7 @@ const App = (() => {
     const img = R.mapImage(map.id);
     if (img) {
       const masks = map.stages.filter((x, i) => i <= prog).map(x => `radial-gradient(circle at ${x.x / 10}% ${x.y / 6.4}%, #000 ${x === map.stages[prog] ? 9 : 8}%, transparent ${x === map.stages[prog] ? 12 : 11}%)`).join(',');
-      $('campaign-map').innerHTML = `<div class="map-photo camp-photo"><div class="mp-frame">
+      $('campaign-map').innerHTML = `<div class="map-photo camp-photo"><div class="mp-blur" style="background-image:url('${img}')"></div><div class="mp-frame">
         <div class="mp-bg gray" style="background-image:url('${img}')"></div>
         <div class="mp-bg color" style="background-image:url('${img}');-webkit-mask-image:${masks};mask-image:${masks}"></div>
         ${Maps.campaignNodesOnly(st.mapIdx, prog)}</div></div>`;

@@ -849,3 +849,19 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .map-photo .mp-frame { width: min(100cqw, calc(100cqh * 16 / 9)); max-width: none; max-height: none; aspect-ratio: 16 / 9; }
 .camp-photo .mp-frame { width: min(100cqw, calc(100cqh * 3 / 2)); aspect-ratio: 3 / 2; }
 .hub-hint { bottom: auto; top: 78px; }
+/* tappe sulla mappa dipinta */
+.camp-photo .mp-blur { filter: blur(30px) brightness(.45) grayscale(.5); }
+.pnode { cursor: pointer; }
+.pnode .pn-hit { fill: rgba(255, 240, 170, 0); stroke: none; transition: fill .2s; }
+.pnode:hover .pn-hit { fill: rgba(255, 240, 170, .16); }
+.pnode.sel .pn-hit { fill: rgba(255, 240, 170, .12); stroke: #f3d98b; stroke-width: 2.5; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
+.pnode .pn-pulse { fill: none; stroke: #ffe28a; stroke-width: 3; vector-effect: non-scaling-stroke; animation: pnpulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pnpulse { 0%, 100% { opacity: .9; transform: scale(1); } 50% { opacity: .3; transform: scale(1.12); } }
+.pnode .pn-medal { fill: #8a6420; stroke: #f3d98b; stroke-width: 1.5; }
+.pnode.done .pn-medal { fill: #2f8a45; }
+.pnode.current .pn-medal { fill: #c9962c; }
+.pnode.locked .pn-medal { fill: #555; stroke: #999; }
+.pnode .pn-num { fill: #fff; font-family: Inter, sans-serif; }
+.pnode.locked .node-label { opacity: .8; }
+.pnode.locked .node-text { fill: #bbb; }
+.pnode.boss .node-label { stroke: #e05050; }

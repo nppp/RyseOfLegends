@@ -15,19 +15,24 @@ const MAPS = [
     id: 'm0', name: 'Le Terre di Brumafonda', subtitle: 'Mappa I', rows: 2,
     story: 'Le nebbie di Brumafonda nascondono predoni, morti inquieti e draghi. In fondo alla valle, nella Fortezza di Ossa, ti aspetta Lord Mor\'ghul.',
     stages: [
-      { name: 'Il Sentiero dei Rovi',  enemy: 'Predoni Goblin',      hero: 'goblin',   level: 1, factions: ['goblin'],             size: 10, maxR: 'common', lv: [1, 0, 0], reward: { id: 'hu_capitano', lvl: 1 }, x: 120, y: 520, icon: '🌾' },
-      { name: 'Il Ponte Spezzato',     enemy: 'Banditi del Guado',   hero: 'umani',    level: 1, factions: ['umani'],              size: 11, maxR: 'common', lv: [1, 0, 0], reward: { id: 'go_capobanda', lvl: 1 }, x: 230, y: 430, icon: '🌉' },
-      { name: 'Il Cimitero Antico',    enemy: 'Il Becchino',         hero: 'nonmorti', level: 2, factions: ['nonmorti'],           size: 12, maxR: 'normal', lv: [1, 0, 0], reward: { id: 'un_negromante', lvl: 1 }, x: 190, y: 290, icon: '🪦' },
-      { name: 'Il Bosco Sussurrante',  enemy: 'Druida Selvaggia',    hero: 'elfi',     level: 2, factions: ['elfi'],               size: 13, maxR: 'normal', lv: [.85, .15, 0], reward: { id: 'hu_maestro', lvl: 1 }, x: 330, y: 190, icon: '🌲' },
-      { name: 'Le Rovine del Tempio',  enemy: 'Inquisitrice Caduta', hero: 'angeli',   level: 3, factions: ['angeli'],             size: 14, maxR: 'normal', lv: [.8, .2, 0], reward: { id: 'el_lunare', lvl: 1 }, x: 470, y: 270, icon: '🏛️' },
-      { name: 'La Palude Nera',        enemy: 'Strega della Palude', hero: 'nonmorti', level: 3, factions: ['nonmorti', 'goblin'], size: 15, maxR: 'rare',   lv: [.75, .25, 0], reward: { id: 'an_serafino', lvl: 1 }, x: 560, y: 410, icon: '🐸' },
-      { name: 'Il Passo dei Venti',    enemy: 'Domatore di Viverne', hero: 'draghi',   level: 4, factions: ['draghi'],             size: 16, maxR: 'rare',   lv: [.7, .3, 0], reward: { id: 'go_razzo', lvl: 2 }, x: 690, y: 500, icon: '🏔️' },
-      { name: 'La Torre dell\'Eremita',enemy: 'Arcimago Teodor',     hero: 'elfi',     level: 5, factions: ['elfi', 'angeli'],     size: 17, maxR: 'rare',   lv: [.6, .35, .05], reward: { id: 'dr_rosso', lvl: 1 }, x: 760, y: 340, icon: '🗼' },
-      { name: 'La Caverna Fumante',    enemy: 'Madre delle Viverne', hero: 'draghi',   level: 5, factions: ['draghi', 'goblin'],   size: 18, maxR: 'rare',   lv: [.5, .4, .1], reward: { id: 'un_conte', lvl: 2 }, x: 700, y: 190, icon: '🌋' },
-      { name: 'La Fortezza di Ossa',   enemy: 'Lord Mor\'ghul',      hero: 'nonmorti', level: 6, factions: ['nonmorti'],           size: 20, maxR: 'unique', lv: [.35, .5, .15], reward: { id: 'dr_ignivar', lvl: 1 }, x: 870, y: 110, icon: '🏰', boss: true, hpBonus: 6 },
+      { name: 'Il Sentiero dei Rovi',  enemy: 'Predoni Goblin',      hero: 'goblin',   level: 1, factions: ['goblin'],             size: 10, maxR: 'common', lv: [1, 0, 0], reward: { id: 'hu_capitano', lvl: 1 }, x: 118, y: 515, icon: '🌾' },
+      { name: 'Il Ponte Spezzato',     enemy: 'Banditi del Guado',   hero: 'umani',    level: 1, factions: ['umani'],              size: 11, maxR: 'common', lv: [1, 0, 0], reward: { id: 'go_capobanda', lvl: 1 }, x: 280, y: 461, icon: '🌉' },
+      { name: 'Il Cimitero Antico',    enemy: 'Il Becchino',         hero: 'nonmorti', level: 2, factions: ['nonmorti'],           size: 12, maxR: 'normal', lv: [1, 0, 0], reward: { id: 'un_negromante', lvl: 1 }, x: 150, y: 307, icon: '🪦' },
+      { name: 'Il Bosco Sussurrante',  enemy: 'Druida Selvaggia',    hero: 'elfi',     level: 2, factions: ['elfi'],               size: 13, maxR: 'normal', lv: [.85, .15, 0], reward: { id: 'hu_maestro', lvl: 1 }, x: 290, y: 200, icon: '🌲' },
+      { name: 'Le Rovine del Tempio',  enemy: 'Inquisitrice Caduta', hero: 'angeli',   level: 3, factions: ['angeli'],             size: 14, maxR: 'normal', lv: [.8, .2, 0], reward: { id: 'el_lunare', lvl: 1 }, x: 425, y: 332, icon: '🏛️' },
+      { name: 'La Palude Nera',        enemy: 'Strega della Palude', hero: 'nonmorti', level: 3, factions: ['nonmorti', 'goblin'], size: 15, maxR: 'rare',   lv: [.75, .25, 0], reward: { id: 'an_serafino', lvl: 1 }, x: 600, y: 431, icon: '🐸' },
+      { name: 'Il Passo dei Venti',    enemy: 'Domatore di Viverne', hero: 'draghi',   level: 4, factions: ['draghi'],             size: 16, maxR: 'rare',   lv: [.7, .3, 0], reward: { id: 'go_razzo', lvl: 2 }, x: 800, y: 454, icon: '🏔️' },
+      { name: 'La Torre dell\'Eremita',enemy: 'Arcimago Teodor',     hero: 'elfi',     level: 5, factions: ['elfi', 'angeli'],     size: 17, maxR: 'rare',   lv: [.6, .35, .05], reward: { id: 'dr_rosso', lvl: 1 }, x: 810, y: 277, icon: '🗼' },
+      { name: 'La Caverna Fumante',    enemy: 'Madre delle Viverne', hero: 'draghi',   level: 5, factions: ['draghi', 'goblin'],   size: 18, maxR: 'rare',   lv: [.5, .4, .1], reward: { id: 'un_conte', lvl: 2 }, x: 640, y: 189, icon: '🌋' },
+      { name: 'La Fortezza di Ossa',   enemy: 'Lord Mor\'ghul',      hero: 'nonmorti', level: 6, factions: ['nonmorti'],           size: 20, maxR: 'unique', lv: [.35, .5, .15], reward: { id: 'dr_ignivar', lvl: 1 }, x: 825, y: 115, icon: '🏰', boss: true, hpBonus: 6 },
     ],
   },
 ];
+/* posizioni (griglia 1000×640) dei 10 luoghi dipinti nelle mappe già pronte delle prossime campagne */
+const FUTURE_MAP_STOPS = {
+  m1: [[90, 538], [260, 442], [140, 256], [300, 186], [420, 346], [510, 416], [700, 454], [850, 346], [640, 147], [830, 109]],
+  m2: [[100, 544], [160, 384], [200, 205], [380, 294], [500, 371], [610, 301], [770, 486], [880, 333], [590, 154], [870, 115]],
+};
 const FUTURE_MAPS = ['Le Isole Cineree', 'Il Deserto di Vetro', 'Le Cime Celesti', 'La Foresta di Spine', 'Le Paludi Eterne', 'Il Regno Sommerso', 'Le Lande di Brace', 'La Città degli Angeli', 'Il Trono dei Miti'];
 
 function stageRewardCoins(i, first) { const base = i === 9 ? 300 : 50 + 12 * i; return first ? base : Math.round(base * 0.3); }

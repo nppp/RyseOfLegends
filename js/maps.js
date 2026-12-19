@@ -329,7 +329,21 @@ const Maps = (() => {
 
   /* versione con immagine di sfondo (assets/maps/m0.*): solo le tappe in SVG */
   function campaignNodesOnly(mapIdx, progress) {
-    return `<svg viewBox="0 0 1000 640" preserveAspectRatio="none" class="campaign-svg nodes-only" xmlns="http://www.w3.org/2000/svg">${nodesSvg(MAPS[mapIdx], progress)}</svg>`;
+    const map = MAPS[mapIdx];
+    /* il luogo dipinto resta visibile: area cliccabile trasparente, medaglia col numero ed etichetta sotto */
+    const nodes = map.stages.map((s, i) => {
+      const state = i < progress ? 'done' : (i === progress ? 'current' : 'locked');
+      const w = s.name.length * 7.2 + 44, r = s.boss ? 62 : 46, ly = s.boss ? 62 : 50;
+      return `<g class="node pnode ${state} ${s.boss ? 'boss' : ''}" data-stage="${i}" transform="translate(${s.x},${s.y})">
+        <ellipse rx="${r}" ry="${r * .8}" class="pn-hit"/>
+        ${state === 'current' ? `<ellipse rx="${r}" ry="${r * .8}" class="pn-pulse"/>` : ''}
+        <g transform="translate(0,${ly})"><rect x="${-w / 2}" y="-13" width="${w}" height="24" rx="12" class="node-label"/>
+          <circle cx="${-w / 2 + 12}" cy="-1" r="11" class="pn-medal"/>
+          <text x="${-w / 2 + 12}" y="3.5" text-anchor="middle" font-size="12" font-weight="900" class="pn-num">${state === 'done' ? '✓' : i + 1}</text>
+          <text x="11" y="4" text-anchor="middle" font-size="13" font-weight="800" font-family="Cinzel, Georgia, serif" class="node-text">${s.name}</text></g>
+      </g>`;
+    }).join('');
+    return `<svg viewBox="0 0 1000 640" preserveAspectRatio="none" class="campaign-svg nodes-only" xmlns="http://www.w3.org/2000/svg">${nodes}</svg>`;
   }
 
   /* luoghi della foresta sull'immagine di sfondo (percentuali): area cliccabile e posizione dell'etichetta */
