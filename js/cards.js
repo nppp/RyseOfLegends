@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: sale di 0.1 a ogni modifica pubblicata */
-const GAME_VERSION = '2.2';
+const GAME_VERSION = '2.3';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -40,23 +40,23 @@ const KEYWORDS = {
 /* abilità per creatura: si sommano a quelle di base. "nome" oppure "nome:N" per i valori */
 const ABILITY_SPEC = {
   // UMANI
-  hu_recluta: 'armatura:1', hu_arciere: 'distanza', hu_picchiere: 'contrattacco', hu_frate: '',
+  hu_recluta: 'armatura:1', hu_arciere: 'distanza', hu_picchiere: 'vigilanza', hu_frate: '',
   hu_cavaliere: 'rapido,carica:1', hu_ingegnere: 'distanza,spezza', hu_berserker: 'fendente,rabbia:1',
-  hu_paladino: 'martire,armatura:1', hu_grifone: 'volare,carica:1', hu_giovanna: 'eroico:1,contrattacco',
+  hu_paladino: 'martire,vigilanza', hu_grifone: 'volare,carica:1', hu_giovanna: 'eroico:1,contrattacco',
   // ELFI
   el_esploratore: 'distanza', el_lupo: 'rapido', el_danzatrice: 'furia', el_druido: '',
   el_cervo: 'rapido,stordimento:1', el_pantera: 'rapido,perforazione', el_sentinella: 'armatura:1,vigilanza',
   el_ent: 'armatura:1,rigenera:2', el_aquila: 'volare', el_unicorno: 'cura:2,rapido,carica:1',
   // NON-MORTI
-  un_scheletro: 'rianima', un_zombi: '', un_arciere: 'distanza', un_pipistrello: 'volare',
+  un_scheletro: 'rianima', un_zombi: 'vigilanza', un_arciere: 'distanza', un_pipistrello: 'volare',
   un_ghoul: 'veleno:1,rabbia:1', un_banshee: 'volare,indebolimento:1', un_negromante: 'distanza',
   un_cavaliere: 'rapido,vampiro', un_golem: 'fendente,rianima', un_conte: 'vampiro,volare,rianima',
   // GOBLIN
   go_predone: 'rapido', go_fromboliere: 'distanza', go_bombarolo: '', go_sciamano: 'indebolimento:1',
-  go_lupo: 'rapido,rabbia:1', go_orco: 'spezza', go_razzo: 'volare',
+  go_lupo: 'rapido,rabbia:1', go_orco: 'spezza,vigilanza', go_razzo: 'volare',
   go_troll: 'rigenera:3', go_macchina: 'distanza,fendente', go_bruk: 'furia,rabbia:1,armatura:1',
   // DRAGHI
-  dr_coboldo: 'scudo', dr_draghetto: 'volare', dr_salamandra: 'fendente', dr_sacerdotessa: '',
+  dr_coboldo: 'vigilanza', dr_draghetto: 'volare', dr_salamandra: 'fendente', dr_sacerdotessa: '',
   dr_drake: 'rapido,armatura:1', dr_viverna: 'volare,veleno:1', dr_guardiano: 'armatura:2,contrattacco',
   dr_rosso: 'volare,fendente', dr_fenice: 'volare,rianima', dr_antico: 'volare,fendente,armatura:1',
   // ANGELI
@@ -177,16 +177,16 @@ add('goblin', [
 
 /* ---- DRAGHI: volo, fuoco, scaglie ---- */
 add('draghi', [
-  ['dr_coboldo',    'Coboldo Squamato',        'common', 1, 1, 3, '🦎'],
-  ['dr_draghetto',  'Draghetto di Fuoco',      'common', 2, 2, 2, '🐲'],
-  ['dr_salamandra', 'Salamandra Sputafuoco',   'common', 2, 2, 4, '🔥'],
-  ['dr_sacerdotessa','Sacerdotessa del Drago', 'common', 2, 2, 4, '🧝‍♀️', [], { play: [shield('adjacent')] }],
-  ['dr_drake',      'Cavaliere di Drake',      'normal', 3, 3, 5, '🦖'],
-  ['dr_viverna',    'Viverna Velenosa',        'normal', 3, 3, 4, '🐍'],
-  ['dr_guardiano',  'Guardiano Draconico',     'normal', 3, 3, 7, '🛡️'],
-  ['dr_rosso',      'Drago Rosso',             'rare',   5, 5, 6, '🐉', [], { play: [dmg(1, 'enemyFrontRow')] }],
-  ['dr_fenice',     'Fenice',                  'rare',   5, 3, 5, '🐦‍🔥'],
-  ['dr_antico',     'Il Drago Antico',         'unique', 8, 7, 10, '🐉', [], { play: [dmg(1, 'allEnemyUnits')] }],
+  ['dr_coboldo',    'Coboldo Squamato',        'common', 1, 1, 4, '🦎'],
+  ['dr_draghetto',  'Draghetto di Fuoco',      'common', 2, 2, 3, '🐲'],
+  ['dr_salamandra', 'Salamandra Sputafuoco',   'common', 2, 2, 5, '🔥'],
+  ['dr_sacerdotessa','Sacerdotessa del Drago', 'common', 2, 2, 5, '🧝‍♀️', [], { play: [shield('adjacent')] }],
+  ['dr_drake',      'Cavaliere di Drake',      'normal', 3, 3, 6, '🦖'],
+  ['dr_viverna',    'Viverna Velenosa',        'normal', 3, 3, 5, '🐍'],
+  ['dr_guardiano',  'Guardiano Draconico',     'normal', 3, 3, 8, '🛡️'],
+  ['dr_rosso',      'Drago Rosso',             'rare',   5, 5, 7, '🐉', [], { play: [dmg(1, 'enemyFrontRow')] }],
+  ['dr_fenice',     'Fenice',                  'rare',   5, 3, 6, '🐦‍🔥'],
+  ['dr_antico',     'Il Drago Antico',         'unique', 8, 7, 11, '🐉', [], { play: [dmg(1, 'allEnemyUnits')] }],
 ]);
 add('draghi', [
   ['dr_tok_antico', 'Drago Antico', 'common', 8, 8, 8, '🐉', ['volare'], { artId: 'dr_antico' }],
@@ -400,8 +400,8 @@ const HEROES = {
     desc: 'Comandante equilibrato: rafforza le truppe e chiama rinforzi.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Grido di Guerra', icon: '📯', ranks: [
-        { cost: 2, target: 'friendlyUnit', effects: [buff(1, 0, 'target'), { t: 'act', to: 'target' }] },
-        { cost: 2, target: 'friendlyUnit', effects: [buff(1, 1, 'target'), { t: 'act', to: 'target' }] }] },
+        { cost: 3, target: 'friendlyUnit', effects: [buff(1, 0, 'target'), { t: 'act', to: 'target' }] },
+        { cost: 3, target: 'friendlyUnit', effects: [buff(1, 1, 'target'), { t: 'act', to: 'target' }] }] },
       { lvl: 3, type: 'summonBuff', name: 'Formazione Serrata', icon: '🛡️', ranks: [
         { atk: 0, hp: 1 }, { atk: 0, hp: 2 }, { atk: 1, hp: 2 }] },
       { lvl: 6, type: 'battleStart', name: 'Rinforzi', icon: '🏰', ranks: [

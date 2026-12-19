@@ -19,13 +19,17 @@ const Engine = (() => {
 
   function rnd(n) { return Math.floor(Math.random() * n); }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  /* Ordine del mazzo meno casuale: le carte arrivano più o meno in ordine di clessidra
-     (prima le rapide, poi le forti), con un po' di varietà. Così una partita non si decide
-     perché le carte buone escono troppo presto o troppo tardi, ma da come le giochi. */
+  /* Mazzo mescolato a caso: tutte le carte possono arrivare in qualsiasi momento.
+     Unica garanzia: tra le prime 3 carte ce n'è almeno una pronta subito o quasi (clessidra 0-1),
+     così nessuno resta a guardare nei primi turni. */
   function curveOrder(cards) {
-    const keyed = shuffle(cards).map(x => ({ x, k: (getCard(x.id).wait || 0) + Math.random() * 2.2 }));
-    keyed.sort((a, b) => b.k - a.k);   // si pesca dalla fine: in fondo all'array le carte più rapide
-    return keyed.map(o => o.x);
+    const deck = shuffle(cards);
+    const top = deck.slice(-3);   // si pesca dalla fine
+    if (deck.length > 3 && !top.some(x => (getCard(x.id).wait || 0) <= 1)) {
+      const j = deck.slice(0, -3).findIndex(x => (getCard(x.id).wait || 0) <= 1);
+      if (j !== -1) { const k = deck.length - 1; [deck[j], deck[k]] = [deck[k], deck[j]]; }
+    }
+    return deck;
   }
   function has(u, k) { return u.kw.indexOf(k) !== -1; }
   const dir = pi => pi === 0 ? 1 : -1;
@@ -54,7 +58,7 @@ const Engine = (() => {
     };
     for (let i = 0; i < 3; i++) draw(G, 0);
     for (let i = 0; i < 3; i++) draw(G, 1);
-    G.players[1].cd = 2;   // chi gioca per secondo vede già le mosse dell'avversario: il suo potere parte dal secondo turno
+    G.players[0].cd = 2;   // chi inizia ha già il vantaggio della prima mossa: il suo potere parte dal secondo turno
     for (let pi = 0; pi < 2; pi++) {
       const k = G.players[pi].kit;
       if (k.battleStart.length) runEffects(G, k.battleStart, { pi, self: null });

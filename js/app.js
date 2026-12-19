@@ -739,7 +739,7 @@ const App = (() => {
       <ul>
         <li>All'inizio del turno peschi una carta, finché il mazzo non finisce. Ogni carta ha una <b>clessidra ⌛</b>: il numero di turni che deve passare in mano prima di poterla giocare. Le carte deboli si giocano subito, le più forti richiedono più turni. Quando la clessidra arriva a zero la carta si illumina (✦) e puoi giocare tutte le carte pronte che vuoi, finché hai caselle libere.</li>
         <li><b>Incantesimi</b>: carte senza razza che si mettono in qualsiasi mazzo. Hanno anche loro la clessidra; quando sono pronte le clicchi (o le trascini) sul bersaglio, per esempio la Freccia del Cacciatore fa 4 danni a una creatura o all'eroe nemico. Si usano una volta sola.</li>
-        <li><b>Meno fortuna</b>: il mazzo viene mescolato in modo che le carte arrivino più o meno in ordine di clessidra, prima le rapide e poi le forti. Accanto al mazzo vedi sempre la <b>prossima carta</b> che pescherai, così puoi pianificare.</li>
+        <li>Il mazzo è mescolato a caso: qualsiasi carta può arrivare in qualsiasi momento. Tra le prime carte ce n'è sempre almeno una che si gioca subito. Accanto al mazzo vedi la <b>prossima carta</b> che pescherai, così puoi pianificare.</li>
         <li>Anche i poteri dell'eroe hanno una clessidra: dopo l'uso si ricaricano in qualche turno. L'abilità suprema è pronta dopo alcuni turni e si usa una sola volta per battaglia.</li>
         <li><b>Trascina</b> (o clicca) le carte nelle <b>3 caselle vicine al tuo eroe</b> e usa il <b>potere</b> del tuo eroe. Dal livello 9 l'eroe ha anche un'<b>abilità suprema</b>, usabile una volta per battaglia.</li>
         <li>Premi <b>Fine turno</b>: tutte le tue creature <b>avanzano e attaccano da sole</b>, partendo dalla più avanzata.</li>
