@@ -835,3 +835,5 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .unit .u-stars { bottom: auto; top: 2px; left: 0; right: 0; }
 .unit .u-ring { bottom: 10%; }
 .unit .u-sprite { bottom: 14%; }
+.battle.has-bg .battle-top, .battle.has-bg .hero-name, .battle.has-bg .hero-class { text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .8); }
+.battle.has-bg .top-help { color: #e9e4d6; }

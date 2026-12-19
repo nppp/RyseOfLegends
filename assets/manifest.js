@@ -3,5 +3,7 @@ window.ART = {
  "cards": {},
  "units": {},
  "heroes": {},
- "maps": {}
+ "maps": {
+  "battle-m0": "battle-m0.jpg"
+ }
 };
