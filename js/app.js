@@ -23,6 +23,7 @@ const App = (() => {
     const init = { menu: initMenu, choose: initChoose, hub: initHub, fortress: initFortress, camp: initCamp, boat: initBoat,
       training: initTraining, campaign: initCampaign, hotseat: initHotseat, rules: initRules }[name];
     if (init) init();
+    if (typeof Music !== 'undefined') { Music.scene(name === 'battle' ? 'battle' : 'forest'); if (name === 'battle') $('battle-music').innerHTML = Music.button(); }
   }
   function overlay(html, cls) { $('overlay-box').className = 'overlay-box ' + (cls || ''); $('overlay-box').innerHTML = html; $('overlay').classList.add('show'); }
   function closeOverlay() { $('overlay').classList.remove('show'); }
@@ -44,6 +45,7 @@ const App = (() => {
       ${back ? `<button class="btn small" data-go="${back}">← ${back === 'hub' ? 'Foresta' : 'Indietro'}</button>` : `<button class="btn small" data-go="menu">☰ Menu</button>`}
       <h2>${title}</h2>
       <div class="hud-right">
+        ${Music.button()}
         <span class="hud-coins" title="Dobloni">🪙 <b>${s.coins}</b></span>
         <button class="hud-hero" data-go="fortress" title="Apri il Fortino">
           <span class="hh-portrait" style="--cc:${FACTIONS[s.hero].color}">${R.heroArt(s.hero, H.portrait)}</span>
@@ -82,7 +84,7 @@ const App = (() => {
     if (has) $('m-continue').onclick = () => show('hub');
     $('m-new').onclick = () => has ? confirm('Iniziare una nuova avventura?', () => show('choose'), 'Perderai eroe, carte, monete e progressi della campagna.') : show('choose');
     $('m-rules').onclick = () => { st.rulesBack = 'menu'; show('rules'); };
-    $('menu-version').textContent = 'Versione ' + GAME_VERSION;
+    $('menu-version').innerHTML = 'Versione ' + GAME_VERSION + ' ' + Music.button();
     if (has) {
       const L = Save.levelInfo();
       $('menu-stats').innerHTML = `<span>${HEROES[s.hero].portrait} <b>${HEROES[s.hero].name}</b> · livello ${L.level}</span><span>🪙 <b>${s.coins}</b></span>

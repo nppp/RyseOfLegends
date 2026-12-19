@@ -1007,3 +1007,8 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .menu-version { margin-top: 18px; font: 600 13px Inter, sans-serif; letter-spacing: .08em; color: rgba(243, 217, 139, .65); text-align: center; }
 .unit.ally .u-sprite .unit-img.face-left { transform: scaleX(-1); }
 .unit.enemy .u-sprite .unit-img.face-left { transform: none; }
+/* pulsante della musica */
+.music-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(243, 217, 139, .45); background: rgba(20, 14, 6, .55); color: #fff; font-size: 17px; cursor: pointer; display: inline-grid; place-items: center; vertical-align: middle; }
+.music-btn:hover { background: rgba(243, 217, 139, .2); }
+.menu-version .music-btn { width: 28px; height: 28px; font-size: 14px; margin-left: 8px; }
+#battle-music .music-btn { margin-left: 8px; width: 32px; height: 32px; }
