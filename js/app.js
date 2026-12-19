@@ -55,20 +55,20 @@ const App = (() => {
   /* ---------- tooltip delle carte fuori dalla battaglia ---------- */
   function hideTip() { const t = $('tooltip'); if (t) t.classList.remove('show'); }
   function bindTips() {
-    document.addEventListener('mousemove', (e) => {
-      if (st.current === 'battle' || $('screen-battle').classList.contains('active')) return;
-      const el = e.target.closest('[data-card][data-lvl]');
-      const t = $('tooltip');
-      if (!el) return hideTip();
-      const key = el.dataset.card + el.dataset.lvl;
-      if (t.dataset.key !== key) { t.innerHTML = R.tipCard(el.dataset.card, +el.dataset.lvl); t.dataset.key = key; }
-      t.classList.add('show');
-      const w = t.offsetWidth, h = t.offsetHeight;
-      let x = e.clientX + 18, y = e.clientY + 14;
-      if (x + w > innerWidth - 8) x = e.clientX - w - 18;
-      if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - h - 8);
-      t.style.left = x + 'px'; t.style.top = y + 'px';
+    // fuori dalla battaglia: tieni premuto (o tasto destro) su una carta per l'anteprima grande
+    let t = null, xy = null, opened = false;
+    const target = e => !$('screen-battle').classList.contains('active') && e.target.closest('[data-card][data-lvl]');
+    document.addEventListener('pointerdown', (e) => {
+      const el = target(e); if (!el) return;
+      xy = [e.clientX, e.clientY];
+      clearTimeout(t);
+      t = setTimeout(() => { R.peek(R.preview(el.dataset.card, +el.dataset.lvl)); opened = true; }, 450);
     });
+    document.addEventListener('pointermove', (e) => { if (xy && Math.hypot(e.clientX - xy[0], e.clientY - xy[1]) > 8) { clearTimeout(t); xy = null; } });
+    document.addEventListener('pointerup', () => { clearTimeout(t); xy = null; });
+    document.addEventListener('click', (e) => { if (opened) { e.stopPropagation(); e.preventDefault(); opened = false; } }, true);
+    document.addEventListener('contextmenu', (e) => { const el = target(e); if (!el) return; e.preventDefault(); R.peek(R.preview(el.dataset.card, +el.dataset.lvl)); });
+    $('peek').addEventListener('click', () => R.unpeek());
   }
 
   /* ================= MENU ================= */
@@ -120,7 +120,7 @@ const App = (() => {
         <li>🎯 <b>Campo d'Allenamento</b>: duelli singoli per esperienza e qualche moneta.</li>
         <li>⚔️ <b>Verso la Campagna</b>: la mappa delle sfide, con monete e una carta speciale per ogni vittoria.</li>
       </ul>
-      <p class="hint">Hai già un mazzo iniziale di 16 creature e 150 dobloni.</p>
+      <p class="hint">Hai già un mazzo iniziale di 10 creature e 150 dobloni. Il mazzo crescerà con la campagna.</p>
       <div class="row-btns"><button class="btn primary" id="w-ok">Iniziamo!</button></div></div>`);
     $('w-ok').onclick = closeOverlay;
   }
@@ -128,7 +128,13 @@ const App = (() => {
   /* ================= FORESTA ================= */
   function initHub() {
     hud('hud-hub', 'La Foresta di Brumafonda');
-    if (!$('hub-map').firstChild) $('hub-map').innerHTML = Maps.hub();
+    const img = R.mapImage('forest');
+    if (!$('hub-map').firstChild) {
+      $('hub-map').innerHTML = img
+        ? `<div class="map-photo"><div class="mp-blur" style="background-image:url('${img}')"></div><div class="mp-frame"><div class="mp-bg" style="background-image:url('${img}')"></div>
+            ${Object.keys(Maps.HUB_SPOTS).map(k => { const p = Maps.HUB_SPOTS[k]; return `<button class="hub-spot spot" data-place="${k}" style="left:${p.x}%;top:${p.y}%">${p.label}</button>`; }).join('')}</div></div>`
+        : Maps.hub();
+    }
     $('hub-map').querySelectorAll('.spot').forEach(g => g.onclick = () => show(g.dataset.place));
   }
 
@@ -244,50 +250,65 @@ const App = (() => {
     $('evo-boat').onclick = () => { closeOverlay(); st.boatTab = 'combine'; show('boat'); };
   }
 
-  /* ---- mazzo ---- */
+  /* ---- mazzo (libro: a sinistra il mazzo attuale, a destra le carte possedute) ---- */
+  function deckPower(deck) { return deck.reduce((a, x) => { const t = cardStats(x.id, x.lvl); return a + (t.atk + t.hp) * 10 + getCard(x.id).cost * 5; }, 0); }
   function renderDeck() {
     if (!st.deckDraft) st.deckDraft = Save.getDeck();
-    const draft = st.deckDraft;
+    if (st.deckRar == null) st.deckRar = 'all';
+    if (st.deckPage == null) st.deckPage = 0;
+    const draft = st.deckDraft, mx = Save.deckMax();
     const inDraft = (id, lvl) => draft.filter(x => x.id === id && x.lvl === lvl).length;
-    const inv = Save.inventoryList().filter(x => st.deckFac === 'all' || getCard(x.id).faction === st.deckFac)
-      .sort((a, b) => getCard(a.id).cost - getCard(b.id).cost || b.lvl - a.lvl || getCard(a.id).name.localeCompare(getCard(b.id).name));
-    const rows = draft.slice().sort((a, b) => getCard(a.id).cost - getCard(b.id).cost || getCard(a.id).name.localeCompare(getCard(b.id).name));
     const grouped = [];
-    rows.forEach(x => { const g = grouped.find(y => y.id === x.id && y.lvl === x.lvl); if (g) g.n++; else grouped.push({ id: x.id, lvl: x.lvl, n: 1 }); });
+    draft.slice().sort((a, b) => getCard(a.id).cost - getCard(b.id).cost || getCard(a.id).name.localeCompare(getCard(b.id).name) || b.lvl - a.lvl)
+      .forEach(x => { const g = grouped.find(y => y.id === x.id && y.lvl === x.lvl); if (g) g.n++; else grouped.push({ id: x.id, lvl: x.lvl, n: 1 }); });
+    const inv = Save.inventoryList()
+      .filter(x => st.deckFac === 'all' || getCard(x.id).faction === st.deckFac)
+      .filter(x => st.deckRar === 'all' || getCard(x.id).rarity === st.deckRar)
+      .sort((a, b) => RARITY_ORDER.indexOf(getCard(a.id).rarity) - RARITY_ORDER.indexOf(getCard(b.id).rarity) || getCard(a.id).cost - getCard(b.id).cost || b.lvl - a.lvl || getCard(a.id).name.localeCompare(getCard(b.id).name));
+    const PER = 12, pages = Math.max(1, Math.ceil(inv.length / PER));
+    st.deckPage = Math.min(st.deckPage, pages - 1);
+    const pageItems = inv.slice(st.deckPage * PER, st.deckPage * PER + PER);
     const curve = Array(9).fill(0); draft.forEach(x => curve[Math.min(8, getCard(x.id).cost)]++);
-    const mx = Math.max(1, ...curve);
+    const cmax = Math.max(1, ...curve);
     const v = Save.validDeck(draft);
     const saved = JSON.stringify(Save.load().deck) === JSON.stringify(draft);
+    const facCount = f => Save.inventoryList().filter(x => f === 'all' || getCard(x.id).faction === f).reduce((a, x) => a + x.n, 0);
     $('camp-body').innerHTML = `
-      <div class="deck-layout">
-        <div class="deck-collection">
-          <p class="hint">Il tuo inventario. Clicca una carta per aggiungerla al mazzo (da ${DECK_MIN} a ${DECK_MAX} carte, le Uniche una sola volta). Puoi mescolare tutte le fazioni.</p>
-          ${facFilter(st.deckFac, 'df')}
-          <div class="card-grid">${inv.map(x => {
-            const free = x.n - inDraft(x.id, x.lvl);
-            return `<div class="inv-item ${free ? '' : 'used'}" data-add="${x.id}@${x.lvl}">${R.card(x.id, x.lvl, { extraClass: 'coll', count: `${free} disponibil${free === 1 ? 'e' : 'i'} su ${x.n}` })}</div>`;
-          }).join('') || '<p class="hint">Nessuna creatura di questa fazione.</p>'}</div>
-        </div>
-        <aside class="deck-list">
-          <div class="deck-head"><h3>Il mio mazzo</h3><span id="deck-count" class="${v.ok ? 'ok' : 'err'}">${draft.length}/${DECK_MAX}</span></div>
-          <div class="curve">${curve.map((n, i) => `<div class="bar"><div style="height:${n / mx * 100}%"></div><span>${i === 8 ? '8+' : i}</span></div>`).join('')}</div>
-          <div class="deck-cards">${grouped.map(g => {
-            const c = getCard(g.id);
-            return `<div class="deck-row rar-${c.rarity}" data-remove="${g.id}@${g.lvl}" data-card="${g.id}" data-lvl="${g.lvl}" style="--fc:${FACTIONS[c.faction].color}">
-              <span class="dr-cost">${c.cost}</span><span class="dr-art">${c.art}</span><span class="dr-name">${R.esc(c.name)}</span>${R.stars(g.lvl, c.rarity)}<span class="dr-n">×${g.n}</span></div>`;
-          }).join('') || '<p class="hint">Il mazzo è vuoto.</p>'}</div>
-          <div class="deck-actions">
-            <button class="btn small" id="deck-auto">✨ Automatico</button>
-            <button class="btn small" id="deck-clear">Svuota</button>
-            <button class="btn small primary" id="deck-save" ${saved ? 'disabled' : ''}>${saved ? '✔ Salvato' : 'Salva'}</button>
-          </div>
-          <p class="deck-msg ${v.ok ? 'ok' : 'err'}">${v.ok ? (saved ? 'Mazzo pronto per la battaglia.' : 'Mazzo valido: ricordati di salvare.') : v.msg}</p>
+      <div class="deckbook">
+        <aside class="db-side">
+          <div class="db-box"><small>Carte nel mazzo</small><b class="${v.ok ? 'ok' : 'err'}">${draft.length}/${mx}</b><small>Minimo: ${DECK_MIN}</small></div>
+          <div class="db-box"><small>Potenza</small><b>${deckPower(draft)}</b></div>
+          <div class="db-curve">${curve.map((n, i) => `<div class="bar"><div style="height:${n / cmax * 100}%"></div><span>${i === 8 ? '8+' : i}</span></div>`).join('')}</div>
+          <button class="btn small primary" id="deck-auto">✨ Auto</button>
+          <button class="btn small" id="deck-clear">Svuota</button>
+          <button class="btn small ${saved ? '' : 'primary'}" id="deck-save" ${saved ? 'disabled' : ''}>${saved ? '✔ Salvato' : '💾 Salva'}</button>
+          <p class="deck-msg ${v.ok ? 'ok' : 'err'}">${v.ok ? (saved ? 'Mazzo pronto.' : 'Ricordati di salvare.') : v.msg}</p>
+          <p class="db-note">Ogni sfida della campagna superata aggiunge un posto nel mazzo, fino a ${DECK_CAP}.</p>
         </aside>
+        <div class="db-book">
+          <div class="db-page db-left">
+            <div class="db-title">Mazzo attuale <small>clicca una carta per toglierla</small></div>
+            <div class="db-grid">${grouped.map(g => `<div class="db-card" data-remove="${g.id}@${g.lvl}">${R.card(g.id, g.lvl, { extraClass: 'coll' })}<span>${g.n} ×</span></div>`).join('') || '<p class="db-empty">Il mazzo è vuoto: scegli le carte dalla pagina a destra.</p>'}</div>
+          </div>
+          <div class="db-page db-right">
+            <div class="db-title">Le mie carte
+              <span class="db-rank">Rarità: ${['all'].concat(RARITY_ORDER).map(r => `<button data-rar="${r}" class="${st.deckRar === r ? 'on' : ''}" title="${r === 'all' ? 'Tutte' : RARITIES[r].name}" style="--rc:${r === 'all' ? '#f4ead2' : RARITIES[r].color}"></button>`).join('')}</span>
+              <span class="db-pager"><button data-pg="-1" ${st.deckPage ? '' : 'disabled'}>◀</button>${st.deckPage + 1}/${pages}<button data-pg="1" ${st.deckPage < pages - 1 ? '' : 'disabled'}>▶</button></span>
+            </div>
+            <div class="db-grid">${pageItems.map(x => {
+              const free = x.n - inDraft(x.id, x.lvl);
+              return `<div class="db-card ${free ? '' : 'used'}" data-add="${x.id}@${x.lvl}">${R.card(x.id, x.lvl, { extraClass: 'coll' })}<span>${free} / ${x.n}</span></div>`;
+            }).join('') || '<p class="db-empty">Nessuna carta con questi filtri.</p>'}</div>
+          </div>
+          <div class="db-tabs">${['all'].concat(FACTION_ORDER).map(f => `<button data-df="${f}" class="${st.deckFac === f ? 'on' : ''}" title="${f === 'all' ? 'Tutte le razze' : FACTIONS[f].name} (${facCount(f)})" style="--fc:${f === 'all' ? '#8a6a2e' : FACTIONS[f].color}">${f === 'all' ? '★' : FACTIONS[f].icon}</button>`).join('')}</div>
+        </div>
       </div>`;
-    $('camp-body').querySelectorAll('[data-df]').forEach(b => b.onclick = () => { st.deckFac = b.dataset.df; renderDeck(); });
+    $('camp-body').querySelectorAll('[data-df]').forEach(b => b.onclick = () => { st.deckFac = b.dataset.df; st.deckPage = 0; renderDeck(); });
+    $('camp-body').querySelectorAll('[data-rar]').forEach(b => b.onclick = () => { st.deckRar = b.dataset.rar; st.deckPage = 0; renderDeck(); });
+    $('camp-body').querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { st.deckPage += +b.dataset.pg; renderDeck(); });
     $('camp-body').querySelectorAll('[data-add]').forEach(el => el.onclick = () => {
       const [id, l] = el.dataset.add.split('@'), lvl = +l, c = getCard(id);
-      if (draft.length >= DECK_MAX) return toast(`Il mazzo può avere al massimo ${DECK_MAX} carte.`, true);
+      if (draft.length >= mx) return toast(`Per ora il mazzo può avere al massimo ${mx} carte. Supera sfide della campagna per aumentarlo.`, true);
       if (inDraft(id, lvl) >= Save.owned(id, lvl)) return toast('Hai già inserito tutte le copie che possiedi.', true);
       if (c.rarity === 'unique' && draft.some(x => x.id === id)) return toast(`${c.name} è Unica: una sola copia per mazzo.`, true);
       draft.push({ id, lvl }); renderDeck();
@@ -296,7 +317,7 @@ const App = (() => {
       const [id, l] = el.dataset.remove.split('@');
       const i = draft.findIndex(x => x.id === id && x.lvl === +l); if (i >= 0) draft.splice(i, 1); renderDeck();
     });
-    $('deck-auto').onclick = () => { st.deckDraft = Save.autoDeck(16); renderDeck(); };
+    $('deck-auto').onclick = () => { st.deckDraft = Save.autoDeck(); renderDeck(); };
     $('deck-clear').onclick = () => { st.deckDraft = []; renderDeck(); };
     $('deck-save').onclick = () => {
       const r = Save.validDeck(draft);
@@ -424,7 +445,7 @@ const App = (() => {
         const lv = Math.max(1, Math.min(10, L.level + T.lvOff));
         return `<div class="train-card">
           <div class="tc-icon">${T.icon}</div><div class="tc-name">${T.name}</div><p>${T.desc}</p>
-          <ul><li>Difficoltà: <b>${DIFF[T.diff]}</b></li><li>Eroe avversario: livello <b>${lv}</b></li><li>Mazzo avversario: ${T.size} carte</li></ul>
+          <ul><li>Difficoltà: <b>${DIFF[T.diff]}</b></li><li>Eroe avversario: livello <b>${lv}</b></li><li>Mazzo avversario: ${Math.max(DECK_MIN, Math.min(DECK_CAP, Save.deckMax() + T.sizeOff))} carte (il tuo: ${Save.getDeck().length})</li></ul>
           <div class="tc-rew">Vittoria: <b>⭐ ${T.xp} esperienza</b> · ${coin(T.coins)}</div>
           <button class="btn primary" data-train="${i}">Combatti</button></div>`;
       }).join('')}</div>`;
@@ -439,7 +460,8 @@ const App = (() => {
     Battle.start({
       mode: 'training',
       p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
-      p1: { name: names[fac], hero: fac, level: lv, deck: Save.enemyDeck([fac], T.size, T.maxR, T.lv), isAI: true, difficulty: T.diff },
+      p1: { name: names[fac], hero: fac, level: lv, deck: Save.enemyDeck([fac], Math.max(DECK_MIN, Math.min(DECK_CAP, Save.deckMax() + T.sizeOff)), T.maxR, T.lv), isAI: true, difficulty: T.diff },
+      rows: (s.campaign.m0 || 0) >= 10 ? 4 : 2,
     }, (res) => {
       const out = Save.trainingResult(i, res.winner === 0);
       rewardScreen(out, { again: () => startTraining(i), back: () => show('training'), extra: out.bonus ? '<p class="gold">🎁 Premio fedeltà: 5 vittorie raggiunte!</p>' : '' });
@@ -452,7 +474,14 @@ const App = (() => {
     st.deckDraft = null;
     const s = Save.load(), map = MAPS[st.mapIdx], prog = s.campaign[map.id] || 0;
     if (st.selStage == null) st.selStage = Math.min(prog, 9);
-    $('campaign-map').innerHTML = Maps.campaign(st.mapIdx, prog);
+    const img = R.mapImage(map.id);
+    if (img) {
+      const masks = map.stages.filter((x, i) => i <= prog).map(x => `radial-gradient(circle at ${x.x / 10}% ${x.y / 6.4}%, #000 ${x === map.stages[prog] ? 9 : 8}%, transparent ${x === map.stages[prog] ? 12 : 11}%)`).join(',');
+      $('campaign-map').innerHTML = `<div class="map-photo camp-photo"><div class="mp-frame">
+        <div class="mp-bg gray" style="background-image:url('${img}')"></div>
+        <div class="mp-bg color" style="background-image:url('${img}');-webkit-mask-image:${masks};mask-image:${masks}"></div>
+        ${Maps.campaignNodesOnly(st.mapIdx, prog)}</div></div>`;
+    } else $('campaign-map').innerHTML = Maps.campaign(st.mapIdx, prog);
     $('campaign-map').querySelectorAll('.node').forEach(n => n.onclick = () => { st.selStage = +n.dataset.stage; renderStagePanel(); markSel(); });
     markSel();
     renderStagePanel();
@@ -469,7 +498,8 @@ const App = (() => {
       <div class="cs-stage ${locked ? 'locked' : ''}">
         <div class="cs-head"><span class="cs-portrait" style="--cc:${FACTIONS[S.hero].color}">${S.boss ? '😈' : H.portrait}</span>
           <div><small>Sfida ${i + 1}${S.boss ? ' · BOSS' : ''}</small><b>${S.name}</b><span>${R.esc(S.enemy)} · ${FACTIONS[S.hero].icon} eroe ${FACTIONS[S.hero].name} liv. ${S.level}</span></div></div>
-        <ul><li>Mazzo nemico: <b>${S.size}</b> carte · fazioni ${S.factions.map(f => FACTIONS[f].icon).join(' ')}</li>
+        <ul><li>Mazzo nemico: <b>${S.size}</b> carte · il tuo: <b>${Save.getDeck().length}</b> (max ${Save.deckMax()})</li>
+          <li>Fazioni nemiche: ${S.factions.map(f => FACTIONS[f].icon + ' ' + FACTIONS[f].name).join(', ')} · campo a ${map.rows || 2} righe</li>
           <li>Salute nemica: <b>${heroHp(S.level) + (S.hpBonus || 0)}</b></li></ul>
         ${locked ? '<div class="cs-lock">🔒 Supera le sfide precedenti per sbloccarla.</div>' : ''}
         <div class="cs-rew"><b>${done ? 'Rigiocandola' : 'Ricompensa'}:</b> ${coin(stageRewardCoins(i, !done))} · ⭐ ${stageRewardXp(i, !done)} esperienza</div>
@@ -487,6 +517,7 @@ const App = (() => {
       p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
       p1: { name: S.enemy, hero: S.hero, level: S.level, portrait: S.boss ? '😈' : null, deck: Save.enemyDeck(S.factions, S.size, S.maxR, S.lv), isAI: true,
         difficulty: i < 2 ? 'easy' : i < 6 ? 'normal' : 'hard', hpBonus: S.hpBonus || 0 },
+      rows: map.rows || 2,
     }, (res) => {
       const out = Save.campaignResult(st.mapIdx, i, res.winner === 0);
       const next = out.won && i + 1 < 10 ? () => { st.selStage = i + 1; startCampaign(i + 1); } : null;
@@ -533,11 +564,12 @@ const App = (() => {
     $('hs-start').onclick = startHotseat;
   }
   function startHotseat() {
-    const deck = f => Save.enemyDeck([f], 16, 'unique', [.6, .3, .1]);
+    const deck = f => Save.enemyDeck([f], 15, 'unique', [.6, .3, .1]);
     Battle.start({
       mode: 'hotseat',
       p0: { name: 'Giocatore 1', hero: st.hs[0], level: 5, deck: deck(st.hs[0]) },
       p1: { name: 'Giocatore 2', hero: st.hs[1], level: 5, deck: deck(st.hs[1]) },
+      rows: 2,
     }, (res) => {
       const w = res.winner;
       overlay(`<div class="result win"><div class="result-icon">🏆</div>
@@ -557,22 +589,24 @@ const App = (() => {
       <h3>🎯 Obiettivo</h3><p>Porta a zero la salute dell'eroe avversario.</p>
       <h3>🔄 Il turno</h3>
       <ul>
-        <li>All'inizio del turno guadagni un cristallo di <b>mana</b> (massimo 10), recuperi tutto il mana e peschi una carta.</li>
-        <li>Spendi il mana per schierare <b>creature</b> o per usare il <b>potere</b> del tuo eroe (una volta per turno). Dal livello 9 l'eroe ha anche un'<b>abilità suprema</b>, usabile una volta per battaglia.</li>
-        <li>Ogni creatura pronta può fare <b>una azione</b>: attaccare oppure spostarsi in una casella vicina. Le creature appena schierate aspettano un turno (💤), a meno che abbiano <b>Rapido</b>.</li>
+        <li>All'inizio del turno guadagni un cristallo di <b>mana</b> (massimo 10), recuperi tutto il mana e peschi una carta, finché il mazzo non finisce.</li>
+        <li><b>Trascina</b> (o clicca) le carte nelle <b>3 caselle vicine al tuo eroe</b> e usa il <b>potere</b> del tuo eroe. Dal livello 9 l'eroe ha anche un'<b>abilità suprema</b>, usabile una volta per battaglia.</li>
+        <li>Premi <b>Fine turno</b>: tutte le tue creature <b>avanzano e attaccano da sole</b>, partendo dalla più avanzata.</li>
       </ul>
       <h3>🗺️ Il campo di battaglia</h3>
       <ul>
-        <li>Il campo ha <b>4 corsie</b>. I tuoi alleati stanno a <b>sinistra</b>, i nemici a <b>destra</b>, con 3 caselle per corsia su ogni lato.</li>
-        <li>Una creatura da mischia attacca solo se è la <b>più avanzata della sua corsia</b>, e colpisce la creatura nemica più avanzata nella sua corsia o in quelle accanto. Se lì non ci sono nemici, colpisce <b>l'eroe</b>.</li>
-        <li>Chi viene attaccato in mischia <b>contrattacca</b>. Gli attacchi a <b>Distanza</b> non subiscono contrattacco.</li>
+        <li>Ogni riga ha <b>10 caselle</b>: le prime 5 sono la tua metà campo, le altre 5 quella del nemico. La prima campagna si gioca su <b>2 righe</b>; più avanti il campo si allarga a 4.</li>
+        <li>I fanti avanzano di <b>2 caselle</b> per turno, la cavalleria e le creature <b>Rapide</b> di <b>3</b>. Chi è bloccato da un alleato prova a passare nella riga accanto.</li>
+        <li>Una creatura si ferma appena ha un nemico a tiro: da vicino (mischia, gittata 1) oppure fino a <b>4 caselle</b> per chi attacca a <b>Distanza</b> (5 per catapulte e macchine d'assedio).</li>
+        <li>Chi arriva in fondo alla riga colpisce l'<b>eroe nemico</b>. In mischia il bersaglio <b>contrattacca</b>, da lontano no.</li>
+        <li><b>Le carte non tornano</b>: il mazzo si esaurisce e le creature morte sono perse per tutta la battaglia, per te e per il nemico. Se entrambi restano senza forze, vince chi ha più salute.</li>
       </ul>
       <h3>⭐ Livelli e rarità delle carte</h3>
       <ul>
         <li>Ogni creatura ha <b>3 livelli</b> (★, ★★, ★★★). A ogni livello migliorano attacco e salute, e spesso anche gli effetti o le parole chiave.</li>
         <li>Al <b>Mercato sul Fiume</b> 3 copie uguali dello stesso livello diventano 1 copia del livello successivo.</li>
         <li>Il colore delle stelle indica la rarità: <span style="color:${RARITIES.common.color}">★ Comune</span>, <span style="color:${RARITIES.normal.color}">★ Normale</span>, <span style="color:${RARITIES.rare.color}">★ Rara</span>, <span style="color:${RARITIES.unique.color}">★ Unica</span>. Le carte Uniche possono stare nel mazzo una sola volta.</li>
-        <li>Il mazzo ha da <b>${DECK_MIN} a ${DECK_MAX} carte</b>, di qualsiasi fazione.</li>
+        <li>Il mazzo parte da <b>${DECK_MIN} carte</b> e ogni sfida della campagna superata aggiunge un posto, fino a <b>${DECK_CAP}</b>. Anche i nemici portano mazzi sempre più grandi.</li>
       </ul>
       <h3>🏕️ La foresta</h3>
       <ul>
@@ -585,8 +619,8 @@ const App = (() => {
       <h3>✨ Parole chiave</h3><ul>${kw}</ul>
       <h3>🏰 Fazioni ed eroi</h3><ul>${fac}</ul>
       <h3>🖱️ Comandi</h3>
-      <ul><li>Clicca una carta in mano, poi una casella libera. Clicca una tua creatura pronta (alone verde), poi un bersaglio rosso.</li>
-        <li>Passa il mouse su creature, carte, eroi e poteri per leggere che cosa fanno. Tasto destro o <kbd>Esc</kbd> annulla, <kbd>E</kbd> termina il turno.</li></ul>`;
+      <ul><li>Trascina una carta dalla mano a una casella verde, oppure cliccala e poi clicca la casella.</li>
+        <li>Passa il mouse su creature, carte, eroi e poteri per leggere che cosa fanno. Il pulsante ⏩ accelera le animazioni. <kbd>E</kbd> termina il turno.</li></ul>`;
   }
 
   /* ================= AVVIO ================= */

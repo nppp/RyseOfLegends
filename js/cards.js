@@ -6,15 +6,34 @@
    ========================================================== */
 
 const KEYWORDS = {
-  rapido:   { name: 'Rapido',   icon: '⚡', desc: 'Può agire subito, nel turno in cui viene schierata.' },
-  distanza: { name: 'Distanza', icon: '🏹', desc: 'Attacca da qualsiasi posizione e colpisce qualsiasi creatura nemica, senza subire contrattacco.' },
-  volare:   { name: 'Volare',   icon: '☁️', desc: 'Vola sopra le difese: può attaccare qualsiasi creatura o l\'eroe nemico, da qualsiasi posizione.' },
+  rapido:   { name: 'Rapido',   icon: '⚡', desc: 'Avanza di 3 caselle per turno invece di 2 (come la cavalleria).' },
+  distanza: { name: 'Distanza', icon: '🏹', desc: 'Si ferma appena un nemico è a tiro (4 caselle) e lo colpisce da lontano, senza subire contrattacco.' },
+  volare:   { name: 'Volare',   icon: '☁️', desc: 'Vola sopra le altre creature: quando avanza non viene bloccata.' },
   scudo:    { name: 'Scudo',    icon: '🔰', desc: 'Il primo danno subito viene annullato.' },
   vampiro:  { name: 'Vampiro',  icon: '🩸', desc: 'I danni che infligge curano il tuo eroe.' },
   veleno:   { name: 'Veleno',   icon: '☠️', desc: 'Distrugge qualsiasi creatura a cui infligge danni.' },
-  furia:    { name: 'Furia',    icon: '💢', desc: 'Può attaccare due volte per turno.' },
+  furia:    { name: 'Furia',    icon: '💢', desc: 'Attacca due volte nel suo turno.' },
   rigenera: { name: 'Rigenera', icon: '💚', desc: 'All\'inizio del tuo turno recupera 2 salute.' },
-  muro:     { name: 'Muro',     icon: '🧱', desc: 'Non può attaccare (ma contrattacca).' },
+  muro:     { name: 'Muro',     icon: '🧱', desc: 'Non si muove: resta dove la schieri e colpisce solo chi arriva a tiro.' },
+  vigilanza:{ name: 'Vigilanza',icon: '👁️', desc: 'Attacca anche i nemici accanto a sé (dietro o nelle righe vicine), preferendoli.' },
+  rianima:  { name: 'Rianima',  icon: '⚱️', desc: 'La prima volta che muore torna in vita con un terzo della sua salute.' },
+  armatura: { name: 'Armatura', icon: '🛡️', desc: 'Ogni danno che subisce viene ridotto di N.', valued: true },
+  eroico:   { name: 'Eroico',   icon: '🎖️', desc: 'Ogni volta che attacca, il suo attacco aumenta di N per il resto della battaglia.', valued: true },
+  cura:     { name: 'Cura',     icon: '✚',  desc: 'All\'inizio del tuo turno cura N salute alla tua creatura più ferita.', valued: true },
+};
+/* abilità con valore (Armatura N, Eroico N, Cura N) e parole chiave extra in stile Rise of Mythos */
+const EXTRA_ABILITIES = {
+  hu_guardia: { ab: { armatura: 1 }, kw: ['vigilanza'] }, hu_paladino: { ab: { armatura: 1 } }, hu_re: { ab: { armatura: 2 } },
+  hu_fante: { kw: ['vigilanza'] }, hu_cavaliere: { ab: { eroico: 1 } }, hu_cavalleria: { ab: { eroico: 1 } }, hu_maestro: { ab: { eroico: 1 } },
+  hu_frate: { ab: { cura: 1 } }, hu_sacerdotessa: { ab: { cura: 2 } }, hu_scudiero: { ab: { armatura: 1 } },
+  el_druida: { ab: { cura: 1 } }, el_ent: { ab: { armatura: 1 }, kw: ['vigilanza'] }, el_danzatrice: { ab: { eroico: 1 } }, el_unicorno: { ab: { cura: 1 } },
+  un_scheletro: { kw: ['rianima'] }, un_mummia: { ab: { armatura: 1 }, kw: ['rianima'] },
+  un_abominio: { kw: ['rianima'] }, un_drago: { kw: ['rianima'] }, un_morghul: { kw: ['rianima'] }, un_cavaliere: { kw: ['vigilanza'] },
+  go_scudato: { ab: { armatura: 1 } }, go_lanciere: { kw: ['vigilanza'] }, go_berserker: { ab: { eroico: 1 } }, go_sciamano: { ab: { cura: 1 } },
+  dr_corazzata: { ab: { armatura: 2 } }, dr_guardiano: { ab: { armatura: 1 } }, dr_custode: { ab: { armatura: 1 } }, dr_idra: { ab: { eroico: 1 } },
+  dr_sacerdote: { ab: { cura: 1 } }, dr_cavaliere: { kw: ['vigilanza'] },
+  an_novizia: { ab: { cura: 1 } }, an_angelo: { ab: { cura: 2 } }, an_oracolo: { ab: { cura: 2 } }, an_monaco: { ab: { armatura: 1 } },
+  an_lanciere: { kw: ['vigilanza'] }, an_guardiano: { kw: ['vigilanza'] }, an_paladino: { kw: ['vigilanza'] }, an_vendicatore: { ab: { eroico: 1 } },
 };
 
 const RARITIES = {
@@ -67,7 +86,7 @@ add('umani', [
   ['hu_frate',      'Frate Guaritore',      'common', 3, 2, 3, '🧔', [], { play: [heal(3, 'hero')] }],
   ['hu_mercenario', 'Mercenario',           'common', 3, 3, 2, '🤺', ['rapido']],
   ['hu_cavaliere',  'Cavaliere',            'common', 4, 4, 4, '🐴', [], { up3: ['rapido'] }],
-  ['hu_catapulta',  'Catapulta',            'common', 5, 4, 4, '⚙️', ['distanza']],
+  ['hu_catapulta',  'Catapulta',            'common', 5, 4, 4, '⚙️', ['distanza'], { range: 5 }],
   ['hu_capitano',   'Capitano della Guardia','normal', 4, 3, 4, '🎖️', [], { play: [buff(1, 1, 'kin')] }],
   ['hu_paladino',   'Paladino',             'normal', 4, 3, 5, '⚔️', ['scudo']],
   ['hu_esploratore','Esploratore Reale',    'normal', 3, 3, 3, '🧭', ['distanza'], { up3: ['rapido'] }],
@@ -148,25 +167,25 @@ add('nonmorti', [
 
 /* ---- GOBLIN ---- */
 add('goblin', [
-  ['go_razziatore', 'Goblin Razziatore',    'common', 1, 2, 1, '👺', ['rapido']],
-  ['go_fionda',     'Fiondatore',           'common', 1, 1, 1, '🪃', ['distanza']],
-  ['go_bombarolo',  'Bombarolo',            'common', 2, 2, 1, '💣', [], { death: [dmg(2, 'randomEnemy')] }],
-  ['go_cavalcalupi','Cavalcalupi',          'common', 2, 2, 2, '🐕', ['rapido']],
-  ['go_scavatore',  'Scavatore',            'common', 2, 1, 2, '⛏️', [], { play: [drawN(1)] }],
-  ['go_ladro',      'Ladro Goblin',         'common', 2, 2, 2, '💰', [], { play: [dmg(1, 'enemyHero')] }],
+  ['go_razziatore', 'Goblin Razziatore',    'common', 1, 2, 2, '👺', ['rapido']],
+  ['go_fionda',     'Fiondatore',           'common', 1, 1, 2, '🪃', ['distanza']],
+  ['go_bombarolo',  'Bombarolo',            'common', 2, 2, 2, '💣', [], { death: [dmg(2, 'randomEnemy')] }],
+  ['go_cavalcalupi','Cavalcalupi',          'common', 2, 3, 2, '🐕', ['rapido']],
+  ['go_scavatore',  'Scavatore',            'common', 2, 2, 2, '⛏️', [], { play: [drawN(1)] }],
+  ['go_ladro',      'Ladro Goblin',         'common', 2, 2, 3, '💰', [], { play: [dmg(1, 'enemyHero')] }],
   ['go_scudato',    'Goblin Scudato',       'common', 2, 1, 3, '🪖', ['scudo']],
-  ['go_lanciere',   'Lanciere Tozzo',       'common', 3, 3, 3, '🔱'],
-  ['go_sciamano',   'Sciamano Verde',       'common', 3, 2, 3, '🍄', [], { play: [buff(1, 0, 'kin')] }],
-  ['go_troll',      'Troll di Fogna',       'common', 4, 4, 5, '🧌', ['rigenera']],
-  ['go_ingegnere',  'Ingegnere Pazzo',      'normal', 3, 2, 2, '🔧', [], { play: [dmg(1, 'allEnemyUnits')] }],
-  ['go_catapulta',  'Catapulta Goblin',     'normal', 4, 3, 3, '🪨', ['distanza']],
-  ['go_berserker',  'Berserker Goblin',     'normal', 3, 3, 2, '🪓', ['furia']],
-  ['go_capobanda',  'Capobanda',            'normal', 4, 3, 4, '📣', [], { play: [summon('go_tok_goblin', 2)] }],
-  ['go_dirigibile', 'Dirigibile',           'normal', 5, 4, 4, '🎈', ['volare']],
-  ['go_alchimista', 'Alchimista',           'normal', 3, 2, 3, '🧪', [], { play: [dmg(2, 'randomEnemyUnit')] }],
+  ['go_lanciere',   'Lanciere Tozzo',       'common', 3, 3, 4, '🔱'],
+  ['go_sciamano',   'Sciamano Verde',       'common', 3, 2, 4, '🍄', [], { play: [buff(1, 0, 'kin')] }],
+  ['go_troll',      'Troll di Fogna',       'common', 4, 4, 6, '🧌', ['rigenera']],
+  ['go_ingegnere',  'Ingegnere Pazzo',      'normal', 3, 2, 3, '🔧', [], { play: [dmg(1, 'allEnemyUnits')] }],
+  ['go_catapulta',  'Catapulta Goblin',     'normal', 4, 3, 4, '🪨', ['distanza'], { range: 5 }],
+  ['go_berserker',  'Berserker Goblin',     'normal', 3, 3, 3, '🪓', ['furia']],
+  ['go_capobanda',  'Capobanda',            'normal', 4, 3, 5, '📣', [], { play: [summon('go_tok_goblin', 2)] }],
+  ['go_dirigibile', 'Dirigibile',           'normal', 5, 4, 5, '🎈', ['volare']],
+  ['go_alchimista', 'Alchimista',           'normal', 3, 2, 4, '🧪', [], { play: [dmg(2, 'randomEnemyUnit')] }],
   ['go_ogre',       'Ogre Mercenario',      'rare',   5, 6, 5, '👹'],
   ['go_razzo',      'Goblin a Razzo',       'rare',   4, 5, 2, '🚀', ['rapido', 'volare']],
-  ['go_assedio',    'Macchina d\'Assedio',  'rare',   6, 5, 6, '🏗️', ['distanza']],
+  ['go_assedio',    'Macchina d\'Assedio',  'rare',   6, 5, 6, '🏗️', ['distanza'], { range: 5 }],
   ['go_gransciamano','Gran Sciamano',       'rare',   5, 3, 5, '🔮', [], { play: [buff(1, 1, 'kin'), summon('go_tok_goblin', 1)] }],
   ['go_grizzak',    'Re Grizzak',           'unique', 7, 6, 6, '👑', [], { play: [summon('go_tok_goblin', 3), buff(1, 0, 'kin')] }],
   ['go_gigante',    'Gigante Meccanico',    'unique', 8, 8, 8, '🤖', [], { play: [dmg(3, 'allEnemyUnits')] }],
@@ -208,15 +227,15 @@ add('draghi', [
 
 /* ---- ANGELI ---- */
 add('angeli', [
-  ['an_cherubino',  'Cherubino',            'common', 1, 1, 1, '👼', ['volare']],
+  ['an_cherubino',  'Cherubino',            'common', 1, 1, 2, '👼', ['volare']],
   ['an_recluta',    'Recluta Celeste',      'common', 1, 1, 1, '🛡️', ['scudo']],
   ['an_novizia',    'Novizia della Luce',   'common', 2, 1, 3, '🙏', [], { play: [heal(3, 'hero')] }],
-  ['an_colomba',    'Colomba della Pace',   'common', 2, 1, 2, '🕊️', [], { play: [heal(1, 'allFriendly')] }],
-  ['an_lanciere',   'Lanciere Celeste',     'common', 2, 2, 3, '⚜️'],
-  ['an_arciere',    'Arciere Solare',       'common', 3, 2, 3, '☀️', ['distanza']],
-  ['an_pegaso',     'Pegaso',               'common', 3, 2, 3, '🦄', ['volare', 'rapido']],
+  ['an_colomba',    'Colomba della Pace',   'common', 2, 1, 3, '🕊️', [], { play: [heal(1, 'allFriendly')] }],
+  ['an_lanciere',   'Lanciere Celeste',     'common', 2, 2, 4, '⚜️'],
+  ['an_arciere',    'Arciere Solare',       'common', 3, 3, 3, '☀️', ['distanza']],
+  ['an_pegaso',     'Pegaso',               'common', 3, 3, 3, '🦄', ['volare', 'rapido']],
   ['an_guardiano',  'Guardiano del Cancello','common', 3, 2, 3, '🚪', ['scudo']],
-  ['an_spada',      'Spada Divina',         'common', 3, 3, 3, '🗡️'],
+  ['an_spada',      'Spada Divina',         'common', 3, 3, 4, '🗡️'],
   ['an_monaco',     'Monaco Guerriero',     'common', 4, 3, 5, '🧘', [], { up3: ['scudo'] }],
   ['an_valchiria',  'Valchiria',            'normal', 4, 3, 2, '🦢', ['volare', 'scudo']],
   ['an_angelo',     'Angelo Custode',       'normal', 5, 4, 5, '😇', ['volare'], { play: [heal(2, 'allFriendly')] }],
@@ -237,6 +256,12 @@ CARD_MAP.cristallo = { id: 'cristallo', name: 'Cristallo di Mana', type: 'spell'
   effects: [{ t: 'mana', n: 1 }], text: 'Ottieni 1 mana solo per questo turno.', collectible: false, token: true };
 CARDS.push(CARD_MAP.cristallo);
 
+Object.keys(EXTRA_ABILITIES).forEach(id => {
+  const c = CARD_MAP[id], x = EXTRA_ABILITIES[id];
+  if (!c) return;
+  if (x.ab) c.ab = Object.assign({}, c.ab || {}, x.ab);
+  if (x.kw) x.kw.forEach(k => { if (c.kw.indexOf(k) === -1) c.kw.push(k); });
+});
 const COLLECTIBLE = CARDS.filter(c => c.collectible);
 function getCard(id) { return CARD_MAP[id]; }
 
@@ -266,7 +291,11 @@ function cardStats(id, lvl) {
   }
   const kw = c.kw.slice();
   if (lvl >= 3 && c.up3) c.up3.forEach(k => { if (kw.indexOf(k) === -1) kw.push(k); });
-  const s = { atk, hp, kw, play: scaleEffects(c.play, lvl), death: scaleEffects(c.death, lvl), turn: scaleEffects(c.turn, lvl) };
+  const speed = kw.indexOf('muro') !== -1 ? 0 : (kw.indexOf('rapido') !== -1 ? 3 : 2);
+  const range = kw.indexOf('distanza') !== -1 ? (c.range || 4) : 1;
+  const ab = {};
+  Object.keys(c.ab || {}).forEach(k => { ab[k] = c.ab[k] + (lvl >= 3 ? 1 : 0); });
+  const s = { atk, hp, kw, ab, speed, range, play: scaleEffects(c.play, lvl), death: scaleEffects(c.death, lvl), turn: scaleEffects(c.turn, lvl) };
   _statCache[key] = s;
   s.text = c.type === 'creature' ? effectsText(s, c.faction) : c.text;
   return s;
@@ -302,7 +331,7 @@ function effectPhrase(e, fac) {
     case 'mana': return `ottieni ${e.n} mana in questo turno`;
     case 'maxmana': return `inizi con ${e.n} cristallo di mana in più`;
     case 'maxhp': return `il tuo eroe ottiene +${e.n} salute massima`;
-    case 'ready': return `rende pronte subito ${obj}`;
+    case 'act': return `fa avanzare e attaccare subito ${obj}`;
   }
   return '';
 }
@@ -333,24 +362,24 @@ const HEROES = {
     desc: 'Comandante equilibrato: rafforza le truppe e chiama rinforzi.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Grido di Guerra', icon: '📯', ranks: [
-        { cost: 2, target: 'friendlyUnit', effects: [buff(1, 1, 'target')] },
-        { cost: 2, target: 'friendlyUnit', effects: [buff(2, 2, 'target')] }] },
+        { cost: 1, target: 'friendlyUnit', effects: [buff(1, 1, 'target')] },
+        { cost: 1, target: 'friendlyUnit', effects: [buff(2, 1, 'target')] }] },
       { lvl: 3, type: 'summonBuff', name: 'Formazione Serrata', icon: '🛡️', ranks: [
         { atk: 0, hp: 1 }, { atk: 0, hp: 2 }, { atk: 1, hp: 2 }] },
       { lvl: 6, type: 'battleStart', name: 'Rinforzi', icon: '🏰', ranks: [
         { effects: [summon('hu_tok_fante', 1)] }, { effects: [summon('hu_tok_fante', 2)] }, { effects: [summon('hu_tok_veterano', 2)] }] },
       { lvl: 9, type: 'ultimate', name: 'Carica Reale', icon: '🐎', ranks: [
-        { cost: 4, target: null, effects: [buff(2, 0, 'allFriendlyUnits'), { t: 'ready', to: 'allFriendlyUnits' }] },
-        { cost: 4, target: null, effects: [buff(3, 1, 'allFriendlyUnits'), { t: 'ready', to: 'allFriendlyUnits' }] }] },
+        { cost: 4, target: null, effects: [buff(2, 0, 'allFriendlyUnits'), { t: 'act', to: 'allFriendlyUnits' }] },
+        { cost: 4, target: null, effects: [buff(3, 1, 'allFriendlyUnits'), { t: 'act', to: 'allFriendlyUnits' }] }] },
     ],
   },
   elfi: {
     name: 'Sylwen', portrait: '🧝‍♀️', title: 'Cacciatrice del Bosco',
     desc: 'Colpisce da lontano e mantiene in vita le sue creature.',
     abilities: [
-      { lvl: 1, type: 'power', name: 'Freccia Lunare', icon: '🏹', ranks: [
-        { cost: 1, target: 'enemyAny', effects: [dmg(1, 'target')] },
-        { cost: 2, target: 'enemyAny', effects: [dmg(2, 'target')] }] },
+      { lvl: 1, type: 'power', name: 'Tiro', icon: '🏹', ranks: [
+        { cost: 1, target: 'enemyUnit', effects: [dmg(2, 'target')] },
+        { cost: 1, target: 'enemyUnit', effects: [dmg(3, 'target')] }] },
       { lvl: 3, type: 'summonBuff', name: 'Occhio di Falco', icon: '🦅', ranks: [
         { atk: 1, hp: 0 }, { atk: 1, hp: 1 }, { atk: 2, hp: 1 }] },
       { lvl: 6, type: 'turnStart', name: 'Grazia della Foresta', icon: '🍃', ranks: [
@@ -383,10 +412,10 @@ const HEROES = {
       { lvl: 1, type: 'power', name: 'Bomba Rozza', icon: '💣', ranks: [
         { cost: 1, target: null, effects: [dmg(2, 'randomEnemy')] },
         { cost: 1, target: null, effects: [dmg(3, 'randomEnemy')] }] },
-      { lvl: 3, type: 'battleStart', name: 'Saccheggio', icon: '💰', ranks: [
+      { lvl: 3, type: 'summonBuff', name: 'Orda', icon: '📣', ranks: [
+        { atk: 1, hp: 1 }, { atk: 1, hp: 2 }, { atk: 2, hp: 2 }] },
+      { lvl: 6, type: 'battleStart', name: 'Saccheggio', icon: '💰', ranks: [
         { effects: [drawN(1)] }, { effects: [drawN(1), { t: 'maxmana', n: 1 }] }, { effects: [drawN(2), { t: 'maxmana', n: 1 }] }] },
-      { lvl: 6, type: 'summonBuff', name: 'Orda', icon: '📣', ranks: [
-        { atk: 1, hp: 0 }, { atk: 1, hp: 1 }, { atk: 2, hp: 1 }] },
       { lvl: 9, type: 'ultimate', name: 'Esplosione Totale', icon: '💥', ranks: [
         { cost: 4, target: null, effects: [dmg(2, 'allEnemies')] },
         { cost: 4, target: null, effects: [dmg(3, 'allEnemies')] }] },
@@ -413,8 +442,8 @@ const HEROES = {
     desc: 'Cure continue e scudi divini: difficile da abbattere.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Luce Sacra', icon: '✨', ranks: [
-        { cost: 2, target: 'friendlyAny', effects: [heal(3, 'target')] },
-        { cost: 2, target: 'friendlyAny', effects: [heal(5, 'target')] }] },
+        { cost: 2, target: 'friendlyUnit', effects: [heal(4, 'target'), shield('target')] },
+        { cost: 2, target: 'friendlyUnit', effects: [heal(6, 'target'), shield('target'), buff(1, 0, 'target')] }] },
       { lvl: 3, type: 'summonBuff', name: 'Benedizione', icon: '🔰', ranks: [
         { atk: 0, hp: 1 }, { atk: 1, hp: 1 }, { atk: 1, hp: 2 }] },
       { lvl: 6, type: 'turnStart', name: 'Aura Celeste', icon: '🌤️', ranks: [
@@ -462,3 +491,12 @@ function buildHeroKit(fac, level) {
   });
   return kit;
 }
+
+/* etichette delle abilità mostrate sulla carta: "Armatura 1", "Distanza", ... */
+function abilityLabels(kw, ab) {
+  const out = [];
+  Object.keys(ab || {}).forEach(k => out.push({ k, label: `${KEYWORDS[k].name} ${ab[k]}`, n: ab[k] }));
+  (kw || []).forEach(k => out.push({ k, label: KEYWORDS[k].name }));
+  return out;
+}
+function abilityDesc(k, n) { return KEYWORDS[k].desc.replace(/N/g, n != null ? n : 'N'); }

@@ -17,20 +17,33 @@ Scarica il repository e apri `index.html` con un doppio clic.
 
 ## ✨ Cosa c'è
 
-- **La foresta (la tua base)**: una mappa illustrata con cinque luoghi da visitare.
-  - 🏰 **Il Fortino**: il tuo eroe, i suoi livelli (fino a 10), le sue abilità e la possibilità di cambiare eroe.
-  - 🌳 **Accampamento sull'Albero**: il libro di tutte le 132 creature (a colori quelle che possiedi, in bianco e nero le altre) e l'editor del mazzo.
-  - ⛵ **Mercato sul Fiume**: 3 carte uguali diventano 1 carta del livello successivo. Qui compri anche bustine e carte singole, e vendi i doppioni.
-  - 🎯 **Campo d'Allenamento**: duelli singoli per guadagnare esperienza e qualche moneta, con un premio ogni 5 vittorie.
-  - ⚔️ **Verso la Campagna**: la mappa con 10 sfide e il boss finale.
-- **6 fazioni**: Umani, Elfi, Non-morti, Goblin, Draghi e Angeli. Ognuna ha un eroe e 22 creature: 10 comuni, 6 normali, 4 rare e 2 uniche.
-- **3 livelli per creatura** (★, ★★, ★★★): migliorano statistiche, effetti e a volte parole chiave. Il colore delle stelle indica la rarità: verde, blu, arancio, rosso.
-- **Eroi**: la salute cresce a ogni livello. Ai livelli 1, 3, 6 e 9 l'eroe ottiene nuove abilità, e gli altri livelli le potenziano. Al livello 9 arriva un'abilità suprema, usabile una volta per battaglia.
-- **Campagna**: il percorso è grigio tranne dove sei già passato e la sfida attuale. Ogni sfida vinta dà dobloni, esperienza e una carta speciale, e il boss finale dà una carta Unica.
-- **Mazzo** da 10 a 20 creature di qualsiasi fazione. Le Uniche possono entrare una sola volta.
-- **Campo di battaglia** con 4 corsie: alleati a sinistra e nemici a destra. Le creature compaiono come personaggi, e ogni elemento ha un tooltip che lo spiega.
-- **Sfida un amico**: due giocatori sullo stesso dispositivo.
-- I progressi vengono salvati nel browser.
+- **Battaglia automatica in stile Rise of Mythos**: ogni riga del campo ha 10 caselle (5 tue, 5 del nemico). La prima campagna si gioca su 2 righe, più avanti su 4.
+  - Trascini le carte nelle 3 caselle vicine al tuo eroe.
+  - A **Fine turno** le creature avanzano e attaccano da sole: i fanti di 2 caselle, la cavalleria di 3, gli arcieri si fermano appena un nemico è a 4 caselle.
+- **Le carte non tornano**: il mazzo si esaurisce e le creature morte sono perse, sia per te sia per il nemico. Il mazzo parte da 10 carte e cresce di 1 a ogni sfida della campagna superata, fino a 25. I nemici crescono di pari passo.
+- **Abilità scritte sulla carta**: Armatura N, Eroico N, Cura N, Vigilanza, Rianima, Distanza, Volare, Scudo, Veleno, Vampiro, Furia, Rigenera, Rapido, Muro.
+  - In battaglia le spiegazioni compaiono nel pannello a destra.
+  - Tenendo premuto su una carta si apre l'anteprima grande, con la carta da un lato e le abilità spiegate dall'altro.
+- **La foresta (la tua base)**: una mappa illustrata con cinque luoghi.
+  - 🏰 **Il Fortino**: eroe, livelli e abilità.
+  - 🌳 **Accampamento sull'Albero**: il libro di tutte le creature e il mazzo, a forma di libro. A sinistra il mazzo attuale, a destra le carte che possiedi, con filtri per razza e rarità.
+  - ⛵ **Mercato sul Fiume**: combina 3 carte uguali in 1 del livello successivo, compra bustine e carte singole, vendi i doppioni.
+  - 🎯 **Campo d'Allenamento**: duelli singoli per esperienza e monete.
+  - ⚔️ **Campagna**: mappa con 10 sfide e un boss. Ogni prima vittoria dà monete, esperienza e una carta speciale.
+- **6 fazioni**: Umani, Elfi, Non-morti, Goblin, Draghi e Angeli, con 22 creature ciascuna, 3 livelli (★ ★★ ★★★) e 4 rarità. Il mazzo può mescolare liberamente le fazioni; l'eroe che scegli decide le abilità che usi in battaglia.
+- **Sfida un amico** sullo stesso dispositivo.
+
+## 🎨 Illustrazioni
+
+Il gioco usa da solo le immagini che metti in `assets/`, se hanno il nome giusto:
+
+- `assets/cards/<id>.png`: illustrazione della carta
+- `assets/units/<id>.png`: avatar sul campo, con sfondo trasparente
+- `assets/heroes/<fazione>.png`: ritratto dell'eroe
+- `assets/maps/forest.jpg` e `assets/maps/m0.jpg`: sfondi della foresta e della campagna
+
+Dopo averle aggiunte, lancia `node tools/build-manifest.js`. Se un'immagine manca, il gioco usa l'icona disegnata.
+In `assets/PROMPTS.md` trovi un prompt pronto per ogni creatura, eroe e mappa, da usare con un generatore di immagini. Lo rigeneri con `node tools/make-prompts.js`.
 
 ## 🕹️ Comandi
 

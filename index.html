@@ -98,13 +98,13 @@
       <div class="battle-top">
         <button class="btn small ghost" id="btn-surrender">🏳️ Arrenditi</button>
         <div class="turn-label" id="turn-label"></div>
-        <div class="top-help">Passa il mouse su creature e carte per i dettagli · <kbd>Esc</kbd> annulla · <kbd>E</kbd> fine turno</div>
+        <div class="top-help">Trascina le carte nelle 3 caselle vicine al tuo eroe, poi <b>Fine turno</b> · tieni premuto su una carta per l'anteprima · <kbd>E</kbd> fine turno</div>
       </div>
       <div class="field" id="field">
         <div class="hero-col left" id="hero-left"></div>
-        <div class="side ally" id="side-left"></div>
-        <div class="side enemy" id="side-right"></div>
+        <div class="lanes" id="side-left"></div>
         <div class="hero-col right" id="hero-right"></div>
+        <aside class="battle-info" id="battle-info"><div class="bi-empty">Passa il mouse su una creatura, una carta, un eroe o un potere per leggerne le abilità qui.<br><br>Tieni premuto per l'anteprima grande.</div></aside>
       </div>
       <div class="bottom-bar">
         <div class="log" id="log"></div>
@@ -121,9 +121,11 @@
   <div class="overlay" id="overlay"><div class="overlay-box" id="overlay-box"></div></div>
   <div class="fx-layer" id="fx"></div>
   <div class="tooltip" id="tooltip"></div>
+  <div class="peek" id="peek"></div>
   <div class="app-toast" id="app-toast"></div>
 </div>
 
+<script src="assets/manifest.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/ai.js"></script>

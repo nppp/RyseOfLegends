@@ -6,6 +6,16 @@
 const R = (() => {
   function esc(s) { return String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
   function facColor(c) { return FACTIONS[c.faction].color; }
+  /* illustrazioni: se esiste un'immagine in assets/ (vedi assets/manifest.js) la usa, altrimenti l'emoji */
+  const ART = (typeof window !== 'undefined' && window.ART) || { cards: {}, units: {}, heroes: {}, maps: {} };
+  function cardArt(c) { return ART.cards[c.id] ? `<img class="art-img" src="assets/cards/${ART.cards[c.id]}" alt="" draggable="false">` : `<span>${c.art}</span>`; }
+  function unitArt(c) {
+    if (ART.units[c.id]) return `<img class="unit-img" src="assets/units/${ART.units[c.id]}" alt="" draggable="false">`;
+    if (ART.cards[c.id]) return `<img class="unit-img card-fallback" src="assets/cards/${ART.cards[c.id]}" alt="" draggable="false">`;
+    return `<span>${c.art}</span>`;
+  }
+  function heroArt(fac, fallback) { return ART.heroes[fac] ? `<img class="hero-img" src="assets/heroes/${ART.heroes[fac]}" alt="" draggable="false">` : `<span>${fallback}</span>`; }
+  function mapImage(id) { return ART.maps[id] ? 'assets/maps/' + ART.maps[id] : null; }
   function stars(lvl, rarity, max) {
     let h = '';
     for (let i = 1; i <= (max || 3); i++) h += `<span class="${i <= lvl ? 'on' : 'off'}">★</span>`;
@@ -31,10 +41,10 @@ const R = (() => {
       <div class="c-frame">
         <div class="c-cost">${c.cost}</div>
         <div class="c-stars">${stars(lvl, c.rarity)}</div>
-        <div class="c-art"><span>${c.art}</span></div>
+        <div class="c-art ${ART.cards[c.id] ? 'has-img' : ''}">${cardArt(c)}${abilOverlay(s.kw, s.ab)}</div>
         <div class="c-name">${esc(c.name)}</div>
         <div class="c-type">${FACTIONS[c.faction].icon} ${FACTIONS[c.faction].name} · ${RARITIES[c.rarity].name}</div>
-        <div class="c-text">${kwHtml(s.kw)}${esc(s.text || '')}</div>
+        <div class="c-text">${esc(s.text || '')}</div>
         <div class="c-atk">${s.atk}</div><div class="c-hp">${s.hp}</div>
       </div>
       ${opts.badge ? `<div class="c-badge">${opts.badge}</div>` : ''}
@@ -47,28 +57,39 @@ const R = (() => {
     opts = opts || {};
     const c = getCard(u.id), s = cardStats(u.id, u.lvl);
     const cls = ['unit', opts.side || 'ally', 'rar-' + c.rarity];
-    if (opts.ready) cls.push('ready');
     if (u.shield) cls.push('shielded');
-    if (u.wait > 0) cls.push(u.frozen ? 'frozen' : 'waiting');
+    if (u.frozen > 0) cls.push('frozen');
     if (c.cost >= 6) cls.push('huge'); else if (c.cost >= 4) cls.push('large');
     const hpCls = u.hp < u.maxHp ? 'down' : (u.maxHp > s.hp ? 'up' : '');
     const atkCls = u.atk > s.atk ? 'up' : (u.atk < s.atk ? 'down' : '');
-    const kws = u.kw.filter(k => k !== 'scudo').map(k => `<span>${KEYWORDS[k].icon}</span>`).join('');
+    const kws = u.kw.filter(k => k !== 'scudo').map(k => `<span>${KEYWORDS[k].icon}</span>`).join('') + Object.keys(u.ab || {}).map(k => `<span>${KEYWORDS[k].icon}<small>${u.ab[k]}</small></span>`).join('');
     return `<div class="${cls.join(' ')}" data-ref="u${u.uid}" data-card="${c.id}" style="--fc:${facColor(c)};--rc:${RARITIES[c.rarity].color}">
       <div class="u-ring"></div>
-      <div class="u-sprite"><span>${c.art}</span></div>
+      <div class="u-sprite">${unitArt(c)}</div>
       ${u.shield ? '<div class="u-bubble"></div>' : ''}
       ${kws ? `<div class="u-kw">${kws}</div>` : ''}
       <div class="u-stats"><span class="u-atk ${atkCls}">${u.atk}</span><i>|</i><span class="u-hp ${hpCls}">${u.hp}</span></div>
       <div class="u-stars" style="--sc:${RARITIES[c.rarity].color}">${'★'.repeat(u.lvl)}</div>
-      ${u.wait > 0 ? `<div class="u-status">${u.frozen ? '❄️' : '💤'}</div>` : ''}
+      ${u.frozen > 0 ? '<div class="u-status">❄️</div>' : ''}
     </div>`;
   }
+
+  /* anteprima grande: carta a sinistra, specifiche a destra */
+  function preview(id, lvl, unit, isMine) {
+    const info = unit ? tipUnit(unit, isMine) : tipCard(id, lvl);
+    return `<div class="pv"><div class="pv-card">${card(id, lvl, { extraClass: 'pv-big' })}</div><div class="pv-info">${info}<div class="pv-close">Tocca per chiudere</div></div></div>`;
+  }
+  function peek(html) { const p = document.getElementById('peek'); p.innerHTML = html; p.classList.add('show'); }
+  function unpeek() { const p = document.getElementById('peek'); if (p) p.classList.remove('show'); }
 
   function cardBack() { return '<div class="card-back"><span>🐉</span></div>'; }
 
   /* ---------- tooltip ---------- */
-  function kwList(kw) { return kw.map(k => `<div class="tt-kw"><b>${KEYWORDS[k].icon} ${KEYWORDS[k].name}</b> ${KEYWORDS[k].desc}</div>`).join(''); }
+  function kwList(kw, ab) { return abilityLabels(kw, ab).map(l => `<div class="tt-kw"><b>${KEYWORDS[l.k].icon} ${l.label}</b> ${abilityDesc(l.k, l.n)}</div>`).join(''); }
+  function abilOverlay(kw, ab) {
+    const l = abilityLabels(kw, ab);
+    return l.length ? `<div class="c-abil">${l.map(x => `<span>${x.label}</span>`).join('')}</div>` : '';
+  }
   function effectLine(text) { return text ? `<div class="tt-text">${esc(text).replace(/(Entrata|Ultimo respiro|Inizio turno):/g, '<b>$1:</b>')}</div>` : ''; }
   function effectHelp(s) {
     const h = [];
@@ -84,18 +105,16 @@ const R = (() => {
     const c = getCard(u.id), s = cardStats(u.id, u.lvl);
     const st = [];
     if (u.shield) st.push('🔰 <b>Scudo attivo</b>: il prossimo danno che subisce viene annullato.');
-    if (u.wait > 0 && u.frozen) st.push('❄️ <b>Congelata</b>: salterà il prossimo turno del suo proprietario.');
-    else if (u.wait > 0) st.push('💤 <b>In attesa</b>: appena schierata, potrà agire dal prossimo turno.');
-    else if (isMine && u.actions > 0) st.push('✅ <b>Pronta</b>: può attaccare o spostarsi in questo turno.');
-    else if (isMine) st.push('⌛ Ha già agito in questo turno.');
+    if (u.frozen > 0) st.push('❄️ <b>Congelata</b>: al prossimo turno non si muove e non attacca.');
     if (u.heroBuff) st.push('👑 Potenziata dall\'abilità del suo eroe.');
     if (u.atk !== s.atk || u.maxHp !== s.hp) st.push(`✨ Valori del livello ${'★'.repeat(u.lvl)}: ${s.atk}/${s.hp}.`);
     if (u.hp < u.maxHp) st.push(`🩹 Ferita: ${u.hp} su ${u.maxHp} salute.`);
     const melee = !u.kw.includes('distanza') && !u.kw.includes('volare') && !u.kw.includes('muro');
     return `${head(c, u.lvl)}
       <div class="tt-stats"><span class="tt-atk">⚔️ ${u.atk} attacco</span><span class="tt-hp">❤️ ${u.hp}/${u.maxHp} salute</span></div>
-      ${effectLine(s.text)}${kwList(u.kw)}
-      ${melee ? '<div class="tt-help">🗡️ Mischia: attacca solo se è la più avanzata della sua corsia e subisce il contrattacco.</div>' : ''}
+      <div class="tt-stats small"><span>👣 Movimento ${u.speed}</span><span>🎯 Gittata ${u.range}</span></div>
+      ${effectLine(s.text)}${kwList(u.kw, u.ab)}
+      <div class="tt-help">${u.range > 1 ? '🏹 A fine turno avanza finché un nemico è entro ' + u.range + ' caselle, poi lo colpisce da lontano.' : (u.speed ? '🗡️ A fine turno avanza di ' + u.speed + ' caselle e attacca il nemico che ha davanti (che contrattacca).' : '🧱 Resta ferma e colpisce chi arriva accanto.')}</div>
       ${st.length ? `<div class="tt-state">${st.join('<br>')}</div>` : ''}${effectHelp(s)}`;
   }
   function tipCard(id, lvl, playable) {
@@ -104,8 +123,9 @@ const R = (() => {
     const s = cardStats(id, lvl);
     return `${head(c, lvl)}
       <div class="tt-stats"><span class="tt-cost">💧 ${c.cost} mana</span><span class="tt-atk">⚔️ ${s.atk}</span><span class="tt-hp">❤️ ${s.hp}</span></div>
-      ${effectLine(s.text)}${kwList(s.kw)}${effectHelp(s)}
-      ${!s.kw.includes('rapido') ? '<div class="tt-help">💤 Appena schierata deve aspettare un turno prima di agire.</div>' : ''}
+      <div class="tt-stats small"><span>👣 Movimento ${s.speed}</span><span>🎯 Gittata ${s.range}</span></div>
+      ${effectLine(s.text)}${kwList(s.kw, s.ab)}${effectHelp(s)}
+      <div class="tt-help">Trascinala in una delle 3 caselle vicine al tuo eroe. Le carte usate e le creature morte non tornano.</div>
       ${playable === false ? '<div class="tt-warn">Non puoi giocarla ora.</div>' : ''}`;
   }
   function kitLines(kit) {
@@ -120,9 +140,9 @@ const R = (() => {
     const H = HEROES[p.hero];
     return `<div class="tt-head" style="--fc:${FACTIONS[p.hero].color}"><span class="tt-art">${p.portrait}</span><div><div class="tt-name">${esc(p.name)}</div>
       <div class="tt-sub">${FACTIONS[p.hero].icon} Eroe ${FACTIONS[p.hero].name} · livello ${p.level}</div></div></div>
-      <div class="tt-stats"><span class="tt-hp">❤️ ${Math.max(0, p.hp)}/${p.maxHp}</span><span class="tt-cost">💧 ${p.mana}/${p.maxMana}</span><span>🃏 ${p.hand.length} in mano · ${p.deck.length} nel mazzo</span></div>
+      <div class="tt-stats"><span class="tt-hp">❤️ ${Math.max(0, p.hp)}/${p.maxHp}</span><span class="tt-cost">💧 ${p.mana}/${p.maxMana}</span></div>
       ${kitLines(p.kit)}
-      <div class="tt-help">Se la salute dell'eroe arriva a 0 la battaglia è persa. Le creature nemiche lo colpiscono solo se nella loro corsia e in quelle accanto non ci sono tue creature (chi vola lo colpisce sempre).</div>`;
+      <div class="tt-help">Se la salute dell'eroe arriva a 0 la battaglia è persa. Le creature nemiche lo colpiscono quando arrivano a tiro in fondo alla loro riga. Carte rimaste: ${p.deck.length} nel mazzo, ${p.hand.length} in mano · ${p.lost} creature perse.</div>`;
   }
   function tipPower(p, key) {
     const pw = p.kit.powers.find(x => x.key === key);
@@ -132,5 +152,5 @@ const R = (() => {
       <div class="tt-text">${esc(pw.text)}</div>${used ? `<div class="tt-warn">${pw.once ? 'Già usata in questa battaglia.' : 'Già usato in questo turno.'}</div>` : ''}`;
   }
 
-  return { card, unit, cardBack, esc, stars, facColor, tipUnit, tipCard, tipHero, tipPower, kitLines };
+  return { card, unit, cardBack, esc, stars, facColor, tipUnit, tipCard, tipHero, tipPower, kitLines, heroArt, mapImage, ART, preview, peek, unpeek };
 })();

@@ -4,13 +4,15 @@
    campagna e allenamento
    ========================================================== */
 
-const DECK_MIN = 10, DECK_MAX = 20;
+const DECK_MIN = 10, DECK_CAP = 25;
+/* il mazzo cresce con la campagna: 10 carte all'inizio, +1 per ogni sfida superata, fino a 25 */
+function deckMaxFor(save) { const cleared = Object.values(save.campaign || {}).reduce((a, b) => a + b, 0); return Math.min(DECK_CAP, DECK_MIN + cleared); }
 
 /* ---------------- CAMPAGNA ---------------- */
 /* coordinate x,y in percentuale sulla mappa 1000×640 */
 const MAPS = [
   {
-    id: 'm0', name: 'Le Terre di Brumafonda', subtitle: 'Mappa I',
+    id: 'm0', name: 'Le Terre di Brumafonda', subtitle: 'Mappa I', rows: 2,
     story: 'Le nebbie di Brumafonda nascondono predoni, morti inquieti e draghi. In fondo alla valle, nella Fortezza di Ossa, ti aspetta Lord Mor\'ghul.',
     stages: [
       { name: 'Il Sentiero dei Rovi',  enemy: 'Predoni Goblin',      hero: 'goblin',   level: 1, factions: ['goblin'],             size: 10, maxR: 'common', lv: [1, 0, 0], reward: { id: 'hu_capitano', lvl: 1 }, x: 120, y: 520, icon: '🌾' },
@@ -33,9 +35,9 @@ function stageRewardXp(i, first) { const base = i === 9 ? 200 : 40 + 8 * i; retu
 
 /* ---------------- ALLENAMENTO ---------------- */
 const TRAINING = [
-  { id: 'recluta',  name: 'Duello da Recluta',  icon: '🪵', diff: 'easy',   coins: 15, xp: 30, lvOff: -1, size: 12, maxR: 'normal', lv: [1, 0, 0],      desc: 'Avversari deboli, per provare il mazzo.' },
-  { id: 'veterano', name: 'Duello da Veterano', icon: '⚔️', diff: 'normal', coins: 25, xp: 45, lvOff: 0,  size: 15, maxR: 'rare',   lv: [.75, .25, 0],  desc: 'Avversari del tuo livello.' },
-  { id: 'campione', name: 'Duello da Campione', icon: '🏆', diff: 'hard',   coins: 40, xp: 70, lvOff: 1,  size: 18, maxR: 'unique', lv: [.5, .4, .1],   desc: 'Avversari forti e furbi. Grande esperienza.' },
+  { id: 'recluta',  name: 'Duello da Recluta',  icon: '🪵', diff: 'easy',   coins: 15, xp: 30, lvOff: -1, sizeOff: -2, maxR: 'normal', lv: [1, 0, 0],      desc: 'Avversari deboli, per provare il mazzo.' },
+  { id: 'veterano', name: 'Duello da Veterano', icon: '⚔️', diff: 'normal', coins: 25, xp: 45, lvOff: 0,  sizeOff: 0, maxR: 'rare',   lv: [.75, .25, 0],  desc: 'Avversari del tuo livello.' },
+  { id: 'campione', name: 'Duello da Campione', icon: '🏆', diff: 'hard',   coins: 40, xp: 70, lvOff: 1,  sizeOff: 2, maxR: 'unique', lv: [.5, .4, .1],   desc: 'Avversari forti e furbi. Grande esperienza.' },
 ];
 const TRAINING_BONUS_EVERY = 5;
 
@@ -116,9 +118,10 @@ const Save = (() => {
     }
     return deck.sort((a, b) => getCard(a.id).cost - getCard(b.id).cost);
   }
+  function deckMax() { return deckMaxFor(load()); }
   function autoDeck(size) {
     const s = load();
-    return buildDeckFrom(Object.assign({}, s.inv), Math.min(size || 16, Object.values(s.inv).reduce((a, b) => a + b, 0)), s.hero);
+    return buildDeckFrom(Object.assign({}, s.inv), Math.min(size || deckMax(), deckMax(), Object.values(s.inv).reduce((a, b) => a + b, 0)), s.hero);
   }
   function validDeck(deck) {
     const count = {}, uniq = {};
@@ -130,13 +133,14 @@ const Save = (() => {
       if (count[k] > owned(x.id, x.lvl)) return { ok: false, msg: `Non possiedi abbastanza copie di ${c.name} ${'★'.repeat(x.lvl)}.` };
       if (c.rarity === 'unique') { if (uniq[x.id]) return { ok: false, msg: `${c.name} è Unica: una sola copia per mazzo.` }; uniq[x.id] = 1; }
     }
-    if (deck.length < DECK_MIN || deck.length > DECK_MAX) return { ok: false, msg: `Il mazzo deve avere da ${DECK_MIN} a ${DECK_MAX} carte (ora ${deck.length}).` };
+    const mx = deckMax();
+    if (deck.length < DECK_MIN || deck.length > mx) return { ok: false, msg: mx === DECK_MIN ? `Per ora il mazzo deve avere esattamente ${DECK_MIN} carte (ora ${deck.length}). Ogni sfida della campagna superata ne aggiunge una.` : `Il mazzo deve avere da ${DECK_MIN} a ${mx} carte (ora ${deck.length}).` };
     return { ok: true };
   }
   function setDeck(deck) { load().deck = deck.map(x => ({ id: x.id, lvl: x.lvl })); persist(); }
   function getDeck() {
     const s = load();
-    if (!validDeck(s.deck).ok) { s.deck = autoDeck(16); persist(); }
+    if (!validDeck(s.deck).ok) { s.deck = autoDeck(); persist(); }
     return s.deck.slice();
   }
 
@@ -151,7 +155,7 @@ const Save = (() => {
     for (let i = 0; i < 4; i++) addCard(others[Math.floor(Math.random() * others.length)].id, 1);
     const normals = COLLECTIBLE.filter(c => c.faction === hero && c.rarity === 'normal');
     addCard(normals[Math.floor(Math.random() * normals.length)].id, 1);
-    s.deck = autoDeck(16);
+    s.deck = autoDeck();
     persist();
     return s;
   }
@@ -276,7 +280,7 @@ const Save = (() => {
   }
 
   return {
-    load, persist, reset, levelInfo, owned, inDeck, available, totalOwned, addCard, inventoryList, distinctOwned,
+    load, persist, reset, levelInfo, deckMax, owned, inDeck, available, totalOwned, addCard, inventoryList, distinctOwned,
     autoDeck, validDeck, setDeck, getDeck, newGame, canCombine, combine, repairDeck, sellValue, sell, cardPrice, buyCard, openPack,
     campaignResult, trainingResult, enemyDeck, key,
   };
