@@ -448,6 +448,7 @@ const App = (() => {
       if (draft.length >= mx) return toast(`Per ora il mazzo può avere al massimo ${mx} carte. Supera sfide della campagna per aumentarlo.`, true);
       if (inDraft(id, lvl) >= Save.owned(id, lvl)) return toast('Hai già inserito tutte le copie che possiedi.', true);
       if (c.rarity === 'unique' && draft.some(x => x.id === id)) return toast(`${c.name} è Unica: una sola copia per mazzo.`, true);
+      if (lvl === 3 && inDraft(id, 3) >= 1) return toast(`Al massimo una copia ★★★ di ${c.name} per mazzo.`, true);
       draft.push({ id, lvl }); renderDeck();
     });
     $('camp-body').querySelectorAll('[data-remove]').forEach(el => el.onclick = () => {
@@ -738,6 +739,7 @@ const App = (() => {
       <h3>🔄 Il turno</h3>
       <ul>
         <li>All'inizio del turno peschi una carta, finché il mazzo non finisce. Ogni carta ha una <b>clessidra ⌛</b>: il numero di turni che deve passare in mano prima di poterla giocare. Le carte deboli si giocano subito, le più forti richiedono più turni. Quando la clessidra arriva a zero la carta si illumina (✦) e puoi giocare tutte le carte pronte che vuoi, finché hai caselle libere.</li>
+        <li><b>Il mazzo</b>: da 10 a 25 carte (il massimo cresce di 1 per ogni sfida della campagna superata). Di ogni carta puoi mettere quante copie vuoi, ma <b>al massimo una a ★★★</b>; le carte <b>Uniche</b> una sola copia in tutto.</li>
         <li><b>Incantesimi</b>: carte senza razza che si mettono in qualsiasi mazzo. Hanno anche loro la clessidra; quando sono pronte le clicchi (o le trascini) sul bersaglio, per esempio la Freccia del Cacciatore fa 4 danni a una creatura o all'eroe nemico. Si usano una volta sola.</li>
         <li>Il mazzo è mescolato a caso: qualsiasi carta può arrivare in qualsiasi momento. Tra le prime carte ce n'è sempre almeno una che si gioca subito. Accanto al mazzo vedi la <b>prossima carta</b> che pescherai, così puoi pianificare.</li>
         <li>Anche i poteri dell'eroe hanno una clessidra: dopo l'uso si ricaricano in qualche turno. L'abilità suprema è pronta dopo alcuni turni e si usa una sola volta per battaglia.</li>
