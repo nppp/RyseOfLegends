@@ -110,3 +110,14 @@ D0=hard D1=normal L=5 node tests/sim.js 100   # difficoltà e livello degli eroi
 ## 📜 Licenza
 
 Progetto personale. Carte, nomi e testi sono originali; le illustrazioni sono emoji di sistema.
+
+### Tutte le carte con Gemini, a tavole
+
+Per non generare e salvare 142 immagini una per una: `assets/PROMPTS-CARTE.md` contiene 18 prompt, ognuno chiede **una sola immagine con 9 carte in griglia 3×3**.
+Salva le tavole come `tavola-01.png` … `tavola-18.png` in una cartella, poi:
+
+```
+python3 tools/slice_sheets.py <cartella>   # ritaglia le carte a 384×512 in assets/cards/
+node tools/build-manifest.js
+```
+I prompt si rigenerano con `node tools/make-sheet-prompts.js`.
