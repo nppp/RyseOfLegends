@@ -121,3 +121,7 @@ python3 tools/slice_sheets.py <cartella>   # ritaglia le carte a 384×512 in ass
 node tools/build-manifest.js
 ```
 I prompt si rigenerano con `node tools/make-sheet-prompts.js`.
+
+### Avatar del campo ricavati dalle carte
+
+`python3 tools/make_avatars.py` ritaglia il personaggio da ogni illustrazione in `assets/cards/` e salva l'avatar con sfondo trasparente in `assets/units/` (serve `pip install "rembg[cpu]"`). Le carte che hanno già un avatar vengono saltate; `--redo` li rifà. Poi `node tools/build-manifest.js`.

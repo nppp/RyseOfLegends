@@ -866,3 +866,7 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .pnode.locked .node-text { fill: #bbb; }
 .pnode.boss .node-label { stroke: #e05050; }
 .c-art .art-img { object-position: 50% 22%; }
+/* avatar ritagliati: le illustrazioni guardano a destra, quindi si specchiano solo i nemici */
+.u-sprite .unit-img { height: calc(var(--sprite, var(--cell)) * 1.08); max-width: calc(var(--cell) * 1.25); }
+.unit.ally .u-sprite .unit-img { transform: none; }
+.unit.enemy .u-sprite .unit-img:not(.card-fallback) { transform: scaleX(-1); }
