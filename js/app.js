@@ -219,7 +219,7 @@ const App = (() => {
     $(el).querySelectorAll('[data-tab]').forEach(b => b.onclick = () => onPick(b.dataset.tab));
   }
   function facFilter(cur, attr, withCounts) {
-    return `<div class="seg fac-seg">` + ['all'].concat(FACTION_ORDER).map(k => {
+    return `<div class="seg fac-seg">` + ['all'].concat(FACTION_ORDER, ['neutro']).map(k => {
       const cnt = withCounts && k !== 'all' ? ` <small>${COLLECTIBLE.filter(c => c.faction === k && Save.totalOwned(c.id) > 0).length}/${COLLECTIBLE.filter(c => c.faction === k).length}</small>` : '';
       return `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${k === 'all' ? 'Tutte' : FACTIONS[k].icon + ' ' + FACTIONS[k].name}${cnt}</button>`;
     }).join('') + '</div>';
@@ -238,7 +238,7 @@ const App = (() => {
       <p class="hint">Tutte le creature esistenti. A colori quelle che possiedi (con il numero di copie), in bianco e nero quelle che ti mancano. Sfoglia le 3 evoluzioni con la rotella o con i pulsanti ★, clicca una carta per la sua scheda completa.</p>
       ${facFilter(st.bookFac, 'bf', true)}
       <div class="legend">${RARITY_ORDER.map(r => `<span style="color:${RARITIES[r].color}">★ ${RARITIES[r].name}</span>`).join('')}</div>
-      <div class="book-rows">${FACTION_ORDER.filter(f => list.some(c => c.faction === f)).map(f => `
+      <div class="book-rows">${FACTION_ORDER.concat(['neutro']).filter(f => list.some(c => c.faction === f)).map(f => `
         <div class="book-row-title" style="--cc:${FACTIONS[f].color}">${FACTIONS[f].icon} ${FACTIONS[f].name}</div>
         <div class="book-row">${list.filter(c => c.faction === f).map(c => {
         const n = Save.totalOwned(c.id);
@@ -279,6 +279,7 @@ const App = (() => {
   function cardDetail(id, lvl) {
     const c = getCard(id), s = cardStats(id, lvl);
     const lv = [1, 2, 3].map(l => Save.owned(id, l));
+    if (c.type === 'spell') return spellDetail(id, lvl, c, s, lv);
     const legend = `<div class="cd-legend">
       <div><span class="cd-ico">⌛</span><b>Clessidra ${c.wait}</b>: ${c.wait ? `turni che deve passare in mano prima di poterla giocare` : 'si gioca appena arriva in mano'}.</div>
       <div><span class="cd-ico">⚔️</span><b>Attacco ${s.atk}</b> (numero in basso a sinistra): i danni che infligge a ogni colpo.</div>
@@ -302,6 +303,32 @@ const App = (() => {
           ${!abil.length && !s.text ? '<p class="hint">Nessuna abilità: combatte con attacco e salute.</p>' : ''}
           <h3>Come leggere la carta</h3>${legend}
           <p class="hint">Al Mercato sul Fiume 3 copie dello stesso livello diventano 1 copia del livello successivo.</p>
+          <div class="row-btns"><button class="btn" id="cd-close">Chiudi</button><button class="btn primary" id="cd-boat">⛵ Vai al Mercato</button></div>
+        </div></div>`, 'wide');
+    document.querySelectorAll('[data-cdl]').forEach(b => b.onclick = () => cardDetail(id, +b.dataset.cdl));
+    $('cd-close').onclick = closeOverlay;
+    $('cd-boat').onclick = () => { closeOverlay(); st.boatTab = 'combine'; show('boat'); };
+  }
+
+  function spellDetail(id, lvl, c, s, lv) {
+    const tgt = { enemyUnit: 'una creatura nemica', friendlyUnit: 'una tua creatura', friendlyAny: 'una tua creatura o il tuo eroe', enemyAny: 'una creatura nemica o l\'eroe nemico', anyUnit: 'una creatura qualsiasi' }[c.target];
+    overlay(`<div class="card-detail">
+        <div class="cd-left">${R.card(id, lvl, { extraClass: 'pv-big', gray: !lv[lvl - 1] })}
+          <div class="evo-tabs cd-tabs">${lv.map((x, i) => `<button class="${x ? 'has' : ''} ${i + 1 === lvl ? 'on' : ''}" data-cdl="${i + 1}">${'★'.repeat(i + 1)} <b>${x}</b></button>`).join('')}</div>
+          <div class="cd-owned">${lv[lvl - 1] ? `Possiedi <b>${lv[lvl - 1]}</b> ${lv[lvl - 1] === 1 ? 'copia' : 'copie'} di questo livello` : 'Non possiedi questo livello'}</div>
+        </div>
+        <div class="cd-right">
+          <h2>${R.esc(c.name)}</h2>
+          <div class="cd-sub">✨ Incantesimo · <span style="color:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span> · livello ${'★'.repeat(lvl)}</div>
+          <h3>Effetto</h3>
+          ${effectLabels({ play: s.effects }, c.faction).map(l => `<div class="cd-abil fx"><b>${l.label}</b><span>${R.esc(s.text)}</span></div>`).slice(0, 1).join('')}
+          <h3>Come si usa</h3>
+          <div class="cd-legend">
+            <div><span class="cd-ico">⌛</span><b>Clessidra ${c.wait}</b>: ${c.wait ? 'turni che deve passare in mano prima di poterla usare' : 'si usa appena arriva in mano'}.</div>
+            <div><span class="cd-ico">🎯</span>${tgt ? `Clicca la carta, poi ${tgt} (oppure trascinala sul bersaglio).` : 'Clicca la carta: l\'effetto parte subito, senza scegliere un bersaglio.'}</div>
+            <div><span class="cd-ico">♻️</span>Si usa una volta sola, poi la carta è persa per il resto della battaglia. Non occupa caselle sul campo.</div>
+            <div><span class="cd-ico">✨</span>Gli incantesimi non hanno razza: puoi metterli in qualsiasi mazzo. Ai livelli ★★ e ★★★ l'effetto è più forte.</div>
+          </div>
           <div class="row-btns"><button class="btn" id="cd-close">Chiudi</button><button class="btn primary" id="cd-boat">⛵ Vai al Mercato</button></div>
         </div></div>`, 'wide');
     document.querySelectorAll('[data-cdl]').forEach(b => b.onclick = () => cardDetail(id, +b.dataset.cdl));
@@ -588,7 +615,7 @@ const App = (() => {
     Battle.start({
       mode: 'campaign',
       p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
-      p1: { name: S.enemy, hero: S.hero, level: S.level, portrait: S.boss ? '😈' : null, deck: Save.enemyDeck(S.factions, S.size, S.maxR, S.lv), isAI: true,
+      p1: { name: S.enemy, hero: S.hero, level: S.level, portrait: S.boss ? '😈' : null, deck: Save.enemyDeck(S.factions, S.size, S.maxR, S.lv, map.id + '-' + i), isAI: true,
         difficulty: i < 2 ? 'easy' : i < 6 ? 'normal' : 'hard', hpBonus: S.hpBonus || 0 },
       rows: map.rows || 2,
       bg: ['battle-' + map.id, 'battle-m0'],
@@ -664,6 +691,8 @@ const App = (() => {
       <h3>🔄 Il turno</h3>
       <ul>
         <li>All'inizio del turno peschi una carta, finché il mazzo non finisce. Ogni carta ha una <b>clessidra ⌛</b>: il numero di turni che deve passare in mano prima di poterla giocare. Le carte deboli si giocano subito, le più forti richiedono più turni. Quando la clessidra arriva a zero la carta si illumina (✦) e puoi giocare tutte le carte pronte che vuoi, finché hai caselle libere.</li>
+        <li><b>Incantesimi</b>: carte senza razza che si mettono in qualsiasi mazzo. Hanno anche loro la clessidra; quando sono pronte le clicchi (o le trascini) sul bersaglio, per esempio la Freccia del Cacciatore fa 4 danni a una creatura o all'eroe nemico. Si usano una volta sola.</li>
+        <li><b>Meno fortuna</b>: il mazzo viene mescolato in modo che le carte arrivino più o meno in ordine di clessidra, prima le rapide e poi le forti. Accanto al mazzo vedi sempre la <b>prossima carta</b> che pescherai, così puoi pianificare.</li>
         <li>Anche i poteri dell'eroe hanno una clessidra: dopo l'uso si ricaricano in qualche turno. L'abilità suprema è pronta dopo alcuni turni e si usa una sola volta per battaglia.</li>
         <li><b>Trascina</b> (o clicca) le carte nelle <b>3 caselle vicine al tuo eroe</b> e usa il <b>potere</b> del tuo eroe. Dal livello 9 l'eroe ha anche un'<b>abilità suprema</b>, usabile una volta per battaglia.</li>
         <li>Premi <b>Fine turno</b>: tutte le tue creature <b>avanzano e attaccano da sole</b>, partendo dalla più avanzata.</li>

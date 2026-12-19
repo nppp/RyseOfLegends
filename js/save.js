@@ -112,6 +112,7 @@ const Save = (() => {
   /* ---- mazzo ---- */
   function cardPower(id, lvl) {
     const c = getCard(id), s = cardStats(id, lvl);
+    if (c.type === 'spell') return 1.1 + lvl * 0.4 + RARITY_ORDER.indexOf(c.rarity) * 0.35 + Math.random() * 0.3;
     return (s.atk + s.hp * 0.9 + s.kw.length * 1.2 + (s.play || s.death ? 1.5 : 0)) / (c.cost + 1.2) + lvl * 0.4 + RARITY_ORDER.indexOf(c.rarity) * 0.3 + Math.random() * 0.3;
   }
   /* costruisce un mazzo da un insieme {chiave: copie} */
@@ -291,17 +292,34 @@ const Save = (() => {
   }
 
   /* ---- mazzi avversari ---- */
-  function enemyDeck(factions, size, maxR, lvDist) {
+  function enemyDeck(factions, size, maxR, lvDist, seedKey) {
     const lim = RARITY_ORDER.indexOf(maxR);
     const pool = {};
+    // con un seme la stessa sfida ha sempre lo stesso mazzo nemico: la difficoltà non cambia a caso tra un tentativo e l'altro
+    let sd = 0; String(seedKey || '').split('').forEach(ch => { sd = (sd * 31 + ch.charCodeAt(0)) % 2147483647; });
+    const rand = seedKey ? () => { sd = (sd * 16807 + 11) % 2147483647; return sd / 2147483647; } : Math.random;
+    const realRandom = Math.random;
+    if (seedKey) Math.random = rand;
+    try {
     COLLECTIBLE.forEach(c => {
-      if (factions && factions.indexOf(c.faction) === -1) return;
+      if (factions && factions.indexOf(c.faction) === -1 && !(c.faction === 'neutro' && size >= 12)) return;
       if (RARITY_ORDER.indexOf(c.rarity) > lim) return;
       const r = Math.random();
       const lvl = r < lvDist[0] ? 1 : r < lvDist[0] + lvDist[1] ? 2 : 3;
-      pool[key(c.id, lvl)] = c.rarity === 'unique' ? 1 : 2;
+      pool[key(c.id, lvl)] = c.rarity === 'unique' || c.faction === 'neutro' ? 1 : 2;
     });
-    return buildDeckFrom(pool, size, factions ? factions[0] : null);
+    const deck = buildDeckFrom(pool, size, factions ? factions[0] : null);
+    // anche i nemici usano qualche incantesimo (1 ogni 7 carte, dalla dodicesima in su)
+    const nSp = size >= 12 ? Math.floor(size / 7) : 0;
+    const spells = Object.keys(pool).map(parse).filter(x => getCard(x.id).type === 'spell' && !deck.some(d => d.id === x.id));
+    for (let k = 0; k < nSp && spells.length; k++) {
+      const sp = spells.splice(Math.floor(Math.random() * spells.length), 1)[0];
+      let worst = -1, wv = 1e9;
+      deck.forEach((d, j) => { if (getCard(d.id).type !== 'spell' && getCard(d.id).rarity !== 'unique') { const v = cardPower(d.id, d.lvl); if (v < wv) { wv = v; worst = j; } } });
+      if (worst >= 0) deck[worst] = sp;
+    }
+    return deck;
+    } finally { Math.random = realRandom; }
   }
 
   return {

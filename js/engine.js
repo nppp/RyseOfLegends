@@ -19,6 +19,14 @@ const Engine = (() => {
 
   function rnd(n) { return Math.floor(Math.random() * n); }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  /* Ordine del mazzo meno casuale: le carte arrivano più o meno in ordine di clessidra
+     (prima le rapide, poi le forti), con un po' di varietà. Così una partita non si decide
+     perché le carte buone escono troppo presto o troppo tardi, ma da come le giochi. */
+  function curveOrder(cards) {
+    const keyed = shuffle(cards).map(x => ({ x, k: (getCard(x.id).wait || 0) + Math.random() * 2.2 }));
+    keyed.sort((a, b) => b.k - a.k);   // si pesca dalla fine: in fondo all'array le carte più rapide
+    return keyed.map(o => o.x);
+  }
   function has(u, k) { return u.kw.indexOf(k) !== -1; }
   const dir = pi => pi === 0 ? 1 : -1;
   const heroColOf = pi => pi === 0 ? -1 : COLS;           // colonna "virtuale" dell'eroe
@@ -31,7 +39,7 @@ const Engine = (() => {
     return {
       name: cfg.name, hero: cfg.hero, level: kit.level, portrait: cfg.portrait || kit.portrait, kit,
       hp, maxHp: hp, cd: 0, turns: 0, ultUsed: false,
-      deck: shuffle(cfg.deck.map(x => ({ id: x.id, lvl: x.lvl || 1 }))), hand: [], lost: 0,
+      deck: curveOrder(cfg.deck.map(x => ({ id: x.id, lvl: x.lvl || 1 }))), hand: [], lost: 0,
       isAI: !!cfg.isAI, difficulty: cfg.difficulty || 'normal',
     };
   }
@@ -544,7 +552,7 @@ const Engine = (() => {
       p.hand.splice(i, 1);
       ev(G, { type: 'play', pi, id: item.id, target: opt.target || null });
       log(G, `${p.name} usa ${c.name}.`);
-      runEffects(G, c.effects, { pi, target: opt.target || null });
+      runEffects(G, (cardStats(item.id, item.lvl).effects || c.effects), { pi, target: opt.target || null });
     }
     cleanup(G);
     return true;

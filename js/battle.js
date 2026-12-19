@@ -112,11 +112,13 @@ const Battle = (() => {
       const item = p.hand[i];
       if (!item) { slots += '<div class="slot empty"><span>✦</span></div>'; continue; }
       const playable = human && Engine.canPlay(G, viewer, i);
-      const selected = sel && sel.kind === 'hand' && sel.i === i;
+      const selected = sel && (sel.kind === 'hand' || sel.kind === 'spell') && sel.i === i;
       slots += `<div class="slot ${playable ? 'playable' : ''} ${selected ? 'selected' : ''} ${item.t > 0 ? 'waiting' : ''}" data-hand="${i}">${R.card(item.id, item.lvl, { extraClass: 'in-hand', wait: item.t || 0 })}</div>`;
     }
     $('hand').innerHTML = slots;
-    $('deck-pile').innerHTML = `<div class="pile-card" title="Carte rimaste nel mazzo">${R.cardBack()}<div class="pile-count">${p.deck.length}</div></div>`;
+    const next = p.deck[p.deck.length - 1];
+    $('deck-pile').innerHTML = `<div class="pile-card" title="Carte rimaste nel mazzo">${R.cardBack()}<div class="pile-count">${p.deck.length}</div></div>
+      ${next ? `<div class="pile-next" title="La prossima carta che pescherai">${R.card(next.id, next.lvl, { extraClass: 'mini-next' })}<small>Prossima</small></div>` : ''}`;
     $('actions').innerHTML = `<button class="btn end-turn ${human ? 'pulse' : ''}" id="btn-end" ${human ? '' : 'disabled'}>${human ? 'Fine turno ⚔️' : (G.over ? 'Fine' : (busy ? 'Battaglia…' : 'Turno nemico…'))}</button>
       <div class="speed-row"><button class="btn small ghost ${fast ? 'on' : ''}" id="btn-fast" title="Animazioni veloci" ${auto ? 'disabled' : ''}>⏩ ${fast ? 'Veloce' : 'Normale'}</button>
       <button class="btn small ghost ${auto ? 'on' : ''} ${!auto && nothingLeft() ? 'hint' : ''}" id="btn-auto" title="I turni finiscono da soli, a velocità massima, finché non lo spegni">🔁 Auto${auto ? ' ON' : ''}</button></div>`;
@@ -378,16 +380,22 @@ const Battle = (() => {
     sel = newSel; hl = { refs: [], cells: [] };
     if (sel && sel.kind === 'hand') hl.cells = Engine.emptyCells(G, viewer);
     else if (sel && sel.kind === 'power') hl.refs = Engine.validTargets(G, viewer, Engine.getPower(G.players[viewer], sel.key).target);
+    else if (sel && sel.kind === 'spell') hl.refs = Engine.validTargets(G, viewer, getCard(G.players[viewer].hand[sel.i].id).target);
     render();
   }
 
   function onHandClick(i) {
     if (!isHumanTurn()) return;
-    if (sel && sel.kind === 'hand' && sel.i === i) return select(null);
+    if (sel && (sel.kind === 'hand' || sel.kind === 'spell') && sel.i === i) return select(null);
     const p = G.players[viewer], c = getCard(p.hand[i].id);
     if (p.hand[i].t > 0) return toast(`${c.name} sarà pronta tra ${p.hand[i].t === 1 ? '1 turno' : p.hand[i].t + ' turni'}.`);
+    if (c.type !== 'creature') {
+      // incantesimo: senza bersaglio si lancia subito, altrimenti si sceglie su chi
+      if (!c.target) return perform(viewer, { t: 'play', i });
+      if (!Engine.validTargets(G, viewer, c.target).length) return toast('Non ci sono bersagli validi per questo incantesimo.');
+      return select({ kind: 'spell', i });
+    }
     if (!Engine.canPlay(G, viewer, i)) return toast('Non ci sono caselle libere nella tua zona di schieramento.');
-    if (c.type !== 'creature') return perform(viewer, { t: 'play', i });
     select({ kind: 'hand', i });
   }
   function onPowerClick(key) {
@@ -403,8 +411,9 @@ const Battle = (() => {
     select({ kind: 'power', key });
   }
   function onRefClick(ref) {
-    if (!isHumanTurn() || !sel || sel.kind !== 'power' || hl.refs.indexOf(ref) === -1) return false;
-    perform(viewer, { t: 'power', k: sel.key, target: ref });
+    if (!isHumanTurn() || !sel || (sel.kind !== 'power' && sel.kind !== 'spell') || hl.refs.indexOf(ref) === -1) return false;
+    if (sel.kind === 'spell') perform(viewer, { t: 'play', i: sel.i, target: ref });
+    else perform(viewer, { t: 'power', k: sel.key, target: ref });
     return true;
   }
   function onCellClick(row, col) {
@@ -428,8 +437,10 @@ const Battle = (() => {
   /* ---------- trascinamento delle carte ---------- */
   function dragStart(e, slot) {
     const i = +slot.dataset.hand, p = G.players[viewer], item = p.hand[i];
-    if (!item || getCard(item.id).type !== 'creature' || !Engine.canPlay(G, viewer, i)) return;
-    drag = { i, x0: e.clientX, y0: e.clientY, active: false, ghost: null, id: item.id };
+    if (!item || !Engine.canPlay(G, viewer, i)) return;
+    const c = getCard(item.id);
+    if (c.type !== 'creature' && !c.target) return;
+    drag = { i, x0: e.clientX, y0: e.clientY, active: false, ghost: null, id: item.id, spell: c.type !== 'creature' };
   }
   function dragMove(e) {
     if (!drag) return;
@@ -437,9 +448,9 @@ const Battle = (() => {
       if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
       drag.active = true;
       hideTip();
-      select({ kind: 'hand', i: drag.i });
+      select({ kind: drag.spell ? 'spell' : 'hand', i: drag.i });
       const g = document.createElement('div');
-      g.className = 'drag-ghost'; g.innerHTML = R.unit({ uid: 0, id: drag.id, lvl: G.players[viewer].hand[drag.i].lvl, atk: cardStats(drag.id, 1).atk, hp: cardStats(drag.id, 1).hp, maxHp: cardStats(drag.id, 1).hp, kw: [], frozen: 0, shield: false }, { side: viewer === 0 ? 'ally' : 'enemy' }).replace('data-ref="u0"', '');
+      g.className = 'drag-ghost'; g.innerHTML = drag.spell ? R.card(drag.id, G.players[viewer].hand[drag.i].lvl, { extraClass: 'small' }) : R.unit({ uid: 0, id: drag.id, lvl: G.players[viewer].hand[drag.i].lvl, atk: cardStats(drag.id, 1).atk, hp: cardStats(drag.id, 1).hp, maxHp: cardStats(drag.id, 1).hp, kw: [], frozen: 0, shield: false }, { side: viewer === 0 ? 'ally' : 'enemy' }).replace('data-ref="u0"', '');
       $('screen-battle').appendChild(g); drag.ghost = g;
     }
     drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
@@ -456,6 +467,11 @@ const Battle = (() => {
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const cell = el && el.closest('[data-cell]');
     dragJustEnded = true; setTimeout(() => { dragJustEnded = false; }, 50);
+    if (d.spell) {
+      const r = el && el.closest('[data-ref]');
+      if (r && onRefClick(r.dataset.ref)) return;
+      return select(null);
+    }
     if (cell) {
       const [row, col] = cell.dataset.cell.split(',').map(Number);
       if (onCellClick(row, col)) return;

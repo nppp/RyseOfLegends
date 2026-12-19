@@ -39,9 +39,21 @@ const R = (() => {
     const wait = opts.wait != null ? opts.wait : (c.wait || 0);
     const hourglass = `<div class="c-cost c-wait ${opts.wait != null ? (wait ? 'counting' : 'ready') : ''}" title="Turni di attesa in mano prima di poterla giocare">${opts.wait != null && !wait ? '✦' : `<small>⌛</small>${wait}`}</div>`;
     if (c.type !== 'creature') {
-      return `<div class="card rar-common spell ${opts.extraClass || ''}" data-card="${id}" data-lvl="1" ${opts.attrs || ''} style="--fc:#3a86c8">
-        <div class="c-frame">${hourglass}<div class="c-art"><span>${c.art}</span></div>
-        <div class="c-name">${esc(c.name)}</div><div class="c-type">Oggetto speciale</div><div class="c-text">${esc(c.text)}</div></div></div>`;
+      // incantesimo: cornice della rarità, simbolo grande, nome ed effetto scritti sulla carta
+      const sp = cardStats(id, lvl), rar = c.collectible ? c.rarity : 'common';
+      const fx = c.collectible ? effectLabels({ play: sp.effects }, c.faction).map(l => `<div class="fx">${l.label}</div>`).join('') : '';
+      return `<div class="card framed spellcard rar-${rar} lv${lvl} ${opts.gray ? 'gray' : ''} ${opts.extraClass || ''}" data-card="${id}" data-lvl="${lvl}" ${opts.attrs || ''} style="--fc:#9b6bd6;--rc:${RARITIES[rar].color}">
+        <div class="c-frame">
+          <div class="f-img sp-art"><span>${c.art}</span></div>
+          ${hourglass}
+          ${c.collectible ? `<div class="f-stars">${stars(lvl, rar)}</div>` : ''}
+          <div class="sp-name">${esc(c.name)}</div>
+          ${fx ? `<div class="f-abil">${fx}</div>` : ''}
+          <div class="sp-text">${esc(sp.text || c.text)}</div>
+        </div>
+        ${opts.badge ? `<div class="c-badge">${opts.badge}</div>` : ''}
+        ${opts.count != null ? `<div class="c-count">${opts.count}</div>` : ''}
+      </div>`;
     }
     const s = cardStats(id, lvl);
     /* carta dipinta con la sua cornice: si presenta come in Rise of Mythos */
@@ -148,7 +160,13 @@ const R = (() => {
   }
   function tipCard(id, lvl, playable) {
     const c = getCard(id);
-    if (c.type !== 'creature') return `<div class="tt-name">${c.art} ${esc(c.name)}</div><div class="tt-text">${esc(c.text)}</div><div class="tt-help">Si gioca subito.</div>`;
+    if (c.type !== 'creature') {
+      const sp = cardStats(id, lvl);
+      return `<div class="tt-name">${c.art} ${esc(c.name)}</div><div class="tt-sub">✨ Incantesimo${c.collectible ? ' · <span style="color:' + RARITIES[c.rarity].color + '">' + RARITIES[c.rarity].name + '</span> · ' + stars(lvl, c.rarity) : ''}</div>
+        <div class="tt-stats"><span class="tt-cost">⌛ ${c.wait ? 'pronta dopo ' + (c.wait === 1 ? '1 turno' : c.wait + ' turni') : 'si usa subito'}</span></div>
+        <div class="tt-text">${esc(sp.text || c.text)}</div>
+        <div class="tt-help">${c.target ? 'Clicca la carta e poi il bersaglio, oppure trascinala sul bersaglio.' : 'Clicca la carta: l\'effetto parte subito.'} Si usa una volta sola.</div>`;
+    }
     const s = cardStats(id, lvl);
     return `${head(c, lvl)}
       <div class="tt-stats"><span class="tt-cost">⌛ ${c.wait ? 'pronta dopo ' + (c.wait === 1 ? '1 turno' : c.wait + ' turni') : 'si gioca subito'}</span><span class="tt-atk">⚔️ ${s.atk}</span><span class="tt-hp">❤️ ${s.hp}</span></div>
