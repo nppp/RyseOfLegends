@@ -278,6 +278,17 @@ const Engine = (() => {
         });
         return res;
       }
+      case 'nearEnemies': {   // nemici nelle 8 caselle attorno (anche per chi è appena morto)
+        const f = ctx.self && findUnit(G, ctx.self);
+        const at = f ? { row: f.row, col: f.col } : ctx.at;
+        if (!at) return [];
+        const res = [];
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          const r = at.row + dr, c = at.col + dc;
+          if ((dr || dc) && r >= 0 && r < G.rows && c >= 0 && c < COLS) { const o = G.board[r][c]; if (o && o.owner !== pi) res.push('u' + o.uid); }
+        }
+        return res;
+      }
       case 'randomEnemyUnit': { const a = units(opi); return a.length ? [a[rnd(a.length)]] : []; }
       case 'randomEnemy': { const a = units(opi).concat(['h' + opi]); return [a[rnd(a.length)]]; }
     }
@@ -332,7 +343,7 @@ const Engine = (() => {
             log(G, `${unitName(u)} torna in vita!`);
             continue;
           }
-          dead.push(u); G.board[r][c] = null;
+          u._at = { row: r, col: c }; dead.push(u); G.board[r][c] = null;
         }
       }
       if (!dead.length) break;
@@ -343,7 +354,7 @@ const Engine = (() => {
       }
       for (const u of dead) {
         const s = cardStats(u.id, u.lvl);
-        if (s.death) runEffects(G, s.death, { pi: u.owner, self: null });
+        if (s.death) runEffects(G, s.death, { pi: u.owner, self: null, at: u._at });
         const k = G.players[u.owner].kit;
         if (k.allyDeath.length && !getCard(u.id).token) runEffects(G, k.allyDeath, { pi: u.owner, self: null });
       }

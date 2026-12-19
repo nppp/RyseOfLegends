@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: sale di 0.1 a ogni modifica pubblicata */
-const GAME_VERSION = '1.0';
+const GAME_VERSION = '1.1';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -39,30 +39,30 @@ const KEYWORDS = {
 };
 /* abilità per creatura: si sommano a quelle di base. "nome" oppure "nome:N" per i valori */
 const ABILITY_SPEC = {
-  // UMANI: armature, cavalleria che carica, cure
-  hu_recluta: 'armatura:1', hu_arciere: 'distanza', hu_picchiere: 'vigilanza', hu_frate: 'cura:1',
-  hu_cavaliere: 'rapido,carica:1', hu_ingegnere: 'distanza,spezza', hu_berserker: 'rabbia:1,fendente',
-  hu_paladino: 'armatura:1,martire', hu_grifone: 'volare,carica:1', hu_giovanna: 'eroico:1,contrattacco',
-  // ELFI: archi, bestie veloci, rigenerazione
-  el_esploratore: 'distanza', el_lupo: 'rapido', el_danzatrice: 'eroico:1', el_druido: 'cura:1',
-  el_cervo: 'rapido,carica:1', el_pantera: 'rapido,perforazione', el_sentinella: 'armatura:1,vigilanza',
-  el_ent: 'armatura:1,rigenera:2', el_aquila: 'volare,perforazione', el_unicorno: 'cura:2,rapido,carica:1',
-  // NON-MORTI: rianimazione, veleno, vampirismo
-  un_scheletro: 'rianima', un_zombi: 'veleno:1', un_arciere: 'distanza', un_pipistrello: 'volare',
-  un_ghoul: 'rabbia:1,rianima', un_banshee: 'volare,stordimento:1', un_negromante: 'distanza',
-  un_cavaliere: 'rapido,vampiro', un_golem: 'armatura:1,fendente', un_conte: 'vampiro,volare,rianima',
-  // GOBLIN: veloci, rabbiosi, esplosivi
-  go_predone: 'rapido', go_fromboliere: 'distanza', go_sciamano: 'cura:1',
-  go_lupo: 'rapido,carica:1', go_orco: 'rabbia:1', go_razzo: 'volare,rapido',
-  go_troll: 'rigenera:2', go_macchina: 'distanza,spezza', go_bruk: 'fendente,rabbia:1,armatura:1',
-  // DRAGHI: volo, fuoco, scaglie
-  dr_coboldo: 'vigilanza', dr_draghetto: 'volare', dr_salamandra: 'distanza', dr_sacerdotessa: 'cura:1',
-  dr_drake: 'rapido,carica:1', dr_viverna: 'volare,veleno:1', dr_guardiano: 'armatura:2',
+  // UMANI
+  hu_recluta: 'armatura:1', hu_arciere: 'distanza', hu_picchiere: 'contrattacco', hu_frate: '',
+  hu_cavaliere: 'rapido,carica:1', hu_ingegnere: 'distanza,spezza', hu_berserker: 'fendente,rabbia:1',
+  hu_paladino: 'martire,armatura:1', hu_grifone: 'volare,carica:1', hu_giovanna: 'eroico:1,contrattacco',
+  // ELFI
+  el_esploratore: 'distanza', el_lupo: 'rapido', el_danzatrice: 'furia', el_druido: '',
+  el_cervo: 'rapido,stordimento:1', el_pantera: 'rapido,perforazione', el_sentinella: 'armatura:1,vigilanza',
+  el_ent: 'armatura:1,rigenera:2', el_aquila: 'volare', el_unicorno: 'cura:2,rapido,carica:1',
+  // NON-MORTI
+  un_scheletro: 'rianima', un_zombi: '', un_arciere: 'distanza', un_pipistrello: 'volare',
+  un_ghoul: 'veleno:1,rabbia:1', un_banshee: 'volare,indebolimento:1', un_negromante: 'distanza',
+  un_cavaliere: 'rapido,vampiro', un_golem: 'fendente,rianima', un_conte: 'vampiro,volare,rianima',
+  // GOBLIN
+  go_predone: 'rapido', go_fromboliere: 'distanza', go_bombarolo: '', go_sciamano: 'indebolimento:1',
+  go_lupo: 'rapido,rabbia:1', go_orco: 'spezza', go_razzo: 'volare',
+  go_troll: 'rigenera:3', go_macchina: 'distanza,fendente', go_bruk: 'furia,rabbia:1,armatura:1',
+  // DRAGHI
+  dr_coboldo: 'scudo', dr_draghetto: 'volare', dr_salamandra: 'fendente', dr_sacerdotessa: '',
+  dr_drake: 'rapido,armatura:1', dr_viverna: 'volare,veleno:1', dr_guardiano: 'armatura:2,contrattacco',
   dr_rosso: 'volare,fendente', dr_fenice: 'volare,rianima', dr_antico: 'volare,fendente,armatura:1',
-  // ANGELI: i loro danni sono sacri e impediscono la rianimazione
-  an_novizio: 'vigilanza', an_spirito: 'volare', an_arciere: 'distanza', an_sacerdotessa: 'cura:1',
-  an_valchiria: 'volare,carica:1', an_guardiano: 'armatura:1,martire', an_inquisitore: 'spezza,eroico:1',
-  an_arcangelo: 'volare,contrattacco', an_leone: 'rapido,carica:2', an_serafino: 'volare,cura:2,scudo',
+  // ANGELI
+  an_novizio: 'vigilanza', an_spirito: 'volare', an_arciere: 'distanza', an_sacerdotessa: 'cura:2',
+  an_valchiria: 'volare,eroico:1', an_guardiano: 'muro,martire', an_inquisitore: 'spezza',
+  an_arcangelo: 'volare,fendente', an_leone: 'rapido,carica:2', an_serafino: 'volare,cura:2,scudo',
 };
 const VALUED = Object.keys(KEYWORDS).filter(k => KEYWORDS[k].valued);
 
@@ -107,16 +107,16 @@ const drawN = n => ({ t: 'draw', n });
 
 /* Ogni razza: 4 comuni, 3 normali, 2 rare, 1 unica (l'eroe è fuori dal campo).
    Colonne: id, nome, rarità, potenza (decide la clessidra), attacco, salute, icona di riserva, abilità, extra */
-/* ---- UMANI ---- */
+/* ---- UMANI: disciplina, armature, cavalleria che carica ---- */
 add('umani', [
-  ['hu_recluta',    'Recluta',                 'common', 1, 1, 5, '🧑'],
+  ['hu_recluta',    'Recluta',                 'common', 1, 1, 4, '🧑'],
   ['hu_arciere',    'Arciere del Villaggio',   'common', 2, 2, 4, '🏹'],
-  ['hu_picchiere',  'Picchiere',               'common', 2, 2, 6, '🛡️'],
-  ['hu_frate',      'Frate Guaritore',         'common', 2, 1, 5, '🧔'],
+  ['hu_picchiere',  'Picchiere',               'common', 2, 2, 5, '🛡️'],
+  ['hu_frate',      'Frate Guaritore',         'common', 2, 1, 4, '🧔', [], { play: [heal(3, 'hero')], turn: [heal(1, 'adjacent')] }],
   ['hu_cavaliere',  'Cavaliere',               'normal', 3, 3, 5, '🐴'],
   ['hu_ingegnere',  'Ingegnere d\'Assedio',    'normal', 4, 3, 4, '⚙️', [], { range: 5 }],
   ['hu_berserker',  'Berserker',               'normal', 4, 4, 6, '🪓'],
-  ['hu_paladino',   'Paladino',                'rare',   5, 4, 8, '⚔️'],
+  ['hu_paladino',   'Paladino',                'rare',   5, 4, 8, '⚔️', [], { play: [shield('adjacent')] }],
   ['hu_grifone',    'Cavaliere del Grifone',   'rare',   5, 4, 6, '🦅'],
   ['hu_giovanna',   'Giovanna, la Santa Condottiera', 'unique', 7, 5, 9, '🕊️', [], { play: [buff(1, 1, 'otherFriendly')] }],
 ]);
@@ -125,80 +125,83 @@ add('umani', [
   ['hu_tok_veterano', 'Veterano', 'common', 3, 3, 3, '⚔️', [], { artId: 'hu_picchiere' }],
 ], true);
 
-/* ---- ELFI ---- */
+/* ---- ELFI: archi precisi, bestie veloci, natura che protegge ---- */
 add('elfi', [
-  ['el_esploratore','Esploratore Silvano',     'common', 1, 2, 3, '🏹', [], { range: 3 }],
-  ['el_lupo',       'Lupo della Foresta',      'common', 2, 3, 4, '🐺'],
-  ['el_danzatrice', 'Danzatrice delle Lame',   'common', 2, 3, 4, '🗡️'],
-  ['el_druido',     'Druido',                  'common', 2, 1, 5, '🌿'],
-  ['el_cervo',      'Cavaliere del Cervo',     'normal', 3, 3, 5, '🦌'],
-  ['el_pantera',    'Pantera d\'Ombra',        'normal', 3, 4, 4, '🐆'],
+  ['el_esploratore','Esploratore Silvano',     'common', 1, 1, 2, '🏹', [], { range: 3, play: [dmg(1, 'randomEnemyUnit')] }],
+  ['el_lupo',       'Lupo della Foresta',      'common', 2, 2, 3, '🐺', [], { play: [summon('el_tok_lupo')] }],
+  ['el_danzatrice', 'Danzatrice delle Lame',   'common', 2, 2, 3, '🗡️'],
+  ['el_druido',     'Druido',                  'common', 2, 1, 5, '🌿', [], { turn: [buff(0, 1, 'adjacent')] }],
+  ['el_cervo',      'Cavaliere del Cervo',     'normal', 3, 3, 4, '🦌'],
+  ['el_pantera',    'Pantera d\'Ombra',        'normal', 3, 4, 3, '🐆'],
   ['el_sentinella', 'Sentinella di Quercia',   'normal', 3, 2, 8, '🌳'],
   ['el_ent',        'Antico Ent',              'rare',   6, 4, 10, '🌲'],
-  ['el_aquila',     'Aquila Reale',            'rare',   5, 4, 7, '🦅'],
-  ['el_unicorno',   'L\'Unicorno Bianco',      'unique', 7, 5, 8, '🦄'],
+  ['el_aquila',     'Aquila Reale',            'rare',   5, 4, 5, '🦅', [], { play: [freeze('randomEnemyUnit')] }],
+  ['el_unicorno',   'L\'Unicorno Bianco',      'unique', 7, 5, 8, '🦄', [], { play: [heal(99, 'hero')] }],
 ]);
+add('elfi', [
+  ['el_tok_lupo', 'Lupacchiotto', 'common', 1, 1, 1, '🐺', ['rapido'], { artId: 'el_lupo' }],
+], true);
 
-/* ---- NON-MORTI ---- */
+/* ---- NON-MORTI: tornano dalla tomba, veleno, sangue ---- */
 add('nonmorti', [
   ['un_scheletro',  'Scheletro Guerriero',     'common', 1, 1, 2, '💀'],
-  ['un_zombi',      'Zombi Putrido',           'common', 2, 2, 4, '🧟'],
-  ['un_arciere',    'Arciere Scheletro',       'common', 2, 2, 3, '🏹'],
-  ['un_pipistrello','Pipistrello Vampiro',     'common', 2, 2, 3, '🦇'],
+  ['un_zombi',      'Zombi Putrido',           'common', 2, 2, 4, '🧟', [], { death: [summon('un_tok_scheletro')] }],
+  ['un_arciere',    'Arciere Scheletro',       'common', 2, 3, 2, '🏹'],
+  ['un_pipistrello','Pipistrello Vampiro',     'common', 2, 2, 2, '🦇', [], { death: [heal(2, 'hero')] }],
   ['un_ghoul',      'Ghoul',                   'normal', 3, 3, 4, '👹'],
-  ['un_banshee',    'Banshee',                 'normal', 3, 2, 4, '👻'],
+  ['un_banshee',    'Banshee',                 'normal', 3, 2, 3, '👻', [], { play: [dmg(1, 'allEnemyUnits')] }],
   ['un_negromante', 'Negromante',              'normal', 4, 2, 5, '🧙', [], { range: 3, play: [summon('un_tok_scheletro')] }],
   ['un_cavaliere',  'Cavaliere della Morte',   'rare',   5, 4, 6, '🏇'],
-  ['un_golem',      'Golem d\'Ossa',           'rare',   6, 4, 8, '🦴'],
-  ['un_conte',      'Il Conte Vampiro',        'unique', 7, 5, 7, '🧛'],
+  ['un_golem',      'Golem d\'Ossa',           'rare',   6, 5, 7, '🦴'],
+  ['un_conte',      'Il Conte Vampiro',        'unique', 7, 5, 7, '🧛', [], { play: [dmg(2, 'enemyHero'), heal(2, 'hero')] }],
 ]);
 add('nonmorti', [
   ['un_tok_scheletro', 'Scheletro', 'common', 1, 1, 1, '💀', [], { artId: 'un_scheletro' }],
 ], true);
 
-/* ---- GOBLIN ---- */
+/* ---- GOBLIN: veloci, rabbiosi, esplosivi ---- */
 add('goblin', [
-  ['go_predone',    'Goblin Predone',          'common', 1, 3, 3, '👺'],
-  ['go_fromboliere','Goblin Fromboliere',      'common', 1, 2, 3, '🪨', [], { range: 3 }],
-  ['go_bombarolo',  'Goblin Bombarolo',        'common', 2, 3, 3, '💣', [], { death: [dmg(2, 'adjacent')] }],
-  ['go_sciamano',   'Sciamano Goblin',         'common', 2, 1, 6, '🪶'],
+  ['go_predone',    'Goblin Predone',          'common', 1, 2, 3, '👺'],
+  ['go_fromboliere','Goblin Fromboliere',      'common', 1, 1, 3, '🪨', [], { range: 3, play: [dmg(1, 'enemyHero')] }],
+  ['go_bombarolo',  'Goblin Bombarolo',        'common', 2, 3, 3, '💣', [], { death: [dmg(2, 'nearEnemies')] }],
+  ['go_sciamano',   'Sciamano Goblin',         'common', 2, 1, 4, '🪶', [], { play: [buff(1, 0, 'kin')] }],
   ['go_lupo',       'Cavaliere di Lupo',       'normal', 3, 4, 4, '🐺'],
-  ['go_orco',       'Orco Picchiatore',        'normal', 3, 5, 6, '👹'],
-  ['go_razzo',      'Goblin col Razzo',        'normal', 3, 4, 5, '🚀'],
+  ['go_orco',       'Orco Picchiatore',        'normal', 3, 4, 6, '👹'],
+  ['go_razzo',      'Goblin col Razzo',        'normal', 3, 4, 2, '🚀', [], { death: [dmg(3, 'randomEnemyUnit')] }],
   ['go_troll',      'Troll delle Caverne',     'rare',   5, 5, 9, '🧌'],
-  ['go_macchina',   'Macchina da Guerra',      'rare',   6, 5, 8, '🛞', [], { range: 5 }],
-  ['go_bruk',       'Bruk, l\'Ogre a Due Teste','unique', 7, 7, 10, '👹'],
+  ['go_macchina',   'Macchina da Guerra',      'rare',   6, 4, 7, '🛞', [], { range: 5 }],
+  ['go_bruk',       'Bruk, l\'Ogre a Due Teste','unique', 7, 6, 10, '👹'],
 ]);
 
-/* ---- DRAGHI ---- */
+/* ---- DRAGHI: volo, fuoco, scaglie ---- */
 add('draghi', [
-  ['dr_coboldo',    'Coboldo Squamato',        'common', 1, 2, 6, '🦎'],
-  ['dr_draghetto',  'Draghetto di Fuoco',      'common', 2, 2, 5, '🐲'],
-  ['dr_salamandra', 'Salamandra Sputafuoco',   'common', 2, 3, 4, '🔥', [], { range: 3 }],
-  ['dr_sacerdotessa','Sacerdotessa del Drago', 'common', 2, 1, 6, '🧝‍♀️'],
-  ['dr_drake',      'Cavaliere di Drake',      'normal', 3, 4, 5, '🦖'],
-  ['dr_viverna',    'Viverna Velenosa',        'normal', 3, 3, 6, '🐍'],
-  ['dr_guardiano',  'Guardiano Draconico',     'normal', 3, 4, 9, '🛡️'],
-  ['dr_rosso',      'Drago Rosso',             'rare',   5, 6, 8, '🐉'],
+  ['dr_coboldo',    'Coboldo Squamato',        'common', 1, 1, 3, '🦎'],
+  ['dr_draghetto',  'Draghetto di Fuoco',      'common', 2, 2, 3, '🐲'],
+  ['dr_salamandra', 'Salamandra Sputafuoco',   'common', 2, 2, 4, '🔥'],
+  ['dr_sacerdotessa','Sacerdotessa del Drago', 'common', 2, 2, 4, '🧝‍♀️', [], { play: [shield('adjacent')] }],
+  ['dr_drake',      'Cavaliere di Drake',      'normal', 3, 3, 5, '🦖'],
+  ['dr_viverna',    'Viverna Velenosa',        'normal', 3, 3, 5, '🐍'],
+  ['dr_guardiano',  'Guardiano Draconico',     'normal', 3, 3, 8, '🛡️'],
+  ['dr_rosso',      'Drago Rosso',             'rare',   5, 5, 7, '🐉', [], { play: [dmg(1, 'enemyFrontRow')] }],
   ['dr_fenice',     'Fenice',                  'rare',   5, 4, 5, '🐦‍🔥'],
-  ['dr_antico',     'Il Drago Antico',         'unique', 8, 8, 12, '🐉'],
+  ['dr_antico',     'Il Drago Antico',         'unique', 8, 7, 11, '🐉', [], { play: [dmg(1, 'allEnemyUnits')] }],
 ]);
 add('draghi', [
   ['dr_tok_antico', 'Drago Antico', 'common', 8, 8, 8, '🐉', ['volare'], { artId: 'dr_antico' }],
 ], true);
 
-/* ---- ANGELI ---- */
+/* ---- ANGELI: luce, scudi, danni sacri che impediscono la rianimazione ---- */
 add('angeli', [
   ['an_novizio',    'Novizio Celeste',         'common', 1, 1, 3, '🙏'],
-  ['an_spirito',    'Spirito di Luce',         'common', 1, 1, 2, '✨'],
+  ['an_spirito',    'Spirito di Luce',         'common', 1, 1, 1, '✨', [], { death: [heal(2, 'allFriendlyUnits')] }],
   ['an_arciere',    'Arciere di Luce',         'common', 2, 2, 3, '🏹'],
-  ['an_sacerdotessa','Sacerdotessa del Sole',  'common', 2, 1, 4, '☀️'],
+  ['an_sacerdotessa','Sacerdotessa del Sole',  'common', 2, 1, 3, '☀️'],
   ['an_valchiria',  'Valchiria',               'normal', 4, 3, 4, '🦢'],
-  ['an_guardiano',  'Guardiano del Tempio',    'normal', 3, 2, 6, '🗿'],
-  ['an_inquisitore','Inquisitore',             'normal', 4, 4, 4, '🔥'],
-  ['an_arcangelo',  'Arcangelo',               'rare',   6, 5, 5, '😇'],
+  ['an_guardiano',  'Guardiano del Tempio',    'normal', 3, 2, 8, '🗿'],
+  ['an_inquisitore','Inquisitore',             'normal', 4, 4, 4, '🔥', [], { play: [dmg(2, 'randomEnemyUnit')] }],
+  ['an_arcangelo',  'Arcangelo',               'rare',   6, 5, 6, '😇'],
   ['an_leone',      'Leone Celeste',           'rare',   5, 4, 5, '🦁'],
-  ['an_serafino',   'Il Serafino',             'unique', 8, 6, 8, '🔆', [], { play: [heal(5, 'hero')] }],
+  ['an_serafino',   'Il Serafino',             'unique', 8, 6, 9, '🔆', [], { play: [heal(5, 'hero')] }],
 ]);
 
 /* carta speciale "Clessidra del Tempo": accorcia l'attesa delle carte in mano */
@@ -309,14 +312,14 @@ function cardStats(id, lvl) {
 /* ---------------- TESTI AUTOMATICI ---------------- */
 const DAT = {
   hero: 'al tuo eroe', allFriendly: 'a tutti i tuoi personaggi', allFriendlyUnits: 'a tutte le tue creature',
-  adjacent: 'alle tue creature adiacenti', otherFriendly: 'a tutte le tue altre creature', self: 'a sé stessa',
+  adjacent: 'alle tue creature adiacenti', nearEnemies: 'ai nemici attorno a sé', otherFriendly: 'a tutte le tue altre creature', self: 'a sé stessa',
   randomEnemy: 'a un nemico casuale', randomEnemyUnit: 'a una creatura nemica casuale', allEnemyUnits: 'a tutte le creature nemiche',
   allEnemies: 'a tutti i nemici (eroe compreso)', enemyHero: 'all\'eroe nemico', enemyFrontRow: 'alla creatura più avanzata di ogni corsia nemica',
   allUnits: 'a tutte le creature in campo', target: 'al bersaglio scelto',
 };
 const OBJ = {
   randomEnemyUnit: 'una creatura nemica casuale', allEnemyUnits: 'tutte le creature nemiche', enemyFrontRow: 'la creatura più avanzata di ogni corsia nemica',
-  target: 'il bersaglio scelto', allUnits: 'tutte le creature in campo', allFriendlyUnits: 'tutte le tue creature', self: 'sé stessa',
+  hero: 'il tuo eroe', target: 'il bersaglio scelto', allUnits: 'tutte le creature in campo', allFriendlyUnits: 'tutte le tue creature', self: 'sé stessa',
 };
 function effectPhrase(e, fac) {
   const dat = e.to === 'kin' ? `alle tue altre creature ${FACTIONS[fac].name}` : (DAT[e.to] || '');
