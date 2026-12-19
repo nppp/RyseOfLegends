@@ -236,7 +236,9 @@ const App = (() => {
       <p class="hint">Tutte le creature esistenti. A colori quelle che possiedi (con il numero di copie), in bianco e nero quelle che ti mancano. Clicca una carta per vedere le sue 3 evoluzioni.</p>
       ${facFilter(st.bookFac, 'bf', true)}
       <div class="legend">${RARITY_ORDER.map(r => `<span style="color:${RARITIES[r].color}">★ ${RARITIES[r].name}</span>`).join('')}</div>
-      <div class="card-grid">${list.map(c => {
+      <div class="book-rows">${FACTION_ORDER.filter(f => list.some(c => c.faction === f)).map(f => `
+        <div class="book-row-title" style="--cc:${FACTIONS[f].color}">${FACTIONS[f].icon} ${FACTIONS[f].name}</div>
+        <div class="book-row">${list.filter(c => c.faction === f).map(c => {
         const n = Save.totalOwned(c.id);
         const lv = [1, 2, 3].map(l => Save.owned(c.id, l));
         const best = lv[2] ? 3 : lv[1] ? 2 : 1;
@@ -247,7 +249,7 @@ const App = (() => {
             ${[3, 2, 1].map(l => R.card(c.id, l, { gray: !lv[l - 1], badge: lv[l - 1] ? '×' + lv[l - 1] : '', extraClass: 'coll pos' + order.indexOf(l) })).join('')}
           </div>
           <div class="evo-tabs">${lv.map((x, i) => `<button class="${x ? 'has' : ''} ${i + 1 === best ? 'on' : ''}" data-lvl="${i + 1}">${'★'.repeat(i + 1)} <b>${x}</b></button>`).join('')}</div></div>`;
-      }).join('')}</div>`;
+      }).join('')}</div>`).join('')}</div>`;
     $('camp-body').querySelectorAll('[data-bf]').forEach(b => b.onclick = () => { st.bookFac = b.dataset.bf; renderBook(); });
     $('camp-body').querySelectorAll('[data-evo]').forEach(el => el.onclick = () => evolutionModal(el.dataset.evo));
     /* sfogliare i 3 livelli: pulsanti sotto la pila, rotella sopra la pila, trascinamento col dito */

@@ -971,3 +971,17 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .evo-tabs button.on { border-color: var(--gold2); background: rgba(217, 180, 95, .4); color: #fff; }
 .evo-tabs button b { color: #ffd76a; }
 .evo-stack .card.pos1 .c-badge, .evo-stack .card.pos2 .c-badge { display: none; }
+/* libro: una riga da 10 carte per ogni razza */
+.book-rows { container-type: inline-size; width: 100%; }
+.book-row-title { margin: 14px 0 6px; padding: 3px 12px; font: 800 15px Cinzel, Georgia, serif; color: #fff; text-shadow: 0 1px 2px #000;
+  border-left: 4px solid var(--cc); background: linear-gradient(90deg, color-mix(in srgb, var(--cc) 45%, transparent), transparent 60%); border-radius: 4px; }
+.book-row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0; }
+.book-row .book-item { min-width: 0; }
+.book-row .evo-stack { font-size: min(13px, calc(100cqw / 10 / 12.2)); margin: 0 1.2em 1.1em 0; }
+.book-row .evo-tabs { font-size: min(11px, calc(100cqw / 10 / 12)); flex-wrap: nowrap; }
+.book-row .evo-tabs button { font-size: inherit; padding: .25em .5em; }
+.book-row .evo-tabs { gap: 2px; width: 100%; padding-right: 1.4em; justify-content: center; }
+.book-row .evo-tabs button { white-space: nowrap; padding: .2em .3em; letter-spacing: -.06em; flex: 1 1 0; min-width: 0; text-align: center; }
+.book-row .evo-tabs button b { letter-spacing: 0; margin-left: .15em; }
+.book-row .evo-stack { margin-bottom: 1.7em; }
+.book-row .evo-tabs { position: relative; z-index: 5; }
