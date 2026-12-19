@@ -822,3 +822,16 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .battle.has-bg .lanes .cell.zone1 { background: rgba(220, 70, 60, .14); }
 .battle.has-bg .lanes .cell.half0, .battle.has-bg .lanes .cell.half1 { background: transparent; }
 .battle.has-bg .battle-info { background: rgba(10, 16, 10, .82); }
+
+/* valori "attacco | salute" in stile Rise of Mythos: bianchi, sovrapposti alla figura */
+.unit .u-stats { left: auto; right: auto; bottom: 6%; text-align: left; font-size: max(13px, calc(var(--sprite) * .17)); font-weight: 900; letter-spacing: 0;
+  text-shadow: 0 0 3px #000, 0 0 2px #000, 1px 1px 1px #000, -1px -1px 1px #000; z-index: 3; white-space: nowrap; }
+.unit.ally .u-stats { right: 4%; }
+.unit.enemy .u-stats { left: 4%; }
+.unit .u-stats .u-atk, .unit .u-stats .u-hp { color: #fff; }
+.unit .u-stats .u-atk.up, .unit .u-stats .u-hp.up { color: #6dff6a !important; }
+.unit .u-stats .u-atk.down, .unit .u-stats .u-hp.down { color: #ff5a4a !important; }
+.unit .u-stats i { color: rgba(255, 255, 255, .85); margin: 0 2px; font-weight: 700; }
+.unit .u-stars { bottom: auto; top: 2px; left: 0; right: 0; }
+.unit .u-ring { bottom: 10%; }
+.unit .u-sprite { bottom: 14%; }

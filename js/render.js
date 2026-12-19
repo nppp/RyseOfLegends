@@ -60,7 +60,8 @@ const R = (() => {
     if (u.shield) cls.push('shielded');
     if (u.frozen > 0) cls.push('frozen');
     if (c.cost >= 6) cls.push('huge'); else if (c.cost >= 4) cls.push('large');
-    const hpCls = u.hp < u.maxHp ? 'down' : (u.maxHp > s.hp ? 'up' : '');
+    // bianco di base; verde se un'abilità/potenziamento ha alzato il valore, rosso se lo ha abbassato
+    const hpCls = u.maxHp > s.hp ? 'up' : (u.maxHp < s.hp ? 'down' : '');
     const atkCls = u.atk > s.atk ? 'up' : (u.atk < s.atk ? 'down' : '');
     const kws = u.kw.filter(k => k !== 'scudo').map(k => `<span>${KEYWORDS[k].icon}</span>`).join('') + Object.keys(u.ab || {}).map(k => `<span>${KEYWORDS[k].icon}<small>${u.ab[k]}</small></span>`).join('');
     return `<div class="${cls.join(' ')}" data-ref="u${u.uid}" data-card="${c.id}" style="--fc:${facColor(c)};--rc:${RARITIES[c.rarity].color}">
