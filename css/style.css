@@ -882,3 +882,14 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 #btn-auto.on { background: #2f8a45; color: #fff; border-color: #6fdc8c; }
 #btn-auto.hint { animation: autohint 1.2s ease-in-out infinite; }
 @keyframes autohint { 50% { box-shadow: 0 0 14px #ffe28a; border-color: #ffe28a; } }
+
+/* clessidra delle carte (al posto del mana) */
+.c-cost.c-wait { border-radius: .45em; background: linear-gradient(160deg, #fff7d6, #d9a640 60%, #8a5a12); border-color: #4a2e08; color: #2b1a04; text-shadow: none; }
+.c-cost.c-wait small { position: absolute; top: -.25em; right: -.4em; font-size: .55em; }
+.c-cost.c-wait.counting { background: linear-gradient(160deg, #d9dde6, #7c8597 60%, #3a4150); border-color: #20252e; color: #fff; text-shadow: 0 1px 2px #000; }
+.c-cost.c-wait.ready { background: radial-gradient(circle, #fff6a8, #ffc928 60%, #c47d00); color: #4a2e00; box-shadow: 0 0 .6em #ffe066; }
+/* in mano: le carte non ancora pronte restano più scure */
+.slot.waiting .card .c-art { filter: brightness(.55) saturate(.7); }
+/* poteri dell'eroe con clessidra */
+.power .power-cost.waiting { background: #59606e; color: #fff; font-size: .8em; }
+.power .power-cost.ready { background: radial-gradient(circle, #fff6a8, #ffc928 60%, #c47d00); color: #4a2e00; }

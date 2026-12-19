@@ -57,16 +57,14 @@ const Battle = (() => {
   function heroCol(pi) {
     const p = G.players[pi], isMe = pi === viewer;
     const hpPct = Math.max(0, p.hp) / p.maxHp * 100;
-    let mana = '';
-    for (let i = 0; i < Math.max(p.maxMana, p.mana); i++) mana += `<span class="gem ${i < p.mana ? 'full' : ''}"></span>`;
     const myTurn = G.current === pi && !G.over;
     const targetable = hl.refs.indexOf('h' + pi) !== -1;
     const powers = p.kit.powers.map(pw => {
       const can = isMe && isHumanTurn() && Engine.canUsePower(G, pi, pw.key);
-      const used = pw.once ? p.ultUsed : p.powerUsed;
+      const wait = Engine.powerWait(p, pw), used = wait === Infinity;
       const selP = sel && sel.kind === 'power' && sel.key === pw.key && isMe;
       return `<button class="power ${pw.once ? 'ult' : ''} ${can ? 'usable' : ''} ${selP ? 'selected' : ''} ${used ? 'used' : ''}" data-power="${pi}:${pw.key}" ${isMe ? `data-mypower="${pw.key}"` : ''}>
-        <span class="power-cost">${pw.cost}</span><span class="power-icon">${pw.icon}</span><span class="power-name">${R.esc(pw.name)}</span></button>`;
+        <span class="power-cost ${wait ? 'waiting' : 'ready'}">${used ? '✓' : (wait ? '⌛' + wait : '✦')}</span><span class="power-icon">${pw.icon}</span><span class="power-name">${R.esc(pw.name)}</span></button>`;
     }).join('');
     const creaturesInHand = p.hand.filter(x => getCard(x.id).type === 'creature').length;
     return `
@@ -77,7 +75,6 @@ const Battle = (() => {
         <div class="hero-hp ${p.hp <= 8 ? 'low' : ''}">${Math.max(0, p.hp)}</div>
       </div>
       <div class="hp-bar"><div style="width:${hpPct}%"></div></div>
-      <div class="mana-row" title="Mana"><span class="mana-num">💧 ${p.mana}/${p.maxMana}</span><div class="gems">${mana}</div></div>
       <div class="army" title="Carte rimaste: mazzo + mano. Le creature morte non tornano.">
         <span>🂠 <b>${p.deck.length}</b> mazzo</span><span>✋ <b>${creaturesInHand}</b> mano</span><span>💀 <b>${p.lost}</b> perse</span>
       </div>
@@ -116,11 +113,10 @@ const Battle = (() => {
       if (!item) { slots += '<div class="slot empty"><span>✦</span></div>'; continue; }
       const playable = human && Engine.canPlay(G, viewer, i);
       const selected = sel && sel.kind === 'hand' && sel.i === i;
-      slots += `<div class="slot ${playable ? 'playable' : ''} ${selected ? 'selected' : ''}" data-hand="${i}">${R.card(item.id, item.lvl, { extraClass: 'in-hand' })}</div>`;
+      slots += `<div class="slot ${playable ? 'playable' : ''} ${selected ? 'selected' : ''} ${item.t > 0 ? 'waiting' : ''}" data-hand="${i}">${R.card(item.id, item.lvl, { extraClass: 'in-hand', wait: item.t || 0 })}</div>`;
     }
     $('hand').innerHTML = slots;
-    $('deck-pile').innerHTML = `<div class="pile-card" title="Carte rimaste nel mazzo">${R.cardBack()}<div class="pile-count">${p.deck.length}</div></div>
-      <div class="mana-orb" title="Mana disponibile"><b>${p.mana}</b><small>/${p.maxMana}</small></div>`;
+    $('deck-pile').innerHTML = `<div class="pile-card" title="Carte rimaste nel mazzo">${R.cardBack()}<div class="pile-count">${p.deck.length}</div></div>`;
     $('actions').innerHTML = `<button class="btn end-turn ${human ? 'pulse' : ''}" id="btn-end" ${human ? '' : 'disabled'}>${human ? 'Fine turno ⚔️' : (G.over ? 'Fine' : (busy ? 'Battaglia…' : 'Turno nemico…'))}</button>
       <div class="speed-row"><button class="btn small ghost ${fast ? 'on' : ''}" id="btn-fast" title="Animazioni veloci" ${auto ? 'disabled' : ''}>⏩ ${fast ? 'Veloce' : 'Normale'}</button>
       <button class="btn small ghost ${auto ? 'on' : ''} ${!auto && nothingLeft() ? 'hint' : ''}" id="btn-auto" title="I turni finiscono da soli, a velocità massima, finché non lo spegni">🔁 Auto${auto ? ' ON' : ''}</button></div>`;
@@ -145,7 +141,7 @@ const Battle = (() => {
     const r = el.closest('[data-ref]');
     if (r) {
       const ref = r.dataset.ref;
-      if (ref[0] === 'h') { const p = G.players[+ref[1]]; return { key: ref + p.hp + p.mana + p.deck.length, html: R.tipHero(p) }; }
+      if (ref[0] === 'h') { const p = G.players[+ref[1]]; return { key: ref + p.hp + p.cd + p.deck.length, html: R.tipHero(p) }; }
       const f = Engine.refToUnit(G, ref);
       if (f) return { key: ref + f.u.hp + f.u.atk + f.u.frozen + f.u.shield + f.col, html: R.tipUnit(f.u, f.pi === viewer) };
     }
@@ -389,7 +385,7 @@ const Battle = (() => {
     if (!isHumanTurn()) return;
     if (sel && sel.kind === 'hand' && sel.i === i) return select(null);
     const p = G.players[viewer], c = getCard(p.hand[i].id);
-    if (c.cost > p.mana) return toast('Mana insufficiente.');
+    if (p.hand[i].t > 0) return toast(`${c.name} sarà pronta tra ${p.hand[i].t === 1 ? '1 turno' : p.hand[i].t + ' turni'}.`);
     if (!Engine.canPlay(G, viewer, i)) return toast('Non ci sono caselle libere nella tua zona di schieramento.');
     if (c.type !== 'creature') return perform(viewer, { t: 'play', i });
     select({ kind: 'hand', i });
@@ -398,9 +394,9 @@ const Battle = (() => {
     if (!isHumanTurn()) return;
     const p = G.players[viewer], pw = Engine.getPower(p, key);
     if (!pw) return;
-    if (pw.once && p.ultUsed) return toast('Abilità suprema già usata in questa battaglia.');
-    if (!pw.once && p.powerUsed) return toast('Potere già usato in questo turno.');
-    if (p.mana < pw.cost) return toast('Mana insufficiente.');
+    const w = Engine.powerWait(p, pw);
+    if (w === Infinity) return toast('Abilità suprema già usata in questa battaglia.');
+    if (w > 0) return toast(`${pw.name} sarà pronta tra ${w === 1 ? '1 turno' : w + ' turni'}.`);
     if (!Engine.canUsePower(G, viewer, key)) return toast('Non puoi usarlo ora.');
     if (sel && sel.kind === 'power' && sel.key === key) return select(null);
     if (!pw.target) return perform(viewer, { t: 'power', k: key }, false);

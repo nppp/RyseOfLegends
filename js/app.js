@@ -596,7 +596,8 @@ const App = (() => {
       <h3>🎯 Obiettivo</h3><p>Porta a zero la salute dell'eroe avversario.</p>
       <h3>🔄 Il turno</h3>
       <ul>
-        <li>All'inizio del turno guadagni un cristallo di <b>mana</b> (massimo 10), recuperi tutto il mana e peschi una carta, finché il mazzo non finisce.</li>
+        <li>All'inizio del turno peschi una carta, finché il mazzo non finisce. Ogni carta ha una <b>clessidra ⌛</b>: il numero di turni che deve passare in mano prima di poterla giocare. Le carte deboli si giocano subito, le più forti richiedono più turni. Quando la clessidra arriva a zero la carta si illumina (✦) e puoi giocare tutte le carte pronte che vuoi, finché hai caselle libere.</li>
+        <li>Anche i poteri dell'eroe hanno una clessidra: dopo l'uso si ricaricano in qualche turno. L'abilità suprema è pronta dopo alcuni turni e si usa una sola volta per battaglia.</li>
         <li><b>Trascina</b> (o clicca) le carte nelle <b>3 caselle vicine al tuo eroe</b> e usa il <b>potere</b> del tuo eroe. Dal livello 9 l'eroe ha anche un'<b>abilità suprema</b>, usabile una volta per battaglia.</li>
         <li>Premi <b>Fine turno</b>: tutte le tue creature <b>avanzano e attaccano da sole</b>, partendo dalla più avanzata.</li>
       </ul>

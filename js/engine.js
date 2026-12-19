@@ -30,7 +30,7 @@ const Engine = (() => {
     const hp = kit.maxHp + (cfg.hpBonus || 0);
     return {
       name: cfg.name, hero: cfg.hero, level: kit.level, portrait: cfg.portrait || kit.portrait, kit,
-      hp, maxHp: hp, mana: 0, maxMana: 0, powerUsed: false, ultUsed: false,
+      hp, maxHp: hp, cd: 0, turns: 0, ultUsed: false,
       deck: shuffle(cfg.deck.map(x => ({ id: x.id, lvl: x.lvl || 1 }))), hand: [], lost: 0,
       isAI: !!cfg.isAI, difficulty: cfg.difficulty || 'normal',
     };
@@ -45,8 +45,7 @@ const Engine = (() => {
       mode: cfg.mode || 'quick', nextUid: 1, events: [], log: [],
     };
     for (let i = 0; i < 3; i++) draw(G, 0);
-    for (let i = 0; i < 4; i++) draw(G, 1);
-    G.players[1].hand.push({ id: 'cristallo', lvl: 1 });
+    for (let i = 0; i < 3; i++) draw(G, 1);
     for (let pi = 0; pi < 2; pi++) {
       const k = G.players[pi].kit;
       if (k.battleStart.length) runEffects(G, k.battleStart, { pi, self: null });
@@ -69,6 +68,7 @@ const Engine = (() => {
       ev(G, { type: 'burn', pi, id: item.id });
       return;
     }
+    item.t = getCard(item.id).wait || 0;
     p.hand.push(item);
     ev(G, { type: 'draw', pi });
   }
@@ -300,8 +300,7 @@ const Engine = (() => {
         case 'freeze': resolveRefs(G, e.to, ctx).forEach(r => { const f = refToUnit(G, r); if (!f) return; f.u.frozen = Math.max(f.u.frozen, 1); ev(G, { type: 'freeze', ref: r }); }); break;
         case 'act': cleanup(G); autoOrder(G, ctx.pi).forEach(uid => unitAct(G, uid)); break;
         case 'draw': for (let i = 0; i < e.n; i++) draw(G, ctx.pi); break;
-        case 'mana': p.mana += e.n; break;
-        case 'maxmana': p.maxMana = Math.min(MAX_MANA, p.maxMana + e.n); break;
+        case 'hurry': p.hand.forEach(h => { h.t = Math.max(0, (h.t || 0) - e.n); }); break;
         case 'maxhp': p.maxHp += e.n; p.hp += e.n; ev(G, { type: 'heal', ref: 'h' + ctx.pi, n: e.n }); break;
         case 'summon':
           for (let i = 0; i < e.n; i++) {
@@ -373,9 +372,10 @@ const Engine = (() => {
   /* ---------- turni ---------- */
   function startTurn(G) {
     const pi = G.current, p = G.players[pi];
-    p.maxMana = Math.min(MAX_MANA, p.maxMana + 1);
-    p.mana = p.maxMana;
-    p.powerUsed = false;
+    // clessidre: ogni carta in mano e il potere dell'eroe si avvicinano di un turno
+    p.turns++;
+    if (p.cd > 0) p.cd--;
+    p.hand.forEach(h => { if (h.t > 0) h.t--; });
     eachUnit(G, pi, (u) => {
       if (u.ab && u.ab.cura) {
         const hurt = unitsOf(G, pi).filter(x => x.hp < x.maxHp).sort((a, b) => (b.maxHp - b.hp) - (a.maxHp - a.hp))[0];
@@ -387,7 +387,7 @@ const Engine = (() => {
       if (s.turn) runEffects(G, s.turn, { pi, self: u.uid });
     });
     if (p.kit.turnStart.length) runEffects(G, p.kit.turnStart, { pi, self: null });
-    if (!(G.turn === 1 && pi === 0)) draw(G, pi);   // chi inizia non pesca al primo turno
+    draw(G, pi);
     ev(G, { type: 'turn', pi });
     cleanup(G);
   }
@@ -507,7 +507,7 @@ const Engine = (() => {
     const p = G.players[pi], item = p.hand[i];
     if (!item || G.over || G.current !== pi) return false;
     const c = getCard(item.id);
-    if (c.cost > p.mana) return false;
+    if (item.t > 0) return false;
     if (c.type === 'creature') return emptyCells(G, pi).length > 0;
     if (c.target) return validTargets(G, pi, c.target).length > 0;
     return true;
@@ -519,7 +519,7 @@ const Engine = (() => {
     if (c.type === 'creature') {
       const { row, col } = opt;
       if (row == null || !inZone(pi, col) || G.board[row][col]) return false;
-      p.mana -= c.cost; p.hand.splice(i, 1);
+      p.hand.splice(i, 1);
       ev(G, { type: 'play', pi, id: item.id });
       const u = placeUnit(G, pi, item.id, row, col, item.lvl);
       log(G, `${p.name} schiera ${c.name} ${'★'.repeat(item.lvl)}.`);
@@ -527,7 +527,7 @@ const Engine = (() => {
       if (s.play) runEffects(G, s.play, { pi, self: u.uid });
     } else {
       if (c.target && validTargets(G, pi, c.target).indexOf(opt.target) === -1) return false;
-      p.mana -= c.cost; p.hand.splice(i, 1);
+      p.hand.splice(i, 1);
       ev(G, { type: 'play', pi, id: item.id, target: opt.target || null });
       log(G, `${p.name} usa ${c.name}.`);
       runEffects(G, c.effects, { pi, target: opt.target || null });
@@ -536,11 +536,15 @@ const Engine = (() => {
     return true;
   }
 
+  /* turni che mancano prima di poter usare un potere (0 = pronto, Infinity = suprema già usata) */
+  function powerWait(p, pw) {
+    if (pw.once) return p.ultUsed ? Infinity : Math.max(0, pw.cost + 1 - p.turns);
+    return p.cd;
+  }
   function getPower(p, key) { return p.kit.powers.find(x => x.key === key); }
   function canUsePower(G, pi, key) {
     const p = G.players[pi], pw = getPower(p, key);
-    if (!pw || G.over || G.current !== pi || p.mana < pw.cost) return false;
-    if (pw.once ? p.ultUsed : p.powerUsed) return false;
+    if (!pw || G.over || G.current !== pi || powerWait(p, pw) > 0) return false;
     if (pw.target) return validTargets(G, pi, pw.target).length > 0;
     const sm = pw.effects.find(e => e.t === 'summon');
     if (sm) return !!autoCell(G, pi, sm.id);
@@ -551,8 +555,7 @@ const Engine = (() => {
     if (!canUsePower(G, pi, key)) return false;
     const p = G.players[pi], pw = getPower(p, key);
     if (pw.target && validTargets(G, pi, pw.target).indexOf(target) === -1) return false;
-    p.mana -= pw.cost;
-    if (pw.once) p.ultUsed = true; else p.powerUsed = true;
+    if (pw.once) p.ultUsed = true; else p.cd = Math.max(1, pw.cost);
     ev(G, { type: 'power', pi, key, target: target || null });
     log(G, `${p.name} usa ${pw.name}.`);
     runEffects(G, pw.effects, { pi, target: target || null });
@@ -592,7 +595,7 @@ const Engine = (() => {
 
   return {
     createGame, endTurn, passTurn, autoPhase, autoOrder, unitAct, autoTarget, apply, legalActions, clone,
-    playCard, usePower, canPlay, canUsePower, getPower, validTargets, findUnit, refToUnit,
+    playCard, usePower, canPlay, canUsePower, getPower, powerWait, validTargets, findUnit, refToUnit,
     emptyCells, unitsOf, eachUnit, has, shuffle, inZone, dir,
   };
 })();

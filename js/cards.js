@@ -280,9 +280,9 @@ add('angeli', [
   ['an_alba',       'Spada dell\'Alba',     'unique', 7, 6, 6, '🌅', ['volare', 'furia'], { play: [shield('self')] }],
 ]);
 
-/* carta speciale: il secondo giocatore riceve un cristallo di mana */
-CARD_MAP.cristallo = { id: 'cristallo', name: 'Cristallo di Mana', type: 'spell', faction: 'umani', rarity: 'common', cost: 0, art: '💎', kw: [], target: null,
-  effects: [{ t: 'mana', n: 1 }], text: 'Ottieni 1 mana solo per questo turno.', collectible: false, token: true };
+/* carta speciale "Clessidra del Tempo": accorcia l'attesa delle carte in mano */
+CARD_MAP.cristallo = { id: 'cristallo', name: 'Clessidra del Tempo', type: 'spell', faction: 'umani', rarity: 'common', cost: 0, art: '⏳', kw: [], target: null,
+  effects: [{ t: 'hurry', n: 1 }], text: 'Le carte che hai in mano sono pronte 1 turno prima.', collectible: false, token: true };
 CARDS.push(CARD_MAP.cristallo);
 
 /* normalizza: le abilità con valore vanno in c.ab, le altre in c.kw */
@@ -301,7 +301,8 @@ CARDS.forEach(c => {
   if (c.up3) c.up3 = c.up3.filter(k => VALUED.indexOf(k) === -1);
   simplify(c);
   // ritocchi di bilanciamento dopo la semplificazione
-  if (c.faction === 'angeli') { c.hp += 1; if (c.cost >= 3) c.atk += 1; }
+  if (c.faction === 'angeli') c.hp += 1;
+  if (c.faction === 'goblin') c.hp += 1;
   if (c.faction === 'draghi' && c.cost >= 4) c.hp += 1;
 });
 
@@ -346,6 +347,9 @@ function roleOf(id) {
   if (c.atk >= c.hp && c.atk >= 4 || has('fendente') || has('furia')) return 'bruto';
   return 'fante';
 }
+/* Clessidra: turni di attesa da quando la carta arriva in mano a quando si può giocare (al posto del mana) */
+const WAIT_BY_COST = [0, 0, 1, 1, 2, 3, 3, 4, 5, 5, 6];
+CARDS.forEach(c => { c.wait = c.type === 'creature' ? WAIT_BY_COST[Math.max(0, Math.min(10, c.cost))] : 0; });
 const COLLECTIBLE = CARDS.filter(c => c.collectible);
 function getCard(id) { return CARD_MAP[id]; }
 
@@ -412,8 +416,7 @@ function effectPhrase(e, fac) {
     case 'destroy': return `distrugge ${obj}`;
     case 'shield': return `dà Scudo ${dat}`;
     case 'draw': return `peschi ${e.n === 1 ? 'una carta' : e.n + ' carte'}`;
-    case 'mana': return `ottieni ${e.n} mana in questo turno`;
-    case 'maxmana': return `inizi con ${e.n} cristallo di mana in più`;
+    case 'hurry': return `le carte in mano sono pronte ${e.n === 1 ? '1 turno' : e.n + ' turni'} prima`;
     case 'maxhp': return `il tuo eroe ottiene +${e.n} salute massima`;
     case 'act': return `fa avanzare e attaccare subito ${obj}`;
   }
@@ -491,7 +494,7 @@ const HEROES = {
   },
   goblin: {
     name: 'Grizzak', portrait: '👺', title: 'Capo dei Goblin',
-    desc: 'Caos ed esplosioni: tante carte, tanto mana, tante bombe.',
+    desc: 'Caos ed esplosioni: tante carte, carte rapide, tante bombe.',
     abilities: [
       { lvl: 1, type: 'power', name: 'Bomba Rozza', icon: '💣', ranks: [
         { cost: 1, target: null, effects: [dmg(2, 'randomEnemy')] },
@@ -499,7 +502,7 @@ const HEROES = {
       { lvl: 3, type: 'summonBuff', name: 'Orda', icon: '📣', ranks: [
         { atk: 1, hp: 1 }, { atk: 1, hp: 2 }, { atk: 2, hp: 2 }] },
       { lvl: 6, type: 'battleStart', name: 'Saccheggio', icon: '💰', ranks: [
-        { effects: [drawN(1)] }, { effects: [drawN(1), { t: 'maxmana', n: 1 }] }, { effects: [drawN(2), { t: 'maxmana', n: 1 }] }] },
+        { effects: [drawN(1)] }, { effects: [drawN(1), { t: 'hurry', n: 1 }] }, { effects: [drawN(2), { t: 'hurry', n: 1 }] }] },
       { lvl: 9, type: 'ultimate', name: 'Esplosione Totale', icon: '💥', ranks: [
         { cost: 4, target: null, effects: [dmg(2, 'allEnemies')] },
         { cost: 4, target: null, effects: [dmg(3, 'allEnemies')] }] },
@@ -546,8 +549,8 @@ function abilityText(ab, rank, fac) {
   const facName = FACTIONS[fac].name;
   const fx = () => joinPhrases(r.effects, fac, true).replace('al bersaglio scelto', 'a un bersaglio').replace('il bersaglio scelto', 'una creatura nemica a scelta');
   switch (ab.type) {
-    case 'power': return `Costo ${r.cost} mana, una volta per turno: ${fx()}`;
-    case 'ultimate': return `Costo ${r.cost} mana, una sola volta per battaglia: ${fx()}`;
+    case 'power': return `${r.cost <= 1 ? 'Ogni turno' : 'Si ricarica in ' + r.cost + ' turni'}: ${fx()}`;
+    case 'ultimate': return `Pronta dal turno ${r.cost + 1}, una sola volta per battaglia: ${fx()}`;
     case 'summonBuff': return `Le tue creature ${facName} entrano in campo con +${r.atk}/+${r.hp}${r.kw ? ' e ' + r.kw.map(k => KEYWORDS[k].name).join(', ') : ''}.`;
     case 'turnStart': return `All'inizio di ogni tuo turno: ${fx()}`;
     case 'battleStart': return `All'inizio della battaglia: ${fx()}`;

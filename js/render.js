@@ -31,15 +31,18 @@ const R = (() => {
     opts = opts || {};
     lvl = lvl || 1;
     const c = getCard(id);
+    /* clessidra: in mano mostra i turni che mancano (✦ quando è pronta), altrove l'attesa della carta */
+    const wait = opts.wait != null ? opts.wait : (c.wait || 0);
+    const hourglass = `<div class="c-cost c-wait ${opts.wait != null ? (wait ? 'counting' : 'ready') : ''}" title="Turni di attesa in mano prima di poterla giocare">${opts.wait != null && !wait ? '✦' : `<small>⌛</small>${wait}`}</div>`;
     if (c.type !== 'creature') {
       return `<div class="card rar-common spell ${opts.extraClass || ''}" data-card="${id}" data-lvl="1" ${opts.attrs || ''} style="--fc:#3a86c8">
-        <div class="c-frame"><div class="c-cost">${c.cost}</div><div class="c-art"><span>${c.art}</span></div>
+        <div class="c-frame">${hourglass}<div class="c-art"><span>${c.art}</span></div>
         <div class="c-name">${esc(c.name)}</div><div class="c-type">Oggetto speciale</div><div class="c-text">${esc(c.text)}</div></div></div>`;
     }
     const s = cardStats(id, lvl);
     return `<div class="card rar-${c.rarity} lv${lvl} ${opts.gray ? 'gray' : ''} ${opts.extraClass || ''}" data-card="${id}" data-lvl="${lvl}" ${opts.attrs || ''} style="--fc:${facColor(c)};--rc:${RARITIES[c.rarity].color}">
       <div class="c-frame">
-        <div class="c-cost">${c.cost}</div>
+        ${hourglass}
         <div class="c-stars">${stars(lvl, c.rarity)}</div>
         <div class="c-art ${ART.cards[c.id] ? 'has-img' : ''}">${cardArt(c)}${abilOverlay(s.kw, s.ab)}</div>
         <div class="c-name">${esc(c.name)}</div>
@@ -125,10 +128,10 @@ const R = (() => {
   }
   function tipCard(id, lvl, playable) {
     const c = getCard(id);
-    if (c.type !== 'creature') return `<div class="tt-name">${c.art} ${esc(c.name)}</div><div class="tt-text">${esc(c.text)}</div><div class="tt-help">Costa 0 mana. Lo riceve chi gioca per secondo.</div>`;
+    if (c.type !== 'creature') return `<div class="tt-name">${c.art} ${esc(c.name)}</div><div class="tt-text">${esc(c.text)}</div><div class="tt-help">Si gioca subito.</div>`;
     const s = cardStats(id, lvl);
     return `${head(c, lvl)}
-      <div class="tt-stats"><span class="tt-cost">💧 ${c.cost} mana</span><span class="tt-atk">⚔️ ${s.atk}</span><span class="tt-hp">❤️ ${s.hp}</span></div>
+      <div class="tt-stats"><span class="tt-cost">⌛ ${c.wait ? 'pronta dopo ' + (c.wait === 1 ? '1 turno' : c.wait + ' turni') : 'si gioca subito'}</span><span class="tt-atk">⚔️ ${s.atk}</span><span class="tt-hp">❤️ ${s.hp}</span></div>
       <div class="tt-stats small"><span>👣 Movimento ${s.speed}</span><span>🎯 Gittata ${s.range}</span></div>
       ${effectLine(s.text)}${kwList(s.kw, s.ab)}${effectHelp(s)}
       <div class="tt-help">Trascinala in una delle 3 caselle vicine al tuo eroe. Le carte usate e le creature morte non tornano.</div>
@@ -146,16 +149,16 @@ const R = (() => {
     const H = HEROES[p.hero];
     return `<div class="tt-head" style="--fc:${FACTIONS[p.hero].color}"><span class="tt-art">${p.portrait}</span><div><div class="tt-name">${esc(p.name)}</div>
       <div class="tt-sub">${FACTIONS[p.hero].icon} Eroe ${FACTIONS[p.hero].name} · livello ${p.level}</div></div></div>
-      <div class="tt-stats"><span class="tt-hp">❤️ ${Math.max(0, p.hp)}/${p.maxHp}</span><span class="tt-cost">💧 ${p.mana}/${p.maxMana}</span></div>
+      <div class="tt-stats"><span class="tt-hp">❤️ ${Math.max(0, p.hp)}/${p.maxHp}</span></div>
       ${kitLines(p.kit)}
       <div class="tt-help">Se la salute dell'eroe arriva a 0 la battaglia è persa. Le creature nemiche lo colpiscono quando arrivano a tiro in fondo alla loro riga. Carte rimaste: ${p.deck.length} nel mazzo, ${p.hand.length} in mano · ${p.lost} creature perse.</div>`;
   }
   function tipPower(p, key) {
     const pw = p.kit.powers.find(x => x.key === key);
     if (!pw) return '';
-    const used = pw.once ? p.ultUsed : p.powerUsed;
-    return `<div class="tt-name">${pw.icon} ${esc(pw.name)}</div><div class="tt-sub">${pw.once ? 'Abilità suprema' : 'Potere eroico'} · ${pw.cost} mana</div>
-      <div class="tt-text">${esc(pw.text)}</div>${used ? `<div class="tt-warn">${pw.once ? 'Già usata in questa battaglia.' : 'Già usato in questo turno.'}</div>` : ''}`;
+    const w = Engine.powerWait(p, pw);
+    return `<div class="tt-name">${pw.icon} ${esc(pw.name)}</div><div class="tt-sub">${pw.once ? 'Abilità suprema' : 'Potere eroico'}</div>
+      <div class="tt-text">${esc(pw.text)}</div>${w === Infinity ? '<div class="tt-warn">Già usata in questa battaglia.</div>' : (w > 0 ? `<div class="tt-warn">⌛ Pronta tra ${w === 1 ? '1 turno' : w + ' turni'}.</div>` : '<div class="tt-help">✦ Pronta.</div>')}`;
   }
 
   return { card, unit, cardBack, esc, stars, facColor, tipUnit, tipCard, tipHero, tipPower, kitLines, heroArt, mapImage, ART, preview, peek, unpeek };
