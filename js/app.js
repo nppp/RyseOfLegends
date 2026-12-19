@@ -70,7 +70,21 @@ const App = (() => {
     document.addEventListener('pointerup', () => { clearTimeout(t); xy = null; });
     document.addEventListener('click', (e) => { if (opened) { e.stopPropagation(); e.preventDefault(); opened = false; } }, true);
     document.addEventListener('contextmenu', (e) => { const el = target(e); if (!el) return; e.preventDefault(); R.peek(R.preview(el.dataset.card, +el.dataset.lvl)); });
-    $('peek').addEventListener('click', () => R.unpeek());
+    $('peek').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pv-lvl]');
+      if (b) { e.stopPropagation(); R.peek(R.preview(b.dataset.pvCard, +b.dataset.pvLvl)); return; }
+      R.unpeek();
+    });
+    // frecce della tastiera quando l'anteprima è aperta
+    document.addEventListener('keydown', (e) => {
+      const p = $('peek');
+      if (!p.classList.contains('show')) return;
+      if (e.key === 'Escape') return R.unpeek();
+      const on = p.querySelector('.pv-lv.on');
+      if (!on || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      const l = +on.dataset.pvLvl, n = e.key === 'ArrowRight' ? (l % 3) + 1 : ((l + 1) % 3) + 1;
+      R.peek(R.preview(on.dataset.pvCard, n)); e.preventDefault();
+    });
   }
 
   /* ================= MENU ================= */

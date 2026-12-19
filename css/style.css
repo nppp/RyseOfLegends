@@ -1027,3 +1027,10 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .pile-next { display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: .92; }
 .pile-next .card { font-size: 6px; }
 .pile-next small { font: 700 10px Inter, sans-serif; color: var(--gold2); }
+/* anteprima: frecce per i livelli */
+.pv-card { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pv-nav { display: flex; align-items: center; gap: 6px; }
+.pv-nav button { cursor: pointer; border: 1px solid rgba(243, 217, 139, .5); background: rgba(20, 14, 6, .75); color: #f3d98b; border-radius: 10px; font: 800 14px Inter, sans-serif; padding: 6px 10px; }
+.pv-nav .pv-arrow { font-size: 22px; line-height: 1; padding: 4px 14px; }
+.pv-nav button:hover { background: rgba(243, 217, 139, .25); }
+.pv-nav .pv-lv.on { background: var(--gold2, #d9b45f); color: #2b1a04; }

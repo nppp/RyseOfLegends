@@ -114,7 +114,14 @@ const R = (() => {
   /* anteprima grande: carta a sinistra, specifiche a destra */
   function preview(id, lvl, unit, isMine) {
     const info = unit ? tipUnit(unit, isMine) : tipCard(id, lvl);
-    return `<div class="pv"><div class="pv-card">${card(id, lvl, { extraClass: 'pv-big' })}</div><div class="pv-info">${info}<div class="pv-close">Tocca per chiudere</div></div></div>`;
+    const c = getCard(id);
+    // frecce per vedere la stessa carta a 1, 2 e 3 stelle
+    const nav = c.collectible ? `<div class="pv-nav">
+        <button class="pv-arrow" data-pv-card="${id}" data-pv-lvl="${lvl > 1 ? lvl - 1 : 3}" title="Livello precedente">‹</button>
+        ${[1, 2, 3].map(l => `<button class="pv-lv ${l === lvl ? 'on' : ''}" data-pv-card="${id}" data-pv-lvl="${l}">${'★'.repeat(l)}</button>`).join('')}
+        <button class="pv-arrow" data-pv-card="${id}" data-pv-lvl="${lvl < 3 ? lvl + 1 : 1}" title="Livello successivo">›</button>
+      </div>` : '';
+    return `<div class="pv"><div class="pv-card">${card(id, lvl, { extraClass: 'pv-big' })}${nav}</div><div class="pv-info">${info}<div class="pv-close">Tocca fuori dalle frecce per chiudere</div></div></div>`;
   }
   function peek(html) { const p = document.getElementById('peek'); p.innerHTML = html; p.classList.add('show'); }
   function unpeek() { const p = document.getElementById('peek'); if (p) p.classList.remove('show'); }

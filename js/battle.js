@@ -510,7 +510,13 @@ const Battle = (() => {
     });
     window.addEventListener('pointermove', dragMove);
     window.addEventListener('pointerup', dragEnd);
-    root.addEventListener('contextmenu', (e) => { if (sel) { e.preventDefault(); select(null); } });
+    root.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      if (sel) { select(null); return; }
+      // tasto destro: anteprima che resta aperta, con le frecce per i livelli
+      const html = peekFor(e.target);
+      if (html) R.peek(html);
+    });
     root.addEventListener('mousemove', (e) => {
       if (drag && drag.active) return;
       const el = e.target.closest('[data-hand], [data-ref], [data-power]');
