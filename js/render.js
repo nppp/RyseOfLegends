@@ -46,7 +46,7 @@ const R = (() => {
     const s = cardStats(id, lvl);
     /* carta dipinta con la sua cornice: si presenta come in Rise of Mythos */
     if (ART.cards[artKey(c)]) {
-      const lines = abilityLabels(s.kw, s.ab, s.range).map(l => `<div>${l.label}</div>`).join('') + (s.text ? '<div class="fx">Effetto speciale</div>' : '');
+      const lines = abilityLabels(s.kw, s.ab, s.range).map(l => `<div>${l.label}</div>`).join('') + effectLabels(s, c.faction).map(l => `<div class="fx">${l.label}</div>`).join('');
       return `<div class="card framed rar-${c.rarity} lv${lvl} ${opts.gray ? 'gray' : ''} ${opts.extraClass || ''}" data-card="${id}" data-lvl="${lvl}" ${opts.attrs || ''} style="--fc:${facColor(c)};--rc:${RARITIES[c.rarity].color}">
         <div class="c-frame">
           <img class="f-img" src="assets/cards/${ART.cards[artKey(c)]}" alt="" draggable="false">
@@ -111,6 +111,7 @@ const R = (() => {
 
   /* ---------- tooltip ---------- */
   function kwList(kw, ab, range) { return abilityLabels(kw, ab, range).map(l => `<div class="tt-kw"><b>${KEYWORDS[l.k].icon} ${l.label}</b> ${abilityDesc(l.k, l.n)}</div>`).join(''); }
+  function fxList(s, fac) { return effectLabels(s, fac).map(l => `<div class="tt-kw fx"><b>${l.icon} ${l.label}</b> ${esc(l.desc)}</div>`).join(''); }
   function abilOverlay(kw, ab, range) {
     const l = abilityLabels(kw, ab);
     return l.length ? `<div class="c-abil">${l.map(x => `<span>${x.label}</span>`).join('')}</div>` : '';
@@ -141,9 +142,9 @@ const R = (() => {
     return `${head(c, u.lvl)}
       <div class="tt-stats"><span class="tt-atk">⚔️ ${u.atk} attacco</span><span class="tt-hp">❤️ ${u.hp}/${u.maxHp} salute</span></div>
       <div class="tt-stats small"><span>👣 Movimento ${u.speed}</span><span>🎯 Gittata ${u.range}</span></div>
-      ${effectLine(s.text)}${kwList(u.kw, u.ab, u.range)}
+      ${kwList(u.kw, u.ab, u.range)}${fxList(s, c.faction)}
       <div class="tt-help">${u.kw.indexOf('distanza') !== -1 ? '🏹 A fine turno avanza nella sua riga finché un nemico è entro ' + u.range + ' caselle, poi lo colpisce da lontano.' : (u.speed ? '🗡️ A fine turno avanza di ' + u.speed + ' caselle nella sua riga e attacca il primo nemico entro 2 caselle, anche oltre un alleato.' : '🧱 Resta ferma e colpisce i nemici entro 2 caselle.')}</div>
-      ${st.length ? `<div class="tt-state">${st.join('<br>')}</div>` : ''}${effectHelp(s)}`;
+      ${st.length ? `<div class="tt-state">${st.join('<br>')}</div>` : ''}`;
   }
   function tipCard(id, lvl, playable) {
     const c = getCard(id);
@@ -152,7 +153,7 @@ const R = (() => {
     return `${head(c, lvl)}
       <div class="tt-stats"><span class="tt-cost">⌛ ${c.wait ? 'pronta dopo ' + (c.wait === 1 ? '1 turno' : c.wait + ' turni') : 'si gioca subito'}</span><span class="tt-atk">⚔️ ${s.atk}</span><span class="tt-hp">❤️ ${s.hp}</span></div>
       <div class="tt-stats small"><span>👣 Movimento ${s.speed}</span><span>🎯 Gittata ${s.range}</span></div>
-      ${effectLine(s.text)}${kwList(s.kw, s.ab, s.range)}${effectHelp(s)}
+      ${kwList(s.kw, s.ab, s.range)}${fxList(s, c.faction)}
       <div class="tt-help">Trascinala in una delle 3 caselle vicine al tuo eroe. Le carte usate e le creature morte non tornano.</div>
       ${playable === false ? '<div class="tt-warn">Non puoi giocarla ora.</div>' : ''}`;
   }

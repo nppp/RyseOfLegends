@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: sale di 0.1 a ogni modifica pubblicata */
-const GAME_VERSION = '1.2';
+const GAME_VERSION = '1.3';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -500,6 +500,43 @@ function buildHeroKit(fac, level) {
 }
 
 /* etichette delle abilità mostrate sulla carta: "Armatura 1", "Distanza", ... */
+/* Ogni effetto di una carta diventa un'abilità con un nome breve, scritto sulla carta come le altre:
+   stesso nome = stesso effetto su tutte le carte. La spiegazione dice anche quando succede. */
+const WHEN = { play: 'Quando entra in campo', turn: 'All\'inizio di ogni tuo turno', death: 'Quando muore' };
+const WHEN_ICON = { play: '✨', turn: '🔄', death: '⚰️' };
+function effectName(e, fac) {
+  const pm = (a, h) => `+${a || 0}/+${h || 0}`;
+  switch (e.t) {
+    case 'heal':
+      if (e.to === 'hero') return e.n >= 99 ? 'Cura eroe totale' : `Cura eroe ${e.n}`;
+      if (e.to === 'adjacent') return `Cura vicini ${e.n}`;
+      if (e.to === 'allFriendlyUnits') return `Cura alleati ${e.n}`;
+      return `Cura ${e.n}`;
+    case 'dmg':
+      return ({ randomEnemyUnit: 'Dardo', allEnemyUnits: 'Onda', enemyHero: 'Colpo all\'eroe', enemyFrontRow: 'Soffio', nearEnemies: 'Esplosione' }[e.to] || 'Danno') + ' ' + e.n;
+    case 'summon': return `Evoca ${CARD_MAP[e.id].name}`;
+    case 'buff':
+      if (e.to === 'kin') return `Incita ${FACTIONS[fac].name} ${pm(e.atk, e.hp)}`;
+      if (e.to === 'adjacent') return `Crescita ${pm(e.atk, e.hp)}`;
+      if (e.to === 'otherFriendly') return `Ispirazione ${pm(e.atk, e.hp)}`;
+      return `Potenzia ${pm(e.atk, e.hp)}`;
+    case 'shield': return e.to === 'adjacent' ? 'Scudo ai vicini' : 'Scudo agli alleati';
+    case 'freeze': return 'Gelo';
+    case 'draw': return `Pesca ${e.n}`;
+    case 'hurry': return `Fretta ${e.n}`;
+    case 'maxhp': return `Vigore ${e.n}`;
+  }
+  return 'Effetto';
+}
+function effectLabels(s, fac) {
+  const out = [];
+  ['play', 'turn', 'death'].forEach(w => (s[w] || []).forEach(e => out.push({
+    label: effectName(e, fac), icon: WHEN_ICON[w], when: w,
+    desc: `${WHEN[w]}: ${joinPhrases([e], fac, true)}`,
+  })));
+  return out;
+}
+
 function abilityLabels(kw, ab, range) {
   const out = [];
   (kw || []).forEach(k => out.push({ k, label: k === 'distanza' ? ({ 3: 'Arco corto', 5: 'Assedio' }[range] || 'Arco') : KEYWORDS[k].name }));

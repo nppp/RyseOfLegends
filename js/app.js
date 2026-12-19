@@ -295,8 +295,9 @@ const App = (() => {
           <h2>${R.esc(c.name)}</h2>
           <div class="cd-sub">${FACTIONS[c.faction].icon} ${FACTIONS[c.faction].name} · <span style="color:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span> · ${ROLES[roleOf(id)].icon} ${ROLES[roleOf(id)].name} · livello ${'★'.repeat(lvl)}</div>
           <h3>Abilità</h3>
-          ${abil.length ? abil.map(l => `<div class="cd-abil"><b>${KEYWORDS[l.k].icon} ${l.label}</b><span>${R.esc(abilityDesc(l.k, l.n))}</span></div>`).join('') : '<p class="hint">Nessuna abilità: combatte con attacco e salute.</p>'}
-          ${s.text ? `<div class="cd-abil fx"><b>✨ Effetto speciale</b><span>${R.esc(s.text)}</span></div>` : ''}
+          ${abil.map(l => `<div class="cd-abil"><b>${KEYWORDS[l.k].icon} ${l.label}</b><span>${R.esc(abilityDesc(l.k, l.n))}</span></div>`).join('')}
+          ${effectLabels(s, c.faction).map(l => `<div class="cd-abil fx"><b>${l.icon} ${l.label}</b><span>${R.esc(l.desc)}</span></div>`).join('')}
+          ${!abil.length && !s.text ? '<p class="hint">Nessuna abilità: combatte con attacco e salute.</p>' : ''}
           <h3>Come leggere la carta</h3>${legend}
           <p class="hint">Al Mercato sul Fiume 3 copie dello stesso livello diventano 1 copia del livello successivo.</p>
           <div class="row-btns"><button class="btn" id="cd-close">Chiudi</button><button class="btn primary" id="cd-boat">⛵ Vai al Mercato</button></div>
