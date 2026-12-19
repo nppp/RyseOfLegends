@@ -252,3 +252,44 @@ HEROES (top row left to right, then bottom row left to right)
 
 DO NOT include: any text, letters, numbers, names, icons, watermarks, or user interface. Nothing crosses from one portrait into another.
 ```
+
+---
+
+## Tutte le carte in un'unica immagine — salva come `tutte-le-carte.png`
+
+```
+Create ONE image, aspect ratio 5:4, at the HIGHEST resolution available (4K if possible): a sheet of 60 fantasy trading cards for a card game, arranged in an exact grid of 10 columns x 6 rows. Each row is one faction.
+
+CARD FORMAT (identical for all 60 cards)
+- Every card is a vertical 3:4 rectangle with rounded corners, all exactly the same size, separated by an even thin dark gap on a plain dark background. Exactly 10 cards per row, exactly 6 rows.
+- Each card has a THICK, glossy, ornate frame in the style of the 2010s browser card game "Rise of Mythos". The frame color shows the rarity and must be bright, saturated and unmistakable even at small size. In EVERY row the order is the same:
+  - columns 1-4 = COMMON = vivid emerald GREEN frame
+  - columns 5-7 = NORMAL = vivid royal BLUE frame
+  - columns 8-9 = RARE = vivid ORANGE-GOLD frame with a soft glow
+  - column 10 = UNIQUE = vivid crimson RED frame with gold filigree and a strong glow
+- Inside the frame the illustration fills the card: one character, full body, large and centered, facing right, with a simple background in the faction's colors, so it is readable even when the card is small.
+- Style: semi-realistic painted fantasy art, vivid saturated colors, strong rim lighting, clear silhouettes.
+
+MAKE EVERY CHARACTER UNMISTAKABLE
+No two characters may look alike. Each has its own silhouette, size, dominant color and weapon as written. Do not dress characters of the same faction all in the same armor or colors.
+
+ROW 1 - HUMANS (castle background):
+1 Recruit: young peasant, brown padded jacket, wooden round shield, short sword, no helmet. 2 Village Archer: forest-green hood, longbow. 3 Pikeman: iron kettle hat, yellow-and-red striped tabard, very long pike, tall shield. 4 Healing Friar: bald monk, brown robe, lantern and holy book. 5 Knight: red plume, on a white horse with red caparison, lance. 6 Siege Engineer: stocky, goggles, leather apron, small catapult. 7 Berserker: huge bare-chested man in a bear fur, giant great-axe. 8 Paladin: white-and-gold plate, glowing warhammer. 9 Griffon Rider: knight in sky-blue cloak on a flying griffon. 10 Joan the Holy Commander: woman in silver armor with halo, white banner and flaming sword.
+
+ROW 2 - ELVES (enchanted forest background):
+1 Forest Scout: slim elf in light-green leaf cloak, short bow, crouching. 2 Forest Wolf: big grey wolf with glowing green runes. 3 Blade Dancer: elf woman in crimson silk, two curved blades, spinning. 4 Druid: old elf, antler crown, mossy robe, staff with glowing seed. 5 Stag Rider: elf in bronze armor on a giant white stag. 6 Shadow Panther: black panther with silver moon markings, violet eyes. 7 Oak Sentinel: elf guard in dark wooden armor, huge leaf-shaped shield. 8 Ancient Treant: towering walking tree with a wise face. 9 Royal Eagle: gigantic golden-brown eagle, wings spread. 10 White Unicorn: radiant white unicorn with glowing horn, rearing.
+
+ROW 3 - UNDEAD (moonlit graveyard background, no gore):
+1 Skeleton Warrior: bone-white skeleton, rusty sword, cracked shield. 2 Zombie: fat pale-green zombie in rags, arms forward. 3 Skeleton Archer: skeleton in dark-red hood, black bow, green arrow. 4 Vampire Bat: giant black bat, red eyes. 5 Ghoul: hunched ash-grey creature on all fours, long claws. 6 Banshee: translucent pale-blue ghost woman, floating hair, no legs. 7 Necromancer: purple-robed sorcerer, skull staff with green fire. 8 Death Knight: spiked black armor on a skeletal horse in blue flames. 9 Bone Golem: hulking giant made of bones and skulls. 10 Vampire Count: pale aristocrat in blood-red high-collared cape, rapier.
+
+ROW 4 - GOBLINS (rocky badlands background):
+1 Goblin Raider: skinny green goblin, huge ears, jagged dagger. 2 Goblin Slinger: brass goggles, yellow bandana, sling. 3 Goblin Bomber: running with a powder barrel and lit fuse. 4 Goblin Shaman: feathered mask, bone necklaces, totem with purple smoke. 5 Wolf Rider: goblin in horned helmet on a brown warg. 6 Orc Brute: big dark-green orc with tusks, mohawk, spiked club. 7 Rocket Goblin: goblin flying on a smoking rocket. 8 Cave Troll: massive grey-blue stone-skinned troll, rock club. 9 Goblin War Machine: wooden steam tank with cannon, goblins driving. 10 Bruk the Two-Headed Ogre: enormous two-headed ogre in iron plates, giant anchor.
+
+ROW 5 - DRAGONS (volcanic background):
+1 Fire Whelp: small orange dragon whelp puffing flame. 2 Scaled Kobold: small teal lizard-person, spear and shield. 3 Fire Salamander: black-and-orange lizard spitting fire. 4 Dragon Priestess: woman in red-and-gold robes, dragon-skull headdress. 5 Drake Rider: lizard warrior on a raptor-like drake. 6 Venom Wyvern: emerald-green serpentine wyvern dripping venom. 7 Draconic Guardian: dragon-headed knight in bronze scale armor, dragon-head shield. 8 Red Dragon: large red dragon breathing fire. 9 Phoenix: bird of living golden fire. 10 Ancient Dragon: colossal gold-and-bronze dragon coiled on a peak.
+
+ROW 6 - ANGELS (heavenly clouds background, all adults):
+1 Celestial Novice: young adult with small wings, pale-blue tunic, spear. 2 Archer of Light: winged archer in green-and-white, golden bow of light. 3 Light Wisp: glowing golden orb with two small wings. 4 Sun Priestess: white-and-gold robes, sun-disc staff, no wings. 5 Valkyrie: winged helmet, round shield, on a white pegasus. 6 Temple Guardian: living white marble statue with gold inlays, tower shield. 7 Inquisitor: hooded zealot in red-and-white, burning two-handed sword. 8 Archangel: six white wings, golden armor, flaming sword. 9 Celestial Lion: golden winged lion, glowing mane. 10 The Seraph: being of white and golden fire with six blazing wings.
+
+DO NOT include: any text, letters, numbers, names, icons, stat symbols, watermarks, or user interface. Nothing crosses from one card into another.
+```
