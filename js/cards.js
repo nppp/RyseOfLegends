@@ -5,6 +5,9 @@
    e una rarità (comune, normale, rara, unica).
    ========================================================== */
 
+/* versione del gioco: sale di 0.1 a ogni modifica pubblicata */
+const GAME_VERSION = '1.0';
+
 const KEYWORDS = {
   /* attacco e danno */
   fendente:     { name: 'Fendente',       icon: '🪓', group: 'Attacco', desc: 'Colpisce insieme fino a tre nemici in un\'area frontale 1×3: il bersaglio e chi gli sta sopra e sotto.' },

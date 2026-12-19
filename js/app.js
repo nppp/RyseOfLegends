@@ -78,11 +78,11 @@ const App = (() => {
     $('menu-buttons').innerHTML = `
       ${has ? '<button class="btn big primary" id="m-continue">🌲 Continua</button>' : ''}
       <button class="btn big ${has ? '' : 'primary'}" id="m-new">✨ Nuova avventura</button>
-      <button class="btn big" data-go="hotseat">👥 Sfida un amico</button>
       <button class="btn big ghost" id="m-rules">📖 Come si gioca</button>`;
     if (has) $('m-continue').onclick = () => show('hub');
     $('m-new').onclick = () => has ? confirm('Iniziare una nuova avventura?', () => show('choose'), 'Perderai eroe, carte, monete e progressi della campagna.') : show('choose');
     $('m-rules').onclick = () => { st.rulesBack = 'menu'; show('rules'); };
+    $('menu-version').textContent = 'Versione ' + GAME_VERSION;
     if (has) {
       const L = Save.levelInfo();
       $('menu-stats').innerHTML = `<span>${HEROES[s.hero].portrait} <b>${HEROES[s.hero].name}</b> · livello ${L.level}</span><span>🪙 <b>${s.coins}</b></span>
