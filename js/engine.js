@@ -158,7 +158,7 @@ const Engine = (() => {
   /* bersaglio automatico di una creatura: il nemico più vicino davanti a sé entro la gittata,
      altrimenti l'eroe se è a tiro, altrimenti un nemico subito dietro */
   function autoTarget(G, u, row, col) {
-    const d = dir(u.owner), hc = heroColOf(1 - u.owner), flying = has(u, 'volare');
+    const d = dir(u.owner), hc = heroColOf(1 - u.owner);
     if (has(u, 'vigilanza')) {
       /* Vigilanza: qualsiasi nemico nelle caselle subito attorno (dietro, di lato e davanti, anche nelle
          righe vicine; con 2 righe sono 5 caselle, con 4 righe fino a 8). Indietro e di lato colpisce solo a 1
@@ -175,21 +175,16 @@ const Engine = (() => {
       if (c === hc) return 'h' + (1 - u.owner);
       if (c < 0 || c >= COLS) break;
       const o = G.board[row][c];
-      if (o && o.owner !== u.owner && (!flying || has(o, 'volare') || k === 1 && !canPass(G, u, row, c))) return 'u' + o.uid;
+      if (o && o.owner !== u.owner) return 'u' + o.uid;
     }
     // senza Vigilanza una creatura guarda solo in avanti: chi l'ha superata non la vede
     return null;
   }
-  /* una creatura volante sorvola le unità di terra, ma non può atterrare oltre il campo */
+  /* si può passare oltre un alleato, mai oltre un nemico */
   function canPass(G, u, row, c) {
     const o = G.board[row][c];
     if (!o) return true;
-    if (o.owner === u.owner) return true;   // si può passare oltre un alleato (per esempio un arciere fermo a tirare)
-    if (!has(u, 'volare')) return false;
-    // il volo sorvola qualsiasi creatura: serve solo una casella libera più avanti dove atterrare
-    const d = dir(u.owner);
-    for (let x = c + d; x >= 0 && x < COLS; x += d) if (!G.board[row][x]) return true;
-    return false;
+    return o.owner === u.owner;   // si può passare oltre un alleato (per esempio un arciere fermo a tirare), mai oltre un nemico
   }
 
   /* ---------- danni e cure ---------- */
@@ -290,6 +285,13 @@ const Engine = (() => {
           if (r >= 0 && r < G.rows && c >= 0 && c < COLS) { const o = G.board[r][c]; if (o && o.owner === pi) res.push('u' + o.uid); }
         });
         return res;
+      }
+      case 'frontInRow': {   // il primo nemico davanti a sé nella sua riga
+        const f = ctx.self && findUnit(G, ctx.self);
+        if (!f) return [];
+        const dd = dir(f.pi);
+        for (let c = f.col + dd; c >= 0 && c < COLS; c += dd) { const o = G.board[f.row][c]; if (o && o.owner !== pi) return ['u' + o.uid]; }
+        return [];
       }
       case 'nearEnemies': {   // nemici nelle 8 caselle attorno (anche per chi è appena morto)
         const f = ctx.self && findUnit(G, ctx.self);
@@ -434,7 +436,7 @@ const Engine = (() => {
   /* una creatura avanza e attacca (automatico) */
   /* La creatura è già "a contatto" e deve fermarsi ad attaccare?
      - chi tira da lontano e chi ha Vigilanza: appena un nemico è a tiro;
-     - tutti gli altri (fanti, cavalleria, volanti): avanzano il più possibile e si fermano
+     - tutti gli altri (fanti e cavalleria): avanzano il più possibile e si fermano
        solo quando il nemico è subito davanti, oppure a 2 caselle con qualcuno in mezzo
        (per esempio dietro a un alleato: allora colpiscono oltre di lui). */
   function engaged(G, u, row, col) {
@@ -475,12 +477,6 @@ const Engine = (() => {
           G.board[row][col] = null; G.board[row][pos] = u; col = pos;
           if (engaged(G, u, row, col)) break;
         }
-      }
-      // chi vola e finisce il movimento sopra un'altra creatura atterra nella prima casella libera più avanti
-      if (pos !== col && has(u, 'volare')) {
-        let x = pos;
-        while (x >= 0 && x < COLS && G.board[row][x]) x += d;
-        if (x >= 0 && x < COLS) { G.board[row][col] = null; G.board[row][x] = u; moved += Math.abs(x - pos); col = x; }
       }
       if (col !== from || row !== fromRow) ev(G, { type: 'move', ref: 'u' + uid, from, to: col, row, fromRow });
       moved = Math.abs(col - from) + Math.abs(row - fromRow);
