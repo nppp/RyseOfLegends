@@ -30,6 +30,7 @@ const KEYWORDS = {
   eroico:       { name: 'Eroico',         icon: '🎖️', group: 'Potenziamento', desc: 'Ogni volta che infligge danno guadagna +N attacco per il resto della battaglia.', valued: true },
   rabbia:       { name: 'Rabbia',         icon: '😡', group: 'Potenziamento', desc: 'Ogni volta che subisce danno guadagna +N attacco per il resto della battaglia.', valued: true },
   veleno:       { name: 'Veleno',         icon: '☠️', group: 'Stati', desc: 'Avvelena chi colpisce: il bersaglio subisce N danni all\'inizio di ogni turno del suo proprietario.', valued: true },
+  indebolimento:{ name: 'Indebolimento',  icon: '🥀', group: 'Stati', desc: 'Chi viene colpito perde N punti di attacco per il resto della battaglia.', valued: true },
   stordimento:  { name: 'Stordimento',    icon: '💫', group: 'Stati', desc: 'Chi viene colpito resta bloccato per N turni: non si muove e non attacca.', valued: true },
   rianima:      { name: 'Rianimazione',   icon: '⚱️', group: 'Stati', desc: 'La prima volta che muore torna in campo con un terzo della salute, a meno che sia uccisa da danni sacri (Angeli) o colpita da Spezza-armatura.' },
 };
@@ -43,15 +44,15 @@ const ABILITY_SPEC = {
   // ELFI: frecce che perforano, rigenerazione, bestie
   el_arciere: 'perforazione', el_cacciatrice: 'perforazione', el_lunare: 'perforazione', el_arbusto: 'rigenera:2', el_ent: 'armatura:1,vigilanza,rigenera:2',
   el_ancestrale: 'armatura:1,rigenera:3', el_druida: 'cura:1', el_unicorno: 'cura:1,carica:1', el_pantera: 'carica:1', el_danzatrice: 'eroico:1',
-  el_veggente: 'stordimento:1', el_lupo: 'rabbia:1', el_cinghiale: 'carica:1',
+  el_veggente: 'indebolimento:1', el_lupo: 'rabbia:1', el_cinghiale: 'carica:1',
   // NON-MORTI: rianimazione, veleno, vampirismo
   un_scheletro: 'rianima', un_ratto: 'veleno:2', un_zombie: 'rianima', un_pipistrello: '', un_ghoul: 'rabbia:1,rianima', un_mummia: 'armatura:1,rianima',
   un_strega: 'veleno:2', un_cavaliere: 'vigilanza', un_abominio: 'rianima,fendente', un_drago: 'rianima', un_mietitore: 'veleno:2,fendente',
-  un_morghul: 'rianima', un_lich: 'stordimento:1', un_negromante: '',
+  un_morghul: 'rianima', un_lich: 'stordimento:1,indebolimento:1', un_negromante: '', un_banshee: 'indebolimento:1',
   // GOBLIN: rabbia, veleno, armi rozze ad area
   go_cavalcalupi: 'carica:1', go_alchimista: 'veleno:1', go_berserker: 'rabbia:1', go_ogre: 'fendente', go_troll: 'rigenera:2',
   go_assedio: 'spezza,fendente', go_scudato: 'armatura:1', go_lanciere: 'vigilanza,contrattacco', go_razzo: 'carica:1', go_catapulta: 'fendente',
-  go_sciamano: 'cura:1', go_gigante: 'armatura:2,fendente', go_bombarolo: 'rabbia:1',
+  go_sciamano: 'cura:1', go_ingegnere: 'indebolimento:1', go_gigante: 'armatura:2,fendente', go_bombarolo: 'rabbia:1',
   // DRAGHI: volo, fendenti di fuoco, scaglie corazzate
   dr_salamandra: 'rabbia:1', dr_viverna: 'veleno:1', dr_custode: 'armatura:1,contrattacco', dr_serpe: 'veleno:1', dr_cavaliere: 'vigilanza,carica:1',
   dr_drake: 'rabbia:1', dr_corazzata: 'armatura:2', dr_soffiafuoco: 'perforazione', dr_guardiano: 'armatura:1,martire', dr_cacciatore: 'spezza',

@@ -14,7 +14,7 @@ const AI = (() => {
     let v = atk + u.hp * 0.7 + 0.5;
     u.kw.forEach(k => { v += KW_VALUE[k] || 0; });
     if (u.shield && !Engine.has(u, 'scudo')) v += 1.2;
-    if (u.ab) v += (u.ab.armatura || 0) * 1.6 + (u.ab.eroico || 0) * 1.2 + (u.ab.cura || 0) * 1.0 + (u.ab.rigenera || 0) * 0.7 + (u.ab.rabbia || 0) * 0.9 + (u.ab.veleno || 0) * 1.0 + (u.ab.carica || 0) * 0.8 + (u.ab.stordimento || 0) * 1.5;
+    if (u.ab) v += (u.ab.armatura || 0) * 1.6 + (u.ab.eroico || 0) * 1.2 + (u.ab.cura || 0) * 1.0 + (u.ab.rigenera || 0) * 0.7 + (u.ab.rabbia || 0) * 0.9 + (u.ab.veleno || 0) * 1.0 + (u.ab.carica || 0) * 0.8 + (u.ab.stordimento || 0) * 1.5 + (u.ab.indebolimento || 0) * 1.0;
     if (u.poison) v -= u.poison * 1.5;
     if (u.frozen) v -= 0.6;
     const progress = (pi === 0 ? col : COLS - 1 - col) / (COLS - 1);

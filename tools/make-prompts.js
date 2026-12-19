@@ -16,7 +16,7 @@ const ROLE = { distanza: 'ranged attacker holding a bow or ranged weapon', volar
   veleno: 'poisonous, dripping green venom', vampiro: 'vampiric, red blood aura', furia: 'berserker, two weapons, aggressive pose', scudo: 'holding a large shield', rigenera: 'regenerating, living bark or glowing green aura',
   vigilanza: 'watchful sentinel stance', rianima: 'risen from the grave', armatura: 'heavily armored', eroico: 'heroic champion pose', cura: 'healer with glowing hands',
   fendente: 'wielding a huge two-handed weapon in a wide sweeping slash', contrattacco: 'defensive fighting stance ready to riposte', perforazione: 'armor-piercing weapon', spezza: 'massive war hammer',
-  martire: 'self-sacrificing protector with a tower shield', carica: 'charging mount, lance forward', rabbia: 'furious, veins glowing', stordimento: 'stunning magic or heavy blunt weapon' };
+  martire: 'self-sacrificing protector with a tower shield', carica: 'charging mount, lance forward', rabbia: 'furious, veins glowing', stordimento: 'stunning magic or heavy blunt weapon', indebolimento: 'casting a withering curse' };
 const STYLE = 'Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4.';
 const UNIT = 'Same character, full body, standing, facing right, isolated on a transparent background (PNG), no ground, no text.';
 let md = `# Prompt per le illustrazioni di Ryse of Legends

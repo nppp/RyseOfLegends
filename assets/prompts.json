@@ -658,7 +658,7 @@
   "id": "el_veggente",
   "faction": "elfi",
   "aspect": "3:4",
-  "prompt": "Fantasy creature named \"Veggente della Luna\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon, stunning magic or heavy blunt weapon. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+  "prompt": "Fantasy creature named \"Veggente della Luna\" (Italian name), from the Elfi faction: forest elf or woodland creature, green and brown leather, leaves and vines, dappled sunlight, ranged attacker holding a bow or ranged weapon, casting a withering curse. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
  },
  {
   "kind": "units",
@@ -1018,7 +1018,7 @@
   "id": "un_banshee",
   "faction": "nonmorti",
   "aspect": "3:4",
-  "prompt": "Fantasy creature named \"Banshee\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, flying, wings spread. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+  "prompt": "Fantasy creature named \"Banshee\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, flying, wings spread, casting a withering curse. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
  },
  {
   "kind": "units",
@@ -1063,7 +1063,7 @@
   "id": "un_lich",
   "faction": "nonmorti",
   "aspect": "3:4",
-  "prompt": "Fantasy creature named \"Lich\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, ranged attacker holding a bow or ranged weapon, stunning magic or heavy blunt weapon, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+  "prompt": "Fantasy creature named \"Lich\" (Italian name), from the Non-morti faction: undead creature, bones or rotting flesh, tattered cloth, eerie purple necrotic glow, ranged attacker holding a bow or ranged weapon, stunning magic or heavy blunt weapon, casting a withering curse, elite and imposing. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
  },
  {
   "kind": "units",
@@ -1318,7 +1318,7 @@
   "id": "go_ingegnere",
   "faction": "goblin",
   "aspect": "3:4",
-  "prompt": "Fantasy creature named \"Ingegnere Pazzo\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
+  "prompt": "Fantasy creature named \"Ingegnere Pazzo\" (Italian name), from the Goblin faction: green-skinned goblin, crude scrap-metal gear, mischievous grin, ragged clothes, casting a withering curse. Painted fantasy trading-card illustration, semi-realistic digital painting in the style of 2010s browser card games, full-body character, three-quarter view facing right, dramatic rim lighting, rich detail, soft painterly background, no text, no border, vertical 3:4."
  },
  {
   "kind": "units",

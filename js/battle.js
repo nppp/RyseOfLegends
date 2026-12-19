@@ -271,6 +271,7 @@ const Battle = (() => {
         case 'poison': setTimeout(() => floater(rectFor(e.ref, snap), '☠️ Avvelenata', 'dmg'), delay + 100); break;
         case 'death': setTimeout(() => floater(snap[e.ref] || rectFor(e.ref, snap), '💥', 'death'), delay + 120); dur = Math.max(dur, delay + 300); break;
         case 'summon': pulse(e.ref, 'spawn'); dur = Math.max(dur, 250); break;
+        case 'debuff': setTimeout(() => { floater(rectFor(e.ref, snap), `-${e.atk} ⚔️`, 'dmg'); pulse(e.ref, 'hit'); }, delay + 120); break;
         case 'martyr': setTimeout(() => { floater(rectFor(e.ref, snap), '✝️ Martire', 'buff'); pulse(e.ref, 'glow'); }, delay); break;
         case 'armor': setTimeout(() => floater(rectFor(e.ref, snap), '🛡️ Assorbito', 'buff'), delay); break;
         case 'sunder': setTimeout(() => floater(rectFor(e.ref, snap), '🔨 Armatura spezzata', 'dmg'), delay); break;

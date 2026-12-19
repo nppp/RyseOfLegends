@@ -470,6 +470,10 @@ const Engine = (() => {
     });
     const tUid = tf ? tf.u.uid : null;
     victims.forEach((v, i) => dealDamage(G, v, u.atk + (bonus || 0), src));
+    if (tf && u.ab.indebolimento) {
+      const t1 = findUnit(G, tUid);
+      if (t1 && t1.u.hp > 0 && t1.u.atk > 0) { const n = Math.min(t1.u.atk, u.ab.indebolimento); t1.u.atk -= n; ev(G, { type: 'debuff', ref: 'u' + tUid, atk: n }); }
+    }
     if (tf && u.ab.stordimento) {
       const t2 = findUnit(G, tUid);
       if (t2 && t2.u.hp > 0) { t2.u.frozen = Math.max(t2.u.frozen, u.ab.stordimento); ev(G, { type: 'freeze', ref: 'u' + tUid }); }
