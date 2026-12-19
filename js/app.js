@@ -240,11 +240,35 @@ const App = (() => {
         const n = Save.totalOwned(c.id);
         const lv = [1, 2, 3].map(l => Save.owned(c.id, l));
         const best = lv[2] ? 3 : lv[1] ? 2 : 1;
-        return `<div class="book-item" data-evo="${c.id}">${R.card(c.id, best, { gray: !n, badge: n ? '×' + n : '', extraClass: 'coll' })}
-          <div class="lv-pills">${lv.map((x, i) => `<span class="${x ? 'has' : ''}">${'★'.repeat(i + 1)} ${x}</span>`).join('')}</div></div>`;
+        // tre carte in rilievo, una per livello: davanti quella del livello più alto posseduto
+        const order = [best, ...[1, 2, 3].filter(l => l !== best)];
+        return `<div class="book-item" data-book="${c.id}">
+          <div class="evo-stack" data-evo="${c.id}" data-front="${best}" title="Rotella o frecce per sfogliare i 3 livelli, clic per i dettagli">
+            ${[3, 2, 1].map(l => R.card(c.id, l, { gray: !lv[l - 1], badge: lv[l - 1] ? '×' + lv[l - 1] : '', extraClass: 'coll pos' + order.indexOf(l) })).join('')}
+          </div>
+          <div class="evo-tabs">${lv.map((x, i) => `<button class="${x ? 'has' : ''} ${i + 1 === best ? 'on' : ''}" data-lvl="${i + 1}">${'★'.repeat(i + 1)} <b>${x}</b></button>`).join('')}</div></div>`;
       }).join('')}</div>`;
     $('camp-body').querySelectorAll('[data-bf]').forEach(b => b.onclick = () => { st.bookFac = b.dataset.bf; renderBook(); });
     $('camp-body').querySelectorAll('[data-evo]').forEach(el => el.onclick = () => evolutionModal(el.dataset.evo));
+    /* sfogliare i 3 livelli: pulsanti sotto la pila, rotella sopra la pila, trascinamento col dito */
+    $('camp-body').querySelectorAll('.book-item').forEach(item => {
+      const stack = item.querySelector('.evo-stack');
+      const front = lvl => {
+        const order = [lvl, ...[1, 2, 3].filter(l => l !== lvl)];
+        stack.dataset.front = lvl;
+        stack.querySelectorAll('.card').forEach(cd => { cd.classList.remove('pos0', 'pos1', 'pos2'); cd.classList.add('pos' + order.indexOf(+cd.dataset.lvl)); });
+        item.querySelectorAll('.evo-tabs button').forEach(b => b.classList.toggle('on', +b.dataset.lvl === lvl));
+      };
+      const step = d => front(((+stack.dataset.front - 1 + d + 3) % 3) + 1);
+      item.querySelectorAll('.evo-tabs button').forEach(b => {
+        b.onclick = e => { e.stopPropagation(); front(+b.dataset.lvl); };
+        b.onmouseenter = () => front(+b.dataset.lvl);
+      });
+      stack.addEventListener('wheel', e => { e.preventDefault(); step(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+      let sx = null;
+      stack.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+      stack.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 30) step(dx < 0 ? 1 : -1); sx = null; });
+    });
   }
 
   function evolutionModal(id) {

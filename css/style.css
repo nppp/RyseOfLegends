@@ -933,3 +933,41 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .hs-btn span .hero-img, .hero-switch span .hero-img { width: 2.4em; height: 2.4em; object-fit: cover; object-position: 50% 10%; border-radius: 50%; display: block; }
 .tt-head .tt-art:has(img) { font-size: 0; width: 44px; height: 59px; flex: none; }
 .tt-art img { width: 44px; height: 59px; }
+
+/* ==========================================================
+   CORNICI ACCESE delle carte dipinte: la cornice resta sempre a colori,
+   solo l'illustrazione diventa grigia quando la carta non è posseduta
+   ========================================================== */
+.card.framed { --f1: #3dff5a; --f2: #0a9a24; --f3: #c9ffd0; --glow: rgba(60, 255, 90, .35); }
+.card.framed.rar-normal { --f1: #39b0ff; --f2: #0757d6; --f3: #d2efff; --glow: rgba(57, 160, 255, .4); }
+.card.framed.rar-rare { --f1: #ffb11f; --f2: #e06a00; --f3: #fff0b8; --glow: rgba(255, 160, 30, .55); }
+.card.framed.rar-unique { --f1: #ff3b2f; --f2: #b30010; --f3: #ffe08a; --glow: rgba(255, 50, 40, .6); }
+.card.framed .c-frame::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; padding: .66em;
+  background: linear-gradient(145deg, var(--f3) 0%, var(--f1) 22%, var(--f2) 50%, var(--f1) 78%, var(--f3) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  box-shadow: inset 0 0 0 .07em rgba(255, 255, 255, .7); }
+.card.framed .c-frame { box-shadow: 0 0 .7em var(--glow), 0 .3em .8em rgba(0, 0, 0, .6) !important; }
+.card.framed.rar-unique .c-frame::after { background: linear-gradient(145deg, #fff3b0 0%, var(--f1) 20%, var(--f2) 45%, #ffcf4a 50%, var(--f2) 55%, var(--f1) 80%, #fff3b0 100%); }
+/* posseduta o no: grigia solo l'illustrazione */
+.card.framed.gray .c-frame, .card.coll.unowned.framed .c-frame { filter: none; }
+.card.framed.gray .f-img { filter: grayscale(1) brightness(.5); }
+.card.framed.gray .f-atk, .card.framed.gray .f-hp, .card.framed.gray .f-abil, .card.framed.gray .c-cost { opacity: .55; }
+.card.framed.lv2 .c-frame, .card.framed.lv3 .c-frame { outline: none; }
+
+/* libro: 3 carte in rilievo una sopra l'altra, una per livello, da sfogliare */
+.book-item { gap: 8px; }
+.evo-stack { position: relative; width: calc(10em * 1); height: calc(13.33em); font-size: 12.5px; margin: 0 12px 12px 0; }
+.evo-stack .card { position: absolute; left: 0; top: 0; transition: transform .25s ease, filter .25s; }
+.evo-stack .card.pos0 { z-index: 3; transform: none; }
+.evo-stack .card.pos1 { z-index: 2; transform: translate(.55em, .55em) rotate(2.5deg); filter: brightness(.72); }
+.evo-stack .card.pos2 { z-index: 1; transform: translate(1.1em, 1.1em) rotate(5deg); filter: brightness(.5); }
+.evo-stack:hover .card.pos1 { transform: translate(.9em, .7em) rotate(4deg); }
+.evo-stack:hover .card.pos2 { transform: translate(1.8em, 1.3em) rotate(8deg); }
+.evo-stack .card .c-badge { z-index: 4; }
+.evo-tabs { display: flex; gap: 3px; }
+.evo-tabs button { font: 700 11px Inter, sans-serif; padding: 3px 7px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .05); color: var(--muted); cursor: pointer; }
+.evo-tabs button.has { color: var(--gold2); background: rgba(217, 180, 95, .18); }
+.evo-tabs button.on { border-color: var(--gold2); background: rgba(217, 180, 95, .4); color: #fff; }
+.evo-tabs button b { color: #ffd76a; }
+.evo-stack .card.pos1 .c-badge, .evo-stack .card.pos2 .c-badge { display: none; }
