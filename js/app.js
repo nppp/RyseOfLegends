@@ -233,7 +233,7 @@ const App = (() => {
   function renderBook() {
     const list = COLLECTIBLE.filter(c => st.bookFac === 'all' || c.faction === st.bookFac).sort((a, b) => FACTION_ORDER.indexOf(a.faction) - FACTION_ORDER.indexOf(b.faction) || byRarityCost(a, b));
     $('camp-body').innerHTML = `
-      <p class="hint">Tutte le creature esistenti. A colori quelle che possiedi (con il numero di copie), in bianco e nero quelle che ti mancano. Clicca una carta per vedere le sue 3 evoluzioni.</p>
+      <p class="hint">Tutte le creature esistenti. A colori quelle che possiedi (con il numero di copie), in bianco e nero quelle che ti mancano. Sfoglia le 3 evoluzioni con la rotella o con i pulsanti ★, clicca una carta per la sua scheda completa.</p>
       ${facFilter(st.bookFac, 'bf', true)}
       <div class="legend">${RARITY_ORDER.map(r => `<span style="color:${RARITIES[r].color}">★ ${RARITIES[r].name}</span>`).join('')}</div>
       <div class="book-rows">${FACTION_ORDER.filter(f => list.some(c => c.faction === f)).map(f => `
