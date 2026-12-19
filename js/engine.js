@@ -156,9 +156,9 @@ const Engine = (() => {
   function autoTarget(G, u, row, col) {
     const d = dir(u.owner), hc = heroColOf(1 - u.owner), flying = has(u, 'volare');
     if (has(u, 'vigilanza')) {
-      /* Vigilanza: qualsiasi nemico nelle 8 caselle attorno, anche nelle righe vicine.
-         Prima quelli che l'hanno superata (verso il proprio eroe), poi di lato, poi davanti.
-         Finché ne ha uno accanto non avanza e continua a colpirlo restando ferma. */
+      /* Vigilanza: qualsiasi nemico nelle caselle subito attorno (dietro, di lato e davanti, anche nelle
+         righe vicine; con 2 righe sono 5 caselle, con 4 righe fino a 8). Indietro e di lato colpisce solo a 1
+         casella; in avanti arriva a 2 come tutti. Prima quelli che l'hanno superata, poi di lato, poi davanti. */
       const near = [[row, col - d], [row - 1, col - d], [row + 1, col - d], [row - 1, col], [row + 1, col], [row, col + d], [row - 1, col + d], [row + 1, col + d]];
       for (const [r, c] of near) {
         if (r < 0 || r >= G.rows || c < 0 || c >= COLS) continue;
@@ -173,8 +173,7 @@ const Engine = (() => {
       const o = G.board[row][c];
       if (o && o.owner !== u.owner && (!flying || has(o, 'volare') || k === 1 && !canPass(G, u, row, c))) return 'u' + o.uid;
     }
-    const b = col - d;
-    if (b >= 0 && b < COLS) { const o = G.board[row][b]; if (o && o.owner !== u.owner) return 'u' + o.uid; }
+    // senza Vigilanza una creatura guarda solo in avanti: chi l'ha superata non la vede
     return null;
   }
   /* una creatura volante sorvola le unità di terra, ma non può atterrare oltre il campo */
