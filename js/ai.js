@@ -40,11 +40,12 @@ const AI = (() => {
   }
 
   /* prossima azione di schieramento, o null per terminare il turno */
-  function choose(G, pi) {
-    const diff = G.players[pi].difficulty || 'normal';
-    const acts = Engine.legalActions(G, pi);
+  function choose(G, pi, onlyPowers) {
+    const diff = onlyPowers ? 'normal' : (G.players[pi].difficulty || 'normal');
+    let acts = Engine.legalActions(G, pi);
+    if (onlyPowers) acts = acts.filter(a => a.t === 'power');   // modalità automatica del giocatore: solo i poteri dell'eroe
     if (!acts.length) return null;
-    if (diff === 'easy' && Math.random() < 0.4) {
+    if (diff === 'easy' && !onlyPowers && Math.random() < 0.4) {
       const plays = acts.filter(a => a.t === 'play');
       return plays.length && Math.random() < 0.8 ? plays[Math.floor(Math.random() * plays.length)] : null;
     }

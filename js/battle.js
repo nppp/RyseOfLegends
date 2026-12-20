@@ -40,7 +40,18 @@ const Battle = (() => {
     const p = G.players[G.current];
     if (p.isAI) { runAI(); return; }
     if (G.mode === 'hotseat') { await passScreen(p); viewer = G.current; render(); }
-    if (auto && G.mode !== 'hotseat') { await sleep(500); if (auto && isHumanTurn()) endTurnNow(); return; }
+    if (auto && G.mode !== 'hotseat') {
+      await sleep(500);
+      // in automatico anche i poteri dell'eroe si usano da soli, sul bersaglio migliore
+      for (let n = 0; n < 2 && auto && isHumanTurn() && !G.over; n++) {
+        const a = AI.choose(G, viewer, true);
+        if (!a) break;
+        await perform(viewer, a, true);
+        await sleep(450);
+      }
+      if (auto && isHumanTurn() && !G.over) endTurnNow();
+      return;
+    }
     banner(G.mode === 'hotseat' ? `Turno di ${p.name}` : 'Il tuo turno');
   }
 
@@ -365,7 +376,7 @@ const Battle = (() => {
     auto = !auto;
     if (auto) { fastBeforeAuto = fast; fast = true; } else fast = fastBeforeAuto;
     render();
-    if (auto && isHumanTurn()) endTurnNow();
+    if (auto && isHumanTurn()) afterTurnStart();
   }
   /* il giocatore non ha più niente da giocare: niente in mano né nel mazzo e nessun potere usabile */
   function nothingLeft() {
