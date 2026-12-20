@@ -280,6 +280,11 @@ const App = (() => {
     hud('hud-camp', 'Accampamento sull\'Albero', 'hub');
     tabs('camp-tabs', [['book', '📖 Libro delle creature'], ['special', '🌙 Creature speciali'], ['deck', '🃏 Il mio mazzo']], st.campTab, t => { st.campTab = t; initCamp(); });
     if (st.campTab === 'book') renderBook(); else if (st.campTab === 'special') renderBook(true); else renderDeck();
+    quickLink('camp-tabs', '🛶 Mercato sul Fiume →', 'Vai al mercato per comprare, combinare e vendere carte', () => {
+      // se hai modificato il mazzo e va bene, lo salviamo prima di uscire
+      if (st.deckDraft && Save.validDeck(st.deckDraft).ok && JSON.stringify(st.deckDraft) !== JSON.stringify(Save.getDeck())) { Save.setDeck(st.deckDraft); toast('Mazzo salvato!'); }
+      show('boat');
+    });
   }
 
   function renderBook(special) {
@@ -484,6 +489,14 @@ const App = (() => {
     if (!st.boatTab) st.boatTab = 'shop';
     tabs('boat-tabs', [['shop', '🛒 Carte'], ['combine', '🔮 Combina'], ['packs', '🌙 Scrigni speciali'], ['sell', '💰 Vendi']], st.boatTab, t => { st.boatTab = t; initBoat(); });
     ({ combine: renderCombine, packs: renderPacks, shop: renderShop, sell: renderSell })[st.boatTab]();
+    quickLink('boat-tabs', '🃏 Il mio mazzo →', 'Apri il tuo mazzo nell\'Accampamento', () => { st.campTab = 'deck'; show('camp'); });
+  }
+  /* scorciatoia tra mercato e mazzo, senza ripassare dalla valle */
+  function quickLink(tabsId, label, title, go) {
+    const b = document.createElement('button');
+    b.className = 'tab quick-link'; b.textContent = label; b.title = title;
+    b.onclick = go;
+    $(tabsId).appendChild(b);
   }
 
   function renderCombine() {

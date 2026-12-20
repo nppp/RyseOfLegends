@@ -1194,3 +1194,5 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 #hero-left .hp-bar { background: #142a52; }
 #hero-left .hp-bar div { background: linear-gradient(90deg, #2a6cff, #6cb4ff); }
 #hero-right .hero-hp { background: radial-gradient(circle at 35% 30%, #ff8a8a, #b3202a 70%); }
+.tabs button.quick-link { margin-left: 18px; background: linear-gradient(#2f5aa8, #1d3a74); border-color: #6c9cf0; color: #eaf2ff; }
+.tabs button.quick-link:hover { filter: brightness(1.15); }
