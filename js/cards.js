@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: 1.x mentre si prova il gameplay; il secondo numero sale di 1 a ogni modifica pubblicata (1.9, 1.10, 1.11...). La 2 arriverà con un'espansione */
-const GAME_VERSION = '1.48';
+const GAME_VERSION = '1.49';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -432,7 +432,7 @@ function effectsText(s, fac) {
 /* livelli in cui ogni abilità dell'eroe si sblocca e si potenzia: con 30 livelli sono distribuite lungo tutto il percorso */
 const ABILITY_RANK_LEVELS = { 1: [1, 8], 3: [4, 12, 20], 6: [9, 17, 25], 9: [14, 28] };
 const HERO_MAX_LEVEL = 30;
-function heroHp(level) { return 20 + (level - 1); }
+function heroHp(level) { return 30 + (level - 1); }   // 30 salute al livello 1, 59 al livello 30
 /* esperienza per passare da level a level+1 (in tutto circa 24.800 punti): con campagna, arena, torre e spedizioni
    il livello 30 arriva verso la 7ª-8ª mappa; con la sola campagna verso la fine della 10ª */
 function xpForLevel(level) { return 180 + 45 * level; }

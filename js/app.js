@@ -682,7 +682,7 @@ const App = (() => {
       mode: 'campaign',
       p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
       p1: { name: S.enemy, hero: S.hero, level: S.level, portrait: S.boss ? '😈' : null, deck: Save.enemyDeck(S.factions, S.size, S.maxR, S.lv, map.id + '-' + i), isAI: true,
-        difficulty: st.mapIdx > 0 ? (i < 3 ? 'normal' : 'hard') : (i < 2 ? 'easy' : i < 6 ? 'normal' : 'hard'), hpBonus: S.hpBonus || 0 },
+        difficulty: st.mapIdx > 0 ? (i < 1 ? 'normal' : 'hard') : (i < 1 ? 'easy' : i < 4 ? 'normal' : 'hard'), hpBonus: S.hpBonus || 0 },
       rows: S.rows || map.rows || 2,
       bg: ['battle-' + map.id, 'battle-m0'],
     }, (res) => {

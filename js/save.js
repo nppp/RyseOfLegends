@@ -170,18 +170,22 @@ const NEW_MAPS = [
    carte nemiche: poche ★★ all'inizio, più ★★ e ★★★ verso la fine del percorso. */
 function stageDifficulty(m, i) {
   const boss = i === 9;
-  const base = [1, 4, 8, 11, 15, 18, 22, 25, 27, 28][m];   // più o meno il livello che hai quando arrivi alla mappa
+  const base = [1, 5, 9, 12, 16, 19, 23, 26, 28, 29][m];   // più o meno il livello che hai quando arrivi alla mappa
   const level = Math.min(HERO_MAX_LEVEL, boss ? base + 4 : base + Math.floor(i / 3));
   const size = Math.min(DECK_CAP, (m >= 3 ? 18 : 14 + m) + Math.floor(i / 3) + (boss ? 2 : 0));
   const t = Math.min(1, (m - 1) / 9 + i / 90);
-  const l3 = +(0.03 + 0.25 * t + (boss ? 0.07 : 0)).toFixed(2), l2 = +(0.22 + 0.25 * t + (boss ? 0.08 : 0)).toFixed(2);
-  const maxR = boss || i >= 7 || (m >= 4 && i >= 4) ? 'unique' : (m === 1 && i < 3) ? 'normal' : 'rare';
+  const l3 = +(0.06 + 0.25 * t + (boss ? 0.07 : 0)).toFixed(2), l2 = +(0.3 + 0.25 * t + (boss ? 0.08 : 0)).toFixed(2);
+  const maxR = boss || i >= 6 || (m >= 3 && i >= 3) ? 'unique' : 'rare';
   return { level, size, maxR, lv: [+(1 - l2 - l3).toFixed(2), l2, l3], hpBonus: boss ? 4 + m : 0 };
 }
 /* righe del campo: nella prima mappa le prime 5 sfide si giocano su 2 righe, poi si passa a 3; tutto il resto del gioco usa 3 righe */
 MAPS[0].rows = 3;
 const OLD_TO_NEW_LEVEL = [0, 1, 3, 4, 6, 7, 9, 11, 12, 14, 16];   // stessa forza di prima nella nuova scala a 30 livelli
-MAPS[0].stages.forEach(st => { st.level = OLD_TO_NEW_LEVEL[st.level] || st.level; });
+MAPS[0].stages.forEach((st, i) => {
+  st.level = (OLD_TO_NEW_LEVEL[st.level] || st.level) + (i >= 3 ? 1 : 0);
+  // un po' più difficile: dalla terza sfida i nemici portano più carte ★★ (e qualche ★★★ verso la fine)
+  if (i >= 2) { const up = Math.min(.15, .05 * (i - 1)); st.lv = [+(st.lv[0] - up).toFixed(2), +(st.lv[1] + up * .75).toFixed(2), +(st.lv[2] + up * .25).toFixed(2)]; }
+});
 MAPS[0].stages.forEach((st, i) => { if (i < 5) st.rows = 2; });
 function fieldRows(save) { return ((save && save.campaign && save.campaign.m0) || 0) >= 5 ? 3 : 2; }
 MAPS.slice(1).forEach((map, k) => map.stages.forEach((st, i) => Object.assign(st, stageDifficulty(k + 1, i))));
