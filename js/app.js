@@ -855,9 +855,11 @@ const App = (() => {
         <div class="exp-rules glass-in"><div>❤️ La salute dell'eroe <b>non si ricarica</b> da sola: solo fuochi da campo e pozzi.</div>
           <div>💰 Il bottino raccolto diventa <b>dobloni</b> alla fine (metà se perdi).</div>
           <div>🏆 Vinci contro il capitano per 🪙 150 + bottino, tanta esperienza e, a volte, puoi <b>tenere una delle carte trovate</b>.</div>
-          <div>🃏 Il tuo mazzo vero non si tocca: ogni spedizione riparte da zero.</div></div>
-        <button class="btn big primary" id="exp-start">⛵ Salpa!</button>`;
-      $('exp-start').onclick = () => { Modes.expStart(); initExped(); };
+          <div>🃏 Il tuo mazzo vero non si tocca: ogni spedizione riparte da un mazzo di <b>14 carte</b>, che cresce di una carta a ogni vittoria.</div>
+          <div>⚖️ I pirati hanno un mazzo <b>grande come il tuo</b> (+1 i nemici temibili, +2 Capitan Teschio). Se finisci le carte prima di loro resti senza rinforzi: scegliere le carte dopo ogni vittoria conta!</div>
+          <div>📅 Puoi partire per <b>una spedizione al giorno</b>; quella iniziata puoi finirla quando vuoi.</div></div>
+        ${Modes.expCanStart() ? '<button class="btn big primary" id="exp-start">⛵ Salpa!</button>' : '<div class="tm-wait">⏳ Hai già fatto la spedizione di oggi. Torna domani!</div>'}`;
+      if ($('exp-start')) $('exp-start').onclick = () => { if (!Modes.expCanStart()) return initExped(); Modes.expStart(); initExped(); };
       return;
     }
     const pct = Math.round(e.hp / e.maxHp * 100);
@@ -1029,7 +1031,7 @@ const App = (() => {
         <li><b>Campagna</b>: 10 mappe da 10 sfide, ognuna con un boss finale. Ogni sfida superata dà monete, esperienza e una carta speciale.</li>
         <li><b>Arena dei Campioni</b>: ogni giorno 5 avversari nuovi. Vittoria +30 Gloria, sconfitta −10 (mai sotto il grado raggiunto). Gradi Bronzo, Argento, Oro e Leggenda, con un premio al primo arrivo e uno scrigno ogni settimana.</li>
         <li><b>La Torre Infinita</b>: piani sempre più difficili con il tuo mazzo, ogni piano vinto paga subito. Si può iniziare una scalata al giorno. Se perdi ricominci dal piano 1 tenendo i premi. Ogni 10 piani un Guardiano con un forziere e una carta.</li>
-        <li><b>Spedizioni</b>: un percorso a bivi tra le isole fino a Capitan Teschio, con un mazzo preso a prestito che rinforzi scegliendo 1 carta su 3 dopo ogni vittoria. Il bottino diventa dobloni e a volte puoi tenere una carta trovata.</li>
+        <li><b>Spedizioni</b>: una al giorno. Un percorso a bivi tra le isole fino a Capitan Teschio, con un mazzo preso a prestito di 14 carte che rinforzi scegliendo 1 carta su 3 dopo ogni vittoria; i nemici hanno un mazzo grande come il tuo. Il bottino diventa dobloni e a volte puoi tenere una carta trovata.</li>
       </ul>
       <h3>✨ Abilità</h3>
       <p>Una creatura può non avere abilità oppure averne più di una: le combinazioni la rendono più o meno forte. Le abilità con un numero (per esempio Armatura 1) crescono di 1 al livello ★★★. Ogni razza ha le sue abilità tipiche: i Non-morti si rianimano, gli Angeli infliggono danni sacri che impediscono la rianimazione, i Draghi volano e colpiscono ad area.</p>

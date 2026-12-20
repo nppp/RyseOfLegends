@@ -178,6 +178,8 @@ const Modes = (() => {
   };
   const LAYER_TYPES = [null, ['fight', 'fight'], ['fight', 'treasure', 'event'], ['elite', 'fight', 'event'], ['camp', 'treasure'], ['fight', 'elite'], ['boss']];
   function expState() { return Save.load().exp || null; }
+  /* una spedizione al giorno: quella in corso si può sempre finire */
+  function expCanStart() { const s = Save.load(); return !expState() && s.expDay !== dayKey(); }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function cardsOf(factions, rarity) { return COLLECTIBLE.filter(c => c.type === 'creature' && factions.indexOf(c.faction) !== -1 && c.rarity === rarity); }
   function expStart() {
@@ -192,10 +194,12 @@ const Modes = (() => {
     // mazzo preso a prestito: comuni della tua razza e di un'altra, un paio di normali e una freccia
     const deck = [];
     const com = shuffle(cardsOf([hero], 'common').concat(cardsOf([other], 'common')));
-    com.slice(0, 7).forEach(c => deck.push({ id: c.id, lvl: 1 }));
-    shuffle(cardsOf([hero, other], 'normal')).slice(0, 2).forEach(c => deck.push({ id: c.id, lvl: 1 }));
+    // 14 carte: 10 comuni, 3 normali e una freccia (al massimo 3 copie per carta)
+    for (let k = 0; deck.length < 10 && k < com.length * 3; k++) { const c = com[k % com.length]; if (deck.filter(d => d.id === c.id).length < 2) deck.push({ id: c.id, lvl: 1 }); }
+    shuffle(cardsOf([hero, other], 'normal')).slice(0, 3).forEach(c => deck.push({ id: c.id, lvl: 1 }));
     deck.push({ id: 'sp_freccia', lvl: 1 });
     const maxHp = heroHp(L);
+    s.expDay = dayKey();
     s.exp = { hero, other, level: L, pos: 'start', path: ['start'], types, deck, hp: maxHp, maxHp, loot: 0, pending: null, event: null, over: null, started: Date.now() };
     Save.persist();
     return s.exp;
@@ -228,7 +232,8 @@ const Modes = (() => {
     return {
       name: pick(names[type] || names.fight), hero: fac, factions: [fac],
       level: clamp(e.level - 1 + Math.floor(d / 2) + (type === 'elite' ? 1 : 0) + (type === 'boss' ? 3 : 0), 1, HERO_MAX_LEVEL),
-      size: type === 'boss' ? FOE_MAX : type === 'elite' ? FOE_MIN + 1 : FOE_MIN,
+      // i nemici delle isole hanno un mazzo grande come il tuo (+1 i temibili, +2 il capitano): chi finisce le carte prima resta senza rinforzi
+      size: clamp(e.deck.length + (type === 'boss' ? 2 : type === 'elite' ? 1 : 0), 10, FOE_MAX),
       lv: type === 'boss' ? [.5, .35, .15] : type === 'elite' ? [.6, .3, .1] : [.8, .18, .02],
       maxR: type === 'boss' ? 'unique' : type === 'elite' ? 'rare' : d >= 3 ? 'rare' : 'normal',
       diff: type === 'fight' && d < 3 ? 'normal' : 'hard', hpBonus: type === 'boss' ? 8 : 0, type,
@@ -321,5 +326,5 @@ const Modes = (() => {
 
   return { dayKey, weekKey, GRADES, ARENA_FIGHTS, GLORY_WIN, GLORY_LOSS, arenaState, gradeOf, arenaWeekly, arenaOpponents, arenaResult,
     towerState, towerFloor, towerChest, towerHp, towerResult, towerRestart, towerCanFight, towerBegin, TOWER_PER_DAY,
-    ISLES, NODE, EVENTS, expState, expStart, expAbandon, canGo, expMove, expEvent, expPick, expBattle, expFinish, expKeep, enemyFor };
+    ISLES, NODE, EVENTS, expState, expCanStart, expStart, expAbandon, canGo, expMove, expEvent, expPick, expBattle, expFinish, expKeep, enemyFor };
 })();
