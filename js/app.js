@@ -615,7 +615,7 @@ const App = (() => {
       mode: 'training',
       p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
       p1: { name: names[fac], hero: fac, level: lv, deck: Save.enemyDeck([fac], FOE_MIN + i, T.maxR, T.lv), isAI: true, difficulty: T.diff },
-      rows: (s.campaign.m0 || 0) >= 10 ? 4 : 2,
+      rows: fieldRows(s),
       bg: ['battle-training', 'battle-m0'],
     }, (res) => {
       const out = Save.trainingResult(i, res.winner === 0);
@@ -658,7 +658,7 @@ const App = (() => {
         <div class="cs-head"><span class="cs-portrait" style="--cc:${FACTIONS[S.hero].color}">${R.heroArt(S.hero, H.portrait)}</span>
           <div><small>Sfida ${i + 1}${S.boss ? ' · BOSS' : ''}</small><b>${S.name}</b><span>${R.esc(S.enemy)} · ${FACTIONS[S.hero].icon} eroe ${FACTIONS[S.hero].name} liv. ${S.level}</span></div></div>
         <ul><li>Mazzo nemico: <b>${S.size}</b> carte · il tuo: <b>${Save.getDeck().length}</b> (max ${Save.deckMax()})</li>
-          <li>Fazioni nemiche: ${S.factions.map(f => FACTIONS[f].icon + ' ' + FACTIONS[f].name).join(', ')} · campo a ${map.rows || 2} righe</li>
+          <li>Fazioni nemiche: ${S.factions.map(f => FACTIONS[f].icon + ' ' + FACTIONS[f].name).join(', ')} · campo a ${S.rows || map.rows || 2} righe</li>
           <li>Salute nemica: <b>${heroHp(S.level) + (S.hpBonus || 0)}</b></li></ul>
         ${locked ? '<div class="cs-lock">🔒 Supera le sfide precedenti per sbloccarla.</div>' : ''}
         <div class="cs-rew"><b>${done ? 'Rigiocandola' : 'Ricompensa'}:</b> ${coin(stageRewardCoins(i, !done, st.mapIdx))} · ⭐ ${stageRewardXp(i, !done, st.mapIdx)} esperienza</div>
@@ -681,7 +681,7 @@ const App = (() => {
       p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
       p1: { name: S.enemy, hero: S.hero, level: S.level, portrait: S.boss ? '😈' : null, deck: Save.enemyDeck(S.factions, S.size, S.maxR, S.lv, map.id + '-' + i), isAI: true,
         difficulty: st.mapIdx > 0 ? (i < 3 ? 'normal' : 'hard') : (i < 2 ? 'easy' : i < 6 ? 'normal' : 'hard'), hpBonus: S.hpBonus || 0 },
-      rows: map.rows || 2,
+      rows: S.rows || map.rows || 2,
       bg: ['battle-' + map.id, 'battle-m0'],
     }, (res) => {
       const out = Save.campaignResult(st.mapIdx, i, res.winner === 0);
@@ -741,7 +741,7 @@ const App = (() => {
       mode: 'arena',
       p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
       p1: { name: o.name, hero: o.hero, level: o.level, deck: Save.enemyDeck(o.factions, o.size, o.maxR, o.lv, o.seed), isAI: true, difficulty: o.diff },
-      rows: (s.campaign.m0 || 0) >= 10 ? 4 : 2,
+      rows: fieldRows(s),
       bg: ['battle-arena', 'arena', 'battle-m0'],
     }, (res) => {
       const out = Modes.arenaResult(i, res.winner === 0);
@@ -791,7 +791,7 @@ const App = (() => {
         <ul>
           <li><b>Ogni piano vinto paga subito</b> dobloni ed esperienza (sempre di più salendo). I premi sono tuoi per sempre, anche se poi perdi.</li>
           <li>Ogni <b>10 piani</b> c'è un <b>Guardiano</b> più forte: battendolo apri un <b>forziere</b> con dobloni extra e una carta (Rara, Unica ogni 30 piani, ★★ dal piano 40).</li>
-          <li>A ogni piano il tuo eroe parte con la <b>salute piena</b>: sono gli avversari a diventare sempre più forti (eroe di livello più alto, mazzo più grande, più carte ★★ e ★★★, dal piano 10 su 4 righe).</li>
+          <li>A ogni piano il tuo eroe parte con la <b>salute piena</b>: sono gli avversari a diventare sempre più forti (eroe di livello più alto, mazzo più grande, più carte ★★ e ★★★, dal piano 10 su 3 righe).</li>
           <li>Se <b>perdi</b> non perdi niente di quello che hai vinto, ma la scalata finisce: si riparte dal <b>piano 1</b>. Il tuo <b>record</b> resta salvato.</li>
           <li>Puoi iniziare <b>una scalata al giorno</b>. Una scalata comincia quando affronti il piano 1 e finisce quando perdi: finché vinci puoi continuarla senza limiti, anche il giorno dopo. Conviene arrivare più in alto possibile, perché i piani alti e i forzieri pagano molto di più.</li>
         </ul>
@@ -908,7 +908,7 @@ const App = (() => {
       mode: 'exped',
       p0: { name: HEROES[e.hero].name, hero: e.hero, level: e.level, deck: e.deck, hp: e.hp },
       p1: { name: en.name, hero: en.hero, level: en.level, portrait: en.type === 'boss' ? '☠️' : null, deck: Save.enemyDeck(en.factions, en.size, en.maxR, en.lv), isAI: true, difficulty: en.diff, hpBonus: en.hpBonus },
-      rows: 2,
+      rows: fieldRows(Save.load()),
       bg: ['battle-exped', 'battle-m0'],
     }, (res) => {
       const won = res.winner === 0;
@@ -1003,7 +1003,7 @@ const App = (() => {
       </ul>
       <h3>🗺️ Il campo di battaglia</h3>
       <ul>
-        <li>Ogni riga ha <b>10 caselle</b>: le prime 5 sono la tua metà campo, le altre 5 quella del nemico. La prima campagna si gioca su <b>2 righe</b>; più avanti il campo si allarga a 4.</li>
+        <li>Ogni riga ha <b>10 caselle</b>: le prime 5 sono la tua metà campo, le altre 5 quella del nemico. Le prime 5 sfide della campagna si giocano su <b>2 righe</b>; da lì in poi il campo standard è di <b>3 righe</b>, in tutte le modalità.</li>
         <li>Una creatura <b>resta sempre nella riga</b> in cui la schieri: non cambia mai riga. Può scavalcare un alleato che le sta davanti (per esempio un arciere fermo a tirare) e fermarsi nella prima casella libera; solo i nemici la bloccano.</li>
         <li>I fanti avanzano di <b>2 caselle</b> per turno, la <b>Cavalleria</b> di <b>3</b>.</li>
         <li>Una creatura si ferma appena ha un nemico a tiro. Chi combatte corpo a corpo (anche la cavalleria) <b>avanza il più possibile</b> e si ferma solo quando il nemico è subito davanti; colpisce a <b>2 caselle</b> solo se in mezzo c'è qualcuno, per esempio un lanciere dietro a un soldato corazzato colpisce il nemico che sta davanti al compagno. Se uccide il nemico, chi combatte corpo a corpo (fanti e cavalleria) <b>continua ad avanzare</b> con i passi che gli restano, finché non trova un altro nemico; arcieri, maghi e chi ha <b>Vigilanza</b> restano invece al loro posto. Le creature si muovono in ordine, prima quelle più avanzate. Gli archi tirano più lontano: <b>Arco corto 3</b>, <b>Arco 4</b>, <b>Assedio 5</b>. Le creature di sostegno (sacerdotesse, druidi, sciamani, negromanti) colpiscono con la <b>Magia</b> a 3 o 4 caselle e restano nelle retrovie.</li>

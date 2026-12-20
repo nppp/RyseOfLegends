@@ -170,7 +170,7 @@ const Engine = (() => {
     const d = dir(u.owner), hc = heroColOf(1 - u.owner);
     if (has(u, 'vigilanza')) {
       /* Vigilanza: qualsiasi nemico nelle caselle subito attorno (dietro, di lato e davanti, anche nelle
-         righe vicine; con 2 righe sono 5 caselle, con 4 righe fino a 8). Indietro e di lato colpisce solo a 1
+         righe vicine; con 2 righe sono 5 caselle, con 3 righe fino a 8). Indietro e di lato colpisce solo a 1
          casella; in avanti arriva a 2 come tutti. Prima quelli che l'hanno superata, poi di lato, poi davanti. */
       const near = [[row, col - d], [row - 1, col - d], [row + 1, col - d], [row - 1, col], [row + 1, col], [row, col + d], [row - 1, col + d], [row + 1, col + d]];
       for (const [r, c] of near) {

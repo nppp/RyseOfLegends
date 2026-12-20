@@ -29,8 +29,8 @@ const MAPS = [
     ],
   },
   {
-    id: 'm1', name: 'Le Isole Cineree', subtitle: 'Mappa II', rows: 4,
-    story: 'Un arcipelago di cenere e lava, dove i goblin forgiano armi per i draghi. Sul vulcano più alto, nella Fortezza Nera, regna Ignivar il Tiranno. Qui si combatte su 4 righe.',
+    id: 'm1', name: 'Le Isole Cineree', subtitle: 'Mappa II', rows: 3,
+    story: 'Un arcipelago di cenere e lava, dove i goblin forgiano armi per i draghi. Sul vulcano più alto, nella Fortezza Nera, regna Ignivar il Tiranno. Qui si combatte su 3 righe.',
     stages: [
       { name: 'L\'Approdo di Cenere',   enemy: 'Contrabbandieri',      hero: 'goblin',   level: 2, factions: ['goblin'],             size: 14, maxR: 'normal', lv: [.8, .2, 0], reward: { id: 'dr_drake', lvl: 1 }, x: 90, y: 538, icon: '⚓' },
       { name: 'Il Ponte di Corda',      enemy: 'Coboldi del Ponte',    hero: 'draghi',   level: 2, factions: ['draghi'],             size: 14, maxR: 'normal', lv: [.8, .2, 0], reward: { id: 'sp_gelo', lvl: 1 }, x: 260, y: 442, icon: '🌉' },
@@ -45,7 +45,7 @@ const MAPS = [
     ],
   },
   {
-    id: 'm2', name: 'Il Deserto di Vetro', subtitle: 'Mappa III', rows: 4,
+    id: 'm2', name: 'Il Deserto di Vetro', subtitle: 'Mappa III', rows: 3,
     story: 'Dune dorate e foreste di cristallo, sotto un sole che non perdona. Nel Palazzo di Vetro, sul pianoro più alto, la Regina di Vetro comanda un esercito di luce.',
     stages: [
       { name: 'La Carovana Perduta',    enemy: 'Predoni delle Dune',   hero: 'goblin',   level: 3, factions: ['goblin', 'umani'],    size: 15, maxR: 'normal', lv: [.7, .3, 0], reward: { id: 'an_valchiria', lvl: 1 }, x: 100, y: 544, icon: '🐪' },
@@ -177,6 +177,10 @@ function stageDifficulty(m, i) {
   const maxR = boss || i >= 7 || (m >= 4 && i >= 4) ? 'unique' : (m === 1 && i < 3) ? 'normal' : 'rare';
   return { level, size, maxR, lv: [+(1 - l2 - l3).toFixed(2), l2, l3], hpBonus: boss ? 4 + m : 0 };
 }
+/* righe del campo: nella prima mappa le prime 5 sfide si giocano su 2 righe, poi si passa a 3; tutto il resto del gioco usa 3 righe */
+MAPS[0].rows = 3;
+MAPS[0].stages.forEach((st, i) => { if (i < 5) st.rows = 2; });
+function fieldRows(save) { return ((save && save.campaign && save.campaign.m0) || 0) >= 5 ? 3 : 2; }
 MAPS.slice(1).forEach((map, k) => map.stages.forEach((st, i) => Object.assign(st, stageDifficulty(k + 1, i))));
 
 /* ricompense delle nuove mappe: carte delle fazioni della mappa, più rare e di livello più alto andando avanti */
@@ -190,7 +194,7 @@ function rewardFor(m, i, factions) {
 }
 NEW_MAPS.forEach((nm, k) => {
   const m = k + 3;
-  MAPS.push({ id: nm.id, name: nm.name, subtitle: nm.subtitle, rows: 4, story: nm.story,
+  MAPS.push({ id: nm.id, name: nm.name, subtitle: nm.subtitle, rows: 3, story: nm.story,
     stages: nm.stops.map(([name, enemy, hero, factions, icon, x, y], i) => Object.assign(
       { name, enemy, hero, factions, icon, x, y, reward: rewardFor(m, i, factions) }, i === 9 ? { boss: true } : {}, stageDifficulty(m, i))) });
 });

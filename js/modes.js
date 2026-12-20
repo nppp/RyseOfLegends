@@ -19,8 +19,7 @@ const Modes = (() => {
   const pick = (arr, r) => arr[Math.floor((r || Math.random)() * arr.length)];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const playerLevel = () => Save.levelInfo().level;
-  const fourRows = () => (Save.load().campaign.m0 || 0) >= 10;
-  function giveCard(rarity, lvl) { const c = Save.randomCard(rarity); Save.addCard(c.id, lvl || 1, 1); return { id: c.id, lvl: lvl || 1, isNew: Save.totalOwned(c.id) === 1 }; }
+    function giveCard(rarity, lvl) { const c = Save.randomCard(rarity); Save.addCard(c.id, lvl || 1, 1); return { id: c.id, lvl: lvl || 1, isNew: Save.totalOwned(c.id) === 1 }; }
 
   /* ================= ARENA ================= */
   const GRADES = [
@@ -109,7 +108,7 @@ const Modes = (() => {
       size: clamp(FOE_MIN + Math.floor(f / 10), FOE_MIN, FOE_MAX),
       lv: [+(1 - l2 - l3).toFixed(2), +l2.toFixed(2), +l3.toFixed(2)],
       maxR: f < 5 ? 'normal' : f < 15 ? 'rare' : 'unique',
-      rows: f >= 10 ? 4 : 2,
+      rows: f >= 10 ? 3 : 2,
       diff: guardian || f >= 20 ? 'hard' : 'normal',
       hpBonus: guardian ? 3 + Math.floor(f / 5) : 0,
       hero: FACTION_ORDER[(f * 5 + 1) % 6],
