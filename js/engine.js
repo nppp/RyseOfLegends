@@ -40,10 +40,11 @@ const Engine = (() => {
   /* ---------- creazione partita ---------- */
   function createPlayer(cfg) {
     const kit = buildHeroKit(cfg.hero, cfg.level || 1);
-    const hp = kit.maxHp + (cfg.hpBonus || 0);
+    const maxHp = kit.maxHp + (cfg.hpBonus || 0);
+    const hp = cfg.hp != null ? Math.max(1, Math.min(maxHp, cfg.hp)) : maxHp;   // Torre e Spedizioni: la salute non si ricarica tra una battaglia e l'altra
     return {
       name: cfg.name, hero: cfg.hero, level: kit.level, portrait: cfg.portrait || kit.portrait, kit,
-      hp, maxHp: hp, cd: 0, turns: 0, ultUsed: false,
+      hp, maxHp, cd: 0, turns: 0, ultUsed: false,
       deck: curveOrder(cfg.deck.map(x => ({ id: x.id, lvl: x.lvl || 1 }))), hand: [], lost: 0,
       isAI: !!cfg.isAI, difficulty: cfg.difficulty || 'normal',
     };

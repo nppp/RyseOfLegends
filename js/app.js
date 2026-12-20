@@ -21,7 +21,7 @@ const App = (() => {
     window.scrollTo(0, 0);
     hideTip();
     const init = { menu: initMenu, choose: initChoose, hub: initHub, fortress: initFortress, camp: initCamp, boat: initBoat,
-      training: initTraining, campaign: initCampaign, hotseat: initHotseat, rules: initRules }[name];
+      training: initTraining, arena: initArena, tower: initTower, exped: initExped, campaign: initCampaign, hotseat: initHotseat, rules: initRules }[name];
     if (init) init();
     if (typeof Music !== 'undefined') { Music.scene(name === 'battle' ? 'battle' : 'forest'); if (name === 'battle') $('battle-music').innerHTML = Music.button(); }
   }
@@ -42,7 +42,7 @@ const App = (() => {
     const s = Save.load(), H = HEROES[s.hero], L = Save.levelInfo();
     const pct = L.max ? 100 : Math.round(L.into / L.need * 100);
     $(id).innerHTML = `
-      ${back ? `<button class="btn small" data-go="${back}">← ${back === 'hub' ? 'Foresta' : 'Indietro'}</button>` : `<button class="btn small" data-go="menu">☰ Menu</button>`}
+      ${back ? `<button class="btn small" data-go="${back}">← ${back === 'hub' ? 'Valle' : 'Indietro'}</button>` : `<button class="btn small" data-go="menu">☰ Menu</button>`}
       <h2>${title}</h2>
       <div class="hud-right">
         ${Music.button()}
@@ -128,13 +128,16 @@ const App = (() => {
   }
   function welcome() {
     overlay(`<div class="result win"><div class="result-icon">🏕️</div><h2>Benvenuto nel tuo fortino!</h2>
-      <p>Questa è la tua base nella foresta. Clicca sui luoghi della mappa:</p>
+      <p>Questa è la tua base nella Valle degli Eroi. Clicca sui luoghi della mappa:</p>
       <ul class="welcome-list">
         <li>🏰 <b>Il Fortino</b>: il tuo eroe, i suoi livelli e le sue abilità.</li>
         <li>🌳 <b>Accampamento sull'Albero</b>: il libro di tutte le creature e il tuo mazzo.</li>
         <li>⛵ <b>Mercato sul Fiume</b>: combina 3 carte uguali per evolverle, compra bustine e carte, vendi i doppioni.</li>
         <li>🎯 <b>Campo d'Allenamento</b>: duelli singoli per esperienza e qualche moneta.</li>
         <li>⚔️ <b>Verso la Campagna</b>: la mappa delle sfide, con monete e una carta speciale per ogni vittoria.</li>
+        <li>🏟️ <b>Arena dei Campioni</b>: 5 sfide al giorno, punti Gloria, gradi e uno scrigno ogni settimana.</li>
+        <li>🗼 <b>La Torre Infinita</b>: sali di piano in piano senza recuperare salute, con un forziere ogni 10 piani.</li>
+        <li>⛵ <b>Il Porto delle Spedizioni</b>: un viaggio tra le isole con un mazzo preso a prestito.</li>
       </ul>
       <p class="hint">Hai già un mazzo iniziale di 10 creature e 150 dobloni. Il mazzo crescerà con la campagna.</p>
       <div class="row-btns"><button class="btn primary" id="w-ok">Iniziamo!</button></div></div>`);
@@ -148,8 +151,8 @@ const App = (() => {
       delete sv.migrated; Save.persist();
       setTimeout(() => toast('Le creature sono cambiate: 60 nuovi personaggi! Hai ricevuto il nuovo mazzo iniziale e monete in cambio delle carte vecchie.'), 400);
     }
-    hud('hud-hub', 'La Foresta di Brumafonda');
-    const img = R.mapImage('forest');
+    hud('hud-hub', 'La Valle degli Eroi');
+    const img = R.mapImage('hub') || R.mapImage('forest');
     if (!$('hub-map').firstChild) {
       $('hub-map').innerHTML = img
         ? `<div class="map-photo"><div class="mp-blur" style="background-image:url('${img}')"></div><div class="mp-frame"><div class="mp-bg" style="background-image:url('${img}')"></div>
@@ -180,7 +183,7 @@ const App = (() => {
         <div class="code-prizes">${g.coins ? `<span>${coin('+' + g.coins)}</span>` : ''}${g.xp ? `<span>⭐ +${g.xp} esperienza</span>` : ''}</div>
         <div class="code-cards">${(g.cards || []).map(c => R.card(c.id, c.lvl || 1, { extraClass: 'coll', badge: (c.n || 1) > 1 ? '×' + c.n : '' })).join('')}</div></div>`;
       $('code-in').value = '';
-      hud('hud-hub', 'La Foresta di Brumafonda');
+      hud('hud-hub', 'La Valle degli Eroi');
     };
     $('code-go').onclick = go;
     $('code-in').onkeydown = e => { if (e.key === 'Enter') go(); };
@@ -685,6 +688,226 @@ const App = (() => {
     });
   }
 
+  /* ================= ARENA DEI CAMPIONI ================= */
+  function modeBg(id) { document.querySelectorAll(`.mode-bg[data-bg="${id}"]`).forEach(el => { const img = R.mapImage(id); if (img) el.style.backgroundImage = `url('${img}')`; }); }
+  function initArena() {
+    hud('hud-arena', 'Arena dei Campioni', 'hub');
+    modeBg('arena');
+    st.deckDraft = null;
+    const wk = Modes.arenaWeekly();
+    const a = Modes.arenaState(), gi = Modes.gradeOf(a.glory), G = Modes.GRADES[gi], NG = Modes.GRADES[gi + 1];
+    const opp = Modes.arenaOpponents(), won = a.fights.filter(Boolean).length, played = a.fights.filter(x => x != null).length;
+    const pct = NG ? Math.round((a.glory - G.min) / (NG.min - G.min) * 100) : 100;
+    $('arena-body').innerHTML = `
+      <div class="mode-head glass">
+        <div class="grade-badge" style="--gc:${G.color}"><span>${G.icon}</span><b>${G.name}</b></div>
+        <div class="mh-main">
+          <div class="mh-title">🏆 Gloria: <b>${a.glory}</b> ${NG ? `<small>· ancora ${NG.min - a.glory} per ${NG.icon} ${NG.name}</small>` : '<small>· grado massimo!</small>'}</div>
+          <div class="ci-bar big"><i style="width:${pct}%;background:linear-gradient(90deg,${G.color},${NG ? NG.color : G.color})"></i><span>${NG ? `${a.glory - G.min} / ${NG.min - G.min}` : 'Leggenda'}</span></div>
+          <p class="hint">Ogni giorno 5 sfide nuove. Vittoria <b>+${Modes.GLORY_WIN}</b> Gloria, sconfitta <b>−${Modes.GLORY_LOSS}</b> (non scendi mai sotto il grado raggiunto). Vincile tutte e 5 per un premio di 🪙 100.</p>
+        </div>
+        <div class="mh-side"><small>Oggi</small><b>${won} / ${Modes.ARENA_FIGHTS}</b><small>vittorie</small></div>
+      </div>
+      <div class="arena-grid">${opp.map(o => `
+        <div class="arena-card glass ${o.done === true ? 'won' : o.done === false ? 'lost' : ''} ${o.i === 4 ? 'champion' : ''}">
+          <div class="ac-portrait" style="--cc:${FACTIONS[o.hero].color}">${R.heroArt(o.hero, HEROES[o.hero].portrait)}</div>
+          <small>${o.i === 4 ? '👑 Campione del giorno' : 'Sfida ' + (o.i + 1)}</small>
+          <b>${R.esc(o.name)}</b>
+          <span>${o.factions.map(f => FACTIONS[f].icon).join(' ')} liv. ${o.level} · ${o.size} carte</span>
+          ${o.done === true ? '<div class="ac-res win">✔ Vinta</div>' : o.done === false ? '<div class="ac-res lose">✖ Persa</div>'
+            : `<button class="btn primary" data-arena="${o.i}">⚔️ Combatti</button>`}
+        </div>`).join('')}</div>
+      ${played >= Modes.ARENA_FIGHTS ? '<p class="mode-note glass">Hai giocato tutte le sfide di oggi. Torna domani per 5 nuovi avversari!</p>' : ''}
+      <div class="grades glass"><b>Gradi e premi</b>${Modes.GRADES.map((g, i) => `
+        <div class="gr ${i === gi ? 'on' : ''} ${a.reached.indexOf(g.id) !== -1 ? 'got' : ''}" style="--gc:${g.color}"><span>${g.icon}</span><div><b>${g.name}</b> <small>da ${g.min} Gloria</small>
+          <small>${g.reach ? 'Al primo arrivo: ' + (g.reach.coins ? '🪙 ' + g.reach.coins : 'una carta ' + RARITIES[g.reach.card].name) + ' · ' : ''}Scrigno settimanale: 🪙 ${g.chest}${g.chestCard ? ' + una carta Rara' : ''}</small></div></div>`).join('')}
+        <p class="hint">Lo scrigno della settimana si apre la prima volta che entri nell'arena di lunedì, in base al grado che hai.</p></div>`;
+    $('arena-body').querySelectorAll('[data-arena]').forEach(b => b.onclick = () => startArena(+b.dataset.arena));
+    if (wk) setTimeout(() => {
+      overlay(`<h2>🎁 Scrigno della settimana</h2><p>Grado ${wk.grade.icon} <b>${wk.grade.name}</b>: ricevi ${coin(wk.coins)}${wk.card ? ' e una carta:' : '.'}</p>
+        ${wk.card ? `<div class="pack"><div class="pack-slot open"><div class="flip"><div class="flip-back">${R.cardBack()}</div><div class="flip-front">${R.card(wk.card.id, wk.card.lvl)}</div></div></div></div>` : ''}
+        <div class="row-btns"><button class="btn primary" id="wk-ok">Grazie!</button></div>`);
+      $('wk-ok').onclick = () => { closeOverlay(); initArena(); };
+    }, 300);
+  }
+  function startArena(i) {
+    const s = Save.load(), L = Save.levelInfo(), o = Modes.arenaOpponents()[i];
+    if (o.done != null) return;
+    Battle.start({
+      mode: 'arena',
+      p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
+      p1: { name: o.name, hero: o.hero, level: o.level, deck: Save.enemyDeck(o.factions, o.size, o.maxR, o.lv, o.seed), isAI: true, difficulty: o.diff },
+      rows: (s.campaign.m0 || 0) >= 10 ? 4 : 2,
+      bg: ['battle-arena', 'arena', 'battle-m0'],
+    }, (res) => {
+      const out = Modes.arenaResult(i, res.winner === 0);
+      const next = Modes.arenaOpponents().find(x => x.done == null);
+      rewardScreen(out, { back: () => show('arena'), backLabel: 'Torna all\'arena', next: next ? () => startArena(next.i) : null, nextLabel: 'Prossima sfida →',
+        extra: `<p class="gold">🏆 Gloria ${out.glory >= 0 ? '+' : ''}${out.glory}</p>${out.reached ? `<p class="gold">${out.reached.icon} Nuovo grado: <b>${out.reached.name}</b>!</p>` : ''}${out.perfect ? '<p class="gold">✨ Tutte e 5 vinte: +🪙 100!</p>' : ''}` });
+    });
+  }
+
+  /* ================= TORRE INFINITA ================= */
+  function initTower() {
+    hud('hud-tower', 'La Torre Infinita', 'hub');
+    modeBg('tower');
+    st.deckDraft = null;
+    const t = Modes.towerState(), F = Modes.towerFloor(t.floor), L = Save.levelInfo(), max = heroHp(L.level), hp = Modes.towerHp();
+    const nextChest = Math.ceil(t.floor / 10) * 10, C = Modes.towerChest(nextChest);
+    const floors = [];
+    for (let f = t.floor + 4; f >= Math.max(1, t.floor - 1); f--) floors.push(Modes.towerFloor(f));
+    $('tower-body').innerHTML = `
+      <div class="tower-layout">
+        <div class="tower-ladder glass">${floors.map(x => `
+          <div class="tl-floor ${x.floor === t.floor ? 'now' : x.floor < t.floor ? 'done' : ''} ${x.guardian ? 'guardian' : ''}">
+            <span class="tl-num">${x.floor}</span><span class="tl-name">${x.guardian ? '🎁 ' + x.name : x.floor < t.floor ? '✔ superato' : 'Piano ' + x.floor}</span>
+            <span class="tl-lv">liv. ${x.level}</span></div>`).join('')}</div>
+        <div class="tower-main glass">
+          <small>Piano attuale</small><div class="tm-floor">${t.floor}</div>
+          <div class="tm-name">${F.guardian ? '🛡️ ' + F.name : 'Avversario ' + FACTIONS[F.hero].icon + ' ' + FACTIONS[F.hero].name}</div>
+          <ul><li>Eroe nemico: livello <b>${F.level}</b>${F.hpBonus ? ` · salute +${F.hpBonus}` : ''}</li><li>Mazzo nemico: <b>${F.size}</b> carte · campo a ${F.rows} righe</li>
+            <li>Premio del piano: ${coin(F.coins)} · ⭐ ${F.xp}</li></ul>
+          <div class="tm-hp"><span>❤️ La tua salute</span><div class="ci-bar big hp"><i style="width:${Math.round(hp / max * 100)}%"></i><span>${hp} / ${max}</span></div></div>
+          <p class="hint">La salute del tuo eroe <b>non si ricarica</b> tra un piano e l'altro. Se perdi ricominci dal piano 1.</p>
+          <div class="tm-chest">🎁 Forziere al piano <b>${nextChest}</b>: ${coin(C.coins)} + una carta ${RARITIES[C.rarity].name}${C.lvl > 1 ? ' ★★' : ''}</div>
+          <button class="btn big primary" id="tw-go">⚔️ Affronta il piano ${t.floor}</button>
+          ${t.floor > 1 ? '<button class="btn small" id="tw-reset">↺ Ricomincia dal piano 1</button>' : ''}
+          <div class="tm-stats"><span>🏅 Record: piano <b>${t.best}</b></span><span>🎁 Forzieri aperti: <b>${t.chests}</b></span></div>
+        </div>
+      </div>`;
+    $('tw-go').onclick = startTower;
+    if ($('tw-reset')) $('tw-reset').onclick = () => confirm('Ricominciare dal piano 1?', () => { Modes.towerRestart(); initTower(); }, 'La salute torna piena, ma perdi il piano raggiunto (il record resta).');
+  }
+  function startTower() {
+    const s = Save.load(), L = Save.levelInfo(), t = Modes.towerState(), F = Modes.towerFloor(t.floor);
+    Battle.start({
+      mode: 'tower',
+      p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck(), hp: Modes.towerHp() },
+      p1: { name: F.name, hero: F.hero, level: F.level, portrait: F.guardian ? '🗿' : null, deck: Save.enemyDeck([F.hero], F.size, F.maxR, F.lv, 'tower-' + F.floor), isAI: true, difficulty: F.diff, hpBonus: F.hpBonus },
+      rows: F.rows,
+      bg: ['battle-tower', 'battle-m0'],
+    }, (res) => {
+      const won = res.winner === 0, out = Modes.towerResult(won, res.G.players[0].hp);
+      rewardScreen(out, { back: () => show('tower'), backLabel: 'Torna alla torre', next: won ? startTower : null, nextLabel: `Sali al piano ${out.floor + 1} →`,
+        extra: won ? `<p class="gold">🗼 Piano ${out.floor} superato! Salute rimasta: ${Math.max(1, res.G.players[0].hp)}</p>${out.chest ? `<p class="gold">🎁 Forziere del piano ${out.floor}: ${coin(out.chest.coins)} e una carta!</p>` : ''}`
+          : `<p>Sei caduto al piano ${out.floor}. Si ricomincia dal piano 1.</p>` });
+    });
+  }
+
+  /* ================= SPEDIZIONI ================= */
+  function initExped() {
+    hud('hud-exped', 'Il Porto delle Spedizioni', 'hub');
+    st.deckDraft = null;
+    const e = Modes.expState(), img = R.mapImage('expedition');
+    const I = Modes.ISLES, N = Modes.NODE;
+    const routes = [], nodes = [];
+    Object.keys(I).forEach(k => I[k].to.forEach(t => {
+      const walked = e && e.path.indexOf(k) !== -1 && e.path[e.path.indexOf(k) + 1] === t;
+      routes.push(`<line x1="${I[k].x}" y1="${I[k].y}" x2="${I[t].x}" y2="${I[t].y}" class="exp-route ${walked ? 'walked' : ''}"/>`);
+    }));
+    Object.keys(I).forEach(k => {
+      if (k === 'start') return;
+      const type = e ? (e.types[k] || 'boss') : (k === 'boss' ? 'boss' : null);
+      const can = e && Modes.canGo(k), here = e && e.pos === k, seen = e && e.path.indexOf(k) !== -1;
+      nodes.push(`<g class="exp-node ${can ? 'can' : ''} ${here ? 'here' : ''} ${seen ? 'seen' : ''} ${type === 'boss' ? 'boss' : ''}" data-isle="${k}" transform="translate(${I[k].x},${I[k].y})">
+        ${can ? '<circle r="40" class="en-pulse"/>' : ''}<circle r="${type === 'boss' ? 34 : 26}" class="en-base"/>
+        <text y="${type === 'boss' ? 12 : 9}" text-anchor="middle" font-size="${type === 'boss' ? 32 : 24}">${type ? N[type].icon : '🏝️'}</text></g>`);
+    });
+    const ship = e ? I[e.pos] : I.start;
+    $('exp-map').innerHTML = `<div class="exp-map" style="${img ? `background-image:url('${img}')` : ''}">
+      <svg viewBox="0 0 1000 640" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${routes.join('')}${nodes.join('')}
+        <g class="exp-ship" transform="translate(${ship.x},${ship.y - (e && e.pos !== 'start' ? 44 : 0)})"><text text-anchor="middle" font-size="34" y="10">⛵</text></g></svg></div>`;
+    $('exp-map').querySelectorAll('.exp-node.can').forEach(g => g.onclick = () => expGo(g.dataset.isle));
+    $('exp-map').querySelectorAll('.exp-node').forEach(g => {
+      const k = g.dataset.isle, type = e ? (e.types[k] || 'boss') : null;
+      if (type) g.setAttribute('title', N[type].name);
+      g.onmouseenter = () => { if (type) $('exp-tip').innerHTML = `<b>${N[type].icon} ${N[type].name}</b> ${N[type].desc}`; };
+    });
+    if (!e) {
+      $('exp-side').innerHTML = `
+        <div class="cs-map"><small>Avventura</small><b>Le Isole dei Pirati</b>
+          <p>Salpa con un <b>mazzo preso a prestito</b> e attraversa le isole fino all'Isola del Teschio. A ogni bivio scegli la rotta: pirati, tesori, incontri misteriosi e fuochi da campo. Dopo ogni vittoria scegli <b>1 carta su 3</b> per rinforzare il mazzo.</p></div>
+        <div class="exp-rules glass-in"><div>❤️ La salute dell'eroe <b>non si ricarica</b> da sola: solo fuochi da campo e pozzi.</div>
+          <div>💰 Il bottino raccolto diventa <b>dobloni</b> alla fine (metà se perdi).</div>
+          <div>🏆 Vinci contro il capitano per 🪙 150 + bottino, tanta esperienza e, a volte, puoi <b>tenere una delle carte trovate</b>.</div>
+          <div>🃏 Il tuo mazzo vero non si tocca: ogni spedizione riparte da zero.</div></div>
+        <button class="btn big primary" id="exp-start">⛵ Salpa!</button>`;
+      $('exp-start').onclick = () => { Modes.expStart(); initExped(); };
+      return;
+    }
+    const pct = Math.round(e.hp / e.maxHp * 100);
+    $('exp-side').innerHTML = `
+      <div class="cs-map"><small>Spedizione in corso</small><b>Le Isole dei Pirati</b>
+        <div class="tm-hp"><span>❤️ Salute</span><div class="ci-bar big hp"><i style="width:${pct}%"></i><span>${e.hp} / ${e.maxHp}</span></div></div>
+        <div class="exp-stats"><span>💰 Bottino <b>${e.loot}</b></span><span>🃏 Mazzo <b>${e.deck.length}</b> carte</span><span>🗺️ Isole <b>${e.path.length - 1}</b> / 6</span></div></div>
+      <p class="exp-tip glass-in" id="exp-tip">${e.over ? '' : 'Scegli la prossima isola: quelle che brillano sono raggiungibili. Passa sopra un\'isola per sapere cosa c\'è.'}</p>
+      <div class="row-btns col"><button class="btn" id="exp-deck">🃏 Guarda il mazzo</button><button class="btn small" id="exp-quit">🏳️ Abbandona la spedizione</button></div>
+      <div class="exp-legend">${Object.keys(N).map(k => `<span>${N[k].icon} ${N[k].name}</span>`).join('')}</div>`;
+    $('exp-deck').onclick = () => {
+      const groups = {}; e.deck.forEach(x => { const k = x.id + '@' + x.lvl; groups[k] = (groups[k] || 0) + 1; });
+      overlay(`<h2>🃏 Il mazzo della spedizione</h2><div class="exp-deckgrid">${Object.keys(groups).map(k => { const [id, l] = k.split('@'); return `<div>${R.card(id, +l, { extraClass: 'coll', badge: groups[k] > 1 ? '×' + groups[k] : '' })}</div>`; }).join('')}</div>
+        <div class="row-btns"><button class="btn primary" id="ed-ok">Chiudi</button></div>`, 'wide');
+      $('ed-ok').onclick = closeOverlay;
+    };
+    $('exp-quit').onclick = () => confirm('Abbandonare la spedizione?', () => { const out = Modes.expFinish(false); Modes.expAbandon(); expEnd(out, true); }, 'Ricevi metà del bottino raccolto in dobloni.');
+    // cose in sospeso: una carta da scegliere o un incontro
+    if (e.pending) expOffer();
+    else if (e.event) expEventModal();
+    else if (e.over) { Modes.expAbandon(); initExped(); }
+  }
+  function expGo(k) {
+    const res = Modes.expMove(k);
+    if (!res) return;
+    const e = Modes.expState();
+    if (res.type === 'fight' || res.type === 'elite' || res.type === 'boss') return startExpBattle();
+    initExped();
+    if (res.type === 'treasure' && !e.pending) toast(`💰 Tesoro! +${res.loot} di bottino.`);
+    if (res.type === 'treasure' && e.pending) toast(`💰 Tesoro! +${res.loot} di bottino e una carta.`);
+    if (res.type === 'camp') toast(`🔥 Ti riposi: +${res.heal} salute.`);
+  }
+  function expOffer() {
+    const e = Modes.expState();
+    overlay(`<h2>🃏 ${e.pending.why}</h2><p class="hint">Clicca la carta che vuoi aggiungere al mazzo della spedizione.</p>
+      <div class="exp-offer">${e.pending.cards.map((c, i) => `<div class="eo-card" data-pick="${i}">${R.card(c.id, c.lvl)}</div>`).join('')}</div>
+      <div class="row-btns"><button class="btn small" id="eo-skip">Non prendere niente</button></div>`, 'wide');
+    document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { Modes.expPick(+b.dataset.pick); closeOverlay(); initExped(); });
+    $('eo-skip').onclick = () => { Modes.expPick(null); closeOverlay(); initExped(); };
+  }
+  function expEventModal() {
+    const e = Modes.expState(), E = Modes.EVENTS[e.event];
+    overlay(`<div class="exp-event"><div class="ee-icon">${E.icon}</div><h2>${E.title}</h2><p>${E.text}</p>
+      <div class="row-btns col">${E.options.map(o => `<button class="btn ${o.id !== 'leave' ? 'primary' : ''}" data-opt="${o.id}" ${o.need && !o.need(e) ? 'disabled' : ''}>${o.label}</button>`).join('')}</div></div>`);
+    document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { closeOverlay(); const r = Modes.expEvent(b.dataset.opt); initExped(); if (r && r.msg) toast(r.msg); });
+  }
+  function startExpBattle() {
+    const e = Modes.expState(), en = Modes.enemyFor(e.pos);
+    Battle.start({
+      mode: 'exped',
+      p0: { name: HEROES[e.hero].name, hero: e.hero, level: e.level, deck: e.deck, hp: e.hp },
+      p1: { name: en.name, hero: en.hero, level: en.level, portrait: en.type === 'boss' ? '☠️' : null, deck: Save.enemyDeck(en.factions, en.size, en.maxR, en.lv), isAI: true, difficulty: en.diff, hpBonus: en.hpBonus },
+      rows: 2,
+      bg: ['battle-exped', 'battle-m0'],
+    }, (res) => {
+      const won = res.winner === 0;
+      const out = Modes.expBattle(won, res.G.players[0].hp);
+      if (out) return expEnd(out);
+      show('exped');
+    });
+  }
+  function expEnd(out, quit) {
+    rewardScreen(out, { back: () => { if (out.keep) return; Modes.expAbandon(); show('exped'); }, backLabel: 'Torna al porto',
+      extra: out.won ? '<p class="gold">☠️ Hai sconfitto Capitan Teschio! Spedizione completata.</p>' : `<p>${quit ? 'Hai abbandonato la spedizione.' : 'La spedizione è finita.'} Il bottino vale metà.</p>` });
+    if (out.keep) {
+      // premio raro: puoi tenere una delle carte trovate
+      const box = document.createElement('div');
+      box.className = 'exp-keep';
+      box.innerHTML = `<h3>🎁 Premio raro! Scegli una carta trovata da tenere per sempre (★):</h3><div class="exp-offer">${out.keep.map((c, i) => `<div class="eo-card" data-keep="${i}">${R.card(c.id, 1)}</div>`).join('')}</div>`;
+      document.querySelector('#overlay-box .result').appendChild(box);
+      $('r-back').disabled = true;
+      box.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => { const c = Modes.expKeep(+b.dataset.keep); toast(`${getCard(c.id).name} è tua!`); out.keep = null; $('r-back').disabled = false; box.remove(); });
+    }
+  }
+
   /* ================= RICOMPENSE ================= */
   function rewardScreen(out, o) {
     const L = Save.levelInfo(), pct = L.max ? 100 : Math.round(L.into / L.need * 100);
@@ -703,13 +926,13 @@ const App = (() => {
       ${out.card ? `<h3>Nuova carta!</h3><div class="pack"><div class="pack-slot"><div class="flip"><div class="flip-back">${R.cardBack()}</div><div class="flip-front">${R.card(out.card.id, out.card.lvl)}</div></div></div></div>` : ''}
       ${!out.won ? '<p class="hint">Suggerimento: combina le carte al Mercato sul Fiume e allenati per far salire di livello il tuo eroe.</p>' : ''}
       <div class="row-btns">
-        <button class="btn" id="r-back">Torna alla mappa</button>
-        <button class="btn" id="r-again">Riprova</button>
-        ${o.next ? '<button class="btn primary" id="r-next">Prossima sfida →</button>' : ''}
+        <button class="btn" id="r-back">${o.backLabel || 'Torna alla mappa'}</button>
+        ${o.again ? `<button class="btn" id="r-again">${o.againLabel || 'Riprova'}</button>` : ''}
+        ${o.next ? `<button class="btn primary" id="r-next">${o.nextLabel || 'Prossima sfida →'}</button>` : ''}
       </div></div>`, 'wide');
     document.querySelectorAll('.pack-slot').forEach(sl => { sl.onclick = () => sl.classList.add('open'); setTimeout(() => sl.classList.add('open'), 1200); });
     $('r-back').onclick = () => { closeOverlay(); o.back(); };
-    $('r-again').onclick = () => { closeOverlay(); o.again(); };
+    if (o.again) $('r-again').onclick = () => { closeOverlay(); o.again(); };
     if (o.next) $('r-next').onclick = () => { closeOverlay(); o.next(); };
   }
 
@@ -772,13 +995,16 @@ const App = (() => {
         <li>Il colore delle stelle indica la rarità: <span style="color:${RARITIES.common.color}">★ Comune</span>, <span style="color:${RARITIES.normal.color}">★ Normale</span>, <span style="color:${RARITIES.rare.color}">★ Rara</span>, <span style="color:${RARITIES.unique.color}">★ Unica</span>. Le carte Uniche possono stare nel mazzo una sola volta. Le <b>creature speciali</b> hanno la cornice nero-oro: stanno in un catalogo a parte nell'accampamento, si ottengono con i codici regalo o con lo Scrigno Speciale, e anche loro una sola copia per mazzo.</li>
         <li>Il mazzo parte da <b>${DECK_MIN} carte</b> e ogni sfida della campagna superata aggiunge un posto, fino a <b>${DECK_CAP}</b>. Anche i nemici portano mazzi sempre più grandi.</li>
       </ul>
-      <h3>🏕️ La foresta</h3>
+      <h3>🏕️ La Valle degli Eroi</h3>
       <ul>
         <li><b>Il Fortino</b>: livello del tuo eroe (massimo 10) e abilità. A ogni livello l'eroe guadagna salute. Ai livelli 1, 3, 6 e 9 ottiene una nuova abilità, e gli altri livelli potenziano quelle che ha già.</li>
         <li><b>Accampamento sull'Albero</b>: libro di tutte le creature ed editor del mazzo.</li>
         <li><b>Mercato sul Fiume</b>: combina, compra bustine e carte singole, vendi i doppioni.</li>
         <li><b>Campo d'Allenamento</b>: duelli per esperienza e qualche moneta, con un premio ogni ${TRAINING_BONUS_EVERY} vittorie.</li>
-        <li><b>Campagna</b>: 10 sfide con un boss finale. Ogni sfida superata dà monete, esperienza e una carta speciale.</li>
+        <li><b>Campagna</b>: 10 mappe da 10 sfide, ognuna con un boss finale. Ogni sfida superata dà monete, esperienza e una carta speciale.</li>
+        <li><b>Arena dei Campioni</b>: ogni giorno 5 avversari nuovi. Vittoria +30 Gloria, sconfitta −10 (mai sotto il grado raggiunto). Gradi Bronzo, Argento, Oro e Leggenda, con un premio al primo arrivo e uno scrigno ogni settimana.</li>
+        <li><b>La Torre Infinita</b>: piani sempre più difficili con il tuo mazzo. La salute dell'eroe non si ricarica tra un piano e l'altro; se perdi ricominci dal piano 1. Ogni 10 piani un forziere con una carta.</li>
+        <li><b>Spedizioni</b>: un percorso a bivi tra le isole fino a Capitan Teschio, con un mazzo preso a prestito che rinforzi scegliendo 1 carta su 3 dopo ogni vittoria. Il bottino diventa dobloni e a volte puoi tenere una carta trovata.</li>
       </ul>
       <h3>✨ Abilità</h3>
       <p>Una creatura può non avere abilità oppure averne più di una: le combinazioni la rendono più o meno forte. Le abilità con un numero (per esempio Armatura 1) crescono di 1 al livello ★★★. Ogni razza ha le sue abilità tipiche: i Non-morti si rianimano, gli Angeli infliggono danni sacri che impediscono la rianimazione, i Draghi volano e colpiscono ad area.</p>

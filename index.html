@@ -38,7 +38,7 @@
   <section id="screen-hub" class="screen">
     <div class="hud" id="hud-hub"></div>
     <div class="hub-map" id="hub-map"></div>
-    <div class="hub-hint">Clicca su un luogo della foresta</div>
+    <div class="hub-hint">Clicca su un luogo della valle</div>
     <button class="hub-codes" id="hub-codes" title="Inserisci un codice regalo">🎁 Codici</button>
   </section>
 
@@ -66,6 +66,29 @@
   <section id="screen-training" class="screen">
     <div class="hud" id="hud-training"></div>
     <div class="page" id="training-body"></div>
+  </section>
+
+  <!-- ARENA DEI CAMPIONI -->
+  <section id="screen-arena" class="screen mode-screen">
+    <div class="mode-bg" data-bg="arena"></div>
+    <div class="hud" id="hud-arena"></div>
+    <div class="page wide" id="arena-body"></div>
+  </section>
+
+  <!-- TORRE INFINITA -->
+  <section id="screen-tower" class="screen mode-screen">
+    <div class="mode-bg" data-bg="tower"></div>
+    <div class="hud" id="hud-tower"></div>
+    <div class="page wide" id="tower-body"></div>
+  </section>
+
+  <!-- SPEDIZIONI -->
+  <section id="screen-exped" class="screen">
+    <div class="hud" id="hud-exped"></div>
+    <div class="campaign-layout">
+      <div class="campaign-map exp-wrap" id="exp-map"></div>
+      <aside class="campaign-side" id="exp-side"></aside>
+    </div>
   </section>
 
   <!-- CAMPAGNA -->
@@ -136,6 +159,7 @@
 <script src="js/maps.js"></script>
 <script src="js/codes.js"></script>
 <script src="js/music.js"></script>
+<script src="js/modes.js"></script>
 <script src="js/battle.js"></script>
 <script src="js/app.js"></script>
 </body>

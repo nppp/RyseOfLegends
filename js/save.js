@@ -508,6 +508,6 @@ const Save = (() => {
   return {
     load, persist, reset, levelInfo, heroXp, heroLevel, deckMax, owned, inDeck, available, totalOwned, addCard, inventoryList, distinctOwned,
     autoDeck, validDeck, setDeck, getDeck, newGame, canCombine, combine, repairDeck, sellValue, sell, cardPrice, buyCard, openPack,
-    campaignResult, trainingResult, enemyDeck, key,
+    campaignResult, trainingResult, enemyDeck, key, addXp, randomCard, rollRarity,
   };
 })();

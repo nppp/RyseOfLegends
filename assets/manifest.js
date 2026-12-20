@@ -135,8 +135,11 @@ window.ART = {
   "umani": "umani.jpg"
  },
  "maps": {
+  "arena": "arena.jpg",
   "battle-m0": "battle-m0.jpg",
+  "expedition": "expedition.jpg",
   "forest": "forest.jpg",
+  "hub": "hub.jpg",
   "m0": "m0.jpg",
   "m1": "m1.jpg",
   "m2": "m2.jpg",
@@ -146,6 +149,7 @@ window.ART = {
   "m6": "m6.jpg",
   "m7": "m7.jpg",
   "m8": "m8.jpg",
-  "m9": "m9.jpg"
+  "m9": "m9.jpg",
+  "tower": "tower.jpg"
  }
 };

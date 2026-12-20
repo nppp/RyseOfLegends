@@ -348,11 +348,14 @@ const Maps = (() => {
 
   /* luoghi della foresta sull'immagine di sfondo (percentuali): area cliccabile e posizione dell'etichetta */
   const HUB_SPOTS = {
-    camp:     { area: [4, 3, 30, 40],   label: [18, 41], name: 'Accampamento sull\'Albero', hint: 'Libro delle creature e mazzo' },
-    fortress: { area: [27, 17, 36, 43], label: [45, 61], name: 'Il Fortino', hint: 'Il tuo eroe e le sue abilità' },
-    boat:     { area: [30, 70, 34, 28], label: [47, 93], name: 'Mercato sul Fiume', hint: 'Combina, compra e vendi carte' },
-    training: { area: [70, 24, 24, 26], label: [82, 51], name: 'Campo d\'Allenamento', hint: 'Duelli per esperienza' },
-    campaign: { area: [75, 59, 20, 30], label: [85, 91], name: 'Verso la Campagna', hint: 'Mappa delle sfide' },
+    camp:     { area: [5, 4, 27, 40],   label: [18, 44], name: 'Accampamento sull\'Albero', hint: 'Libro delle creature e mazzo' },
+    fortress: { area: [24, 33, 26, 31], label: [37, 64], name: 'Il Fortino', hint: 'Il tuo eroe e le sue abilità' },
+    arena:    { area: [48, 11, 24, 29], label: [60, 41], name: 'Arena dei Campioni', hint: '5 sfide al giorno, Gloria e gradi' },
+    tower:    { area: [77, 3, 17, 41],  label: [85, 45], name: 'La Torre Infinita', hint: 'Sali di piano in piano' },
+    training: { area: [61, 46, 24, 22], label: [73, 69], name: 'Campo d\'Allenamento', hint: 'Duelli per esperienza' },
+    boat:     { area: [44, 63, 26, 27], label: [57, 91], name: 'Mercato sul Fiume', hint: 'Combina, compra e vendi carte' },
+    exped:    { area: [4, 72, 36, 25],  label: [21, 92], name: 'Il Porto delle Spedizioni', hint: 'Avventure tra le isole' },
+    campaign: { area: [77, 65, 19, 27], label: [87, 91], name: 'Verso la Campagna', hint: 'Mappa delle sfide' },
   };
 
   return { hub, campaign, campaignNodesOnly, HUB_SPOTS };
