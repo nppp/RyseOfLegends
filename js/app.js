@@ -369,7 +369,7 @@ const App = (() => {
         </div>
         <div class="cd-right">
           <h2>${R.esc(c.name)}</h2>
-          <div class="cd-sub">✨ Incantesimo · <span style="color:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span> · livello ${'★'.repeat(lvl)}</div>
+          <div class="cd-sub">✨ Incantesimo · livello ${'★'.repeat(lvl)}</div>
           <h3>Effetto</h3>
           ${effectLabels({ play: s.effects }, c.faction).map(l => `<div class="cd-abil fx"><b>${l.label}</b><span>${R.esc(s.text)}</span></div>`).slice(0, 1).join('')}
           <h3>Come si usa</h3>
@@ -392,7 +392,7 @@ const App = (() => {
       const n = Save.owned(id, l);
       return `<div class="evo-col">${R.card(id, l, { gray: !n })}<div class="evo-owned">${n ? `Possedute: <b>${n}</b>` : 'Non posseduta'}</div></div>`;
     });
-    overlay(`<h2>${c.art} ${R.esc(c.name)}</h2><p class="hint">${FACTIONS[c.faction].icon} ${FACTIONS[c.faction].name} · <span style="color:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span> · Al Mercato sul Fiume 3 copie dello stesso livello diventano 1 copia del livello successivo.</p>
+    overlay(`<h2>${c.art} ${R.esc(c.name)}</h2><p class="hint">${FACTIONS[c.faction].icon} ${FACTIONS[c.faction].name}${c.type === 'spell' ? '' : ` · <span style="color:${RARITIES[c.rarity].color}">${RARITIES[c.rarity].name}</span>`} · Al Mercato sul Fiume 3 copie dello stesso livello diventano 1 copia del livello successivo.</p>
       <div class="evo-row">${cols[0]}<div class="evo-arrow">3 ➜ 1</div>${cols[1]}<div class="evo-arrow">3 ➜ 1</div>${cols[2]}</div>
       <div class="row-btns"><button class="btn" id="evo-close">Chiudi</button><button class="btn primary" id="evo-boat">⛵ Vai al Mercato</button></div>`, 'wide');
     $('evo-close').onclick = closeOverlay;
@@ -411,8 +411,8 @@ const App = (() => {
     draft.slice().sort((a, b) => getCard(a.id).cost - getCard(b.id).cost || getCard(a.id).name.localeCompare(getCard(b.id).name) || b.lvl - a.lvl)
       .forEach(x => { const g = grouped.find(y => y.id === x.id && y.lvl === x.lvl); if (g) g.n++; else grouped.push({ id: x.id, lvl: x.lvl, n: 1 }); });
     const inv = Save.inventoryList()
-      .filter(x => st.deckFac === 'all' || getCard(x.id).faction === st.deckFac)
-      .filter(x => st.deckRar === 'all' || getCard(x.id).rarity === st.deckRar)
+      .filter(x => st.deckFac === 'neutro' ? getCard(x.id).type === 'spell' : getCard(x.id).type !== 'spell' && (st.deckFac === 'all' || getCard(x.id).faction === st.deckFac))
+      .filter(x => st.deckFac === 'neutro' || st.deckRar === 'all' || getCard(x.id).rarity === st.deckRar)
       .sort((a, b) => RARITY_ORDER.indexOf(getCard(a.id).rarity) - RARITY_ORDER.indexOf(getCard(b.id).rarity) || getCard(a.id).cost - getCard(b.id).cost || b.lvl - a.lvl || getCard(a.id).name.localeCompare(getCard(b.id).name));
     const PER = 12, pages = Math.max(1, Math.ceil(inv.length / PER));
     st.deckPage = Math.min(st.deckPage, pages - 1);
@@ -421,7 +421,7 @@ const App = (() => {
     const cmax = Math.max(1, ...curve);
     const v = Save.validDeck(draft);
     const saved = JSON.stringify(Save.load().deck) === JSON.stringify(draft);
-    const facCount = f => Save.inventoryList().filter(x => f === 'all' || getCard(x.id).faction === f).reduce((a, x) => a + x.n, 0);
+    const facCount = f => Save.inventoryList().filter(x => f === 'neutro' ? getCard(x.id).type === 'spell' : getCard(x.id).type !== 'spell' && (f === 'all' || getCard(x.id).faction === f)).reduce((a, x) => a + x.n, 0);
     $('camp-body').innerHTML = `
       <div class="deckbook">
         <aside class="db-side">
@@ -441,7 +441,7 @@ const App = (() => {
           </div>
           <div class="db-page db-right">
             <div class="db-title">Le mie carte
-              <span class="db-rank">Rarità: ${['all'].concat(RARITY_ORDER).map(r => `<button data-rar="${r}" class="${st.deckRar === r ? 'on' : ''}" title="${r === 'all' ? 'Tutte' : RARITIES[r].name}" style="--rc:${r === 'all' ? '#f4ead2' : RARITIES[r].color}"></button>`).join('')}</span>
+              ${st.deckFac === 'neutro' ? '<span class="db-rank">✨ Incantesimi</span>' : `<span class="db-rank">Rarità: ${['all'].concat(RARITY_ORDER).map(r => `<button data-rar="${r}" class="${st.deckRar === r ? 'on' : ''}" title="${r === 'all' ? 'Tutte' : RARITIES[r].name}" style="--rc:${r === 'all' ? '#f4ead2' : RARITIES[r].color}"></button>`).join('')}</span>`}
               <span class="db-pager"><button data-pg="-1" ${st.deckPage ? '' : 'disabled'}>◀</button>${st.deckPage + 1}/${pages}<button data-pg="1" ${st.deckPage < pages - 1 ? '' : 'disabled'}>▶</button></span>
             </div>
             <div class="db-grid">${pageItems.map(x => {
@@ -449,7 +449,8 @@ const App = (() => {
               return `<div class="db-card ${free ? '' : 'used'}" data-add="${x.id}@${x.lvl}">${R.card(x.id, x.lvl, { extraClass: 'coll' })}<span>${free} / ${x.n}</span></div>`;
             }).join('') || '<p class="db-empty">Nessuna carta con questi filtri.</p>'}</div>
           </div>
-          <div class="db-tabs">${['all'].concat(FACTION_ORDER).map(f => `<button data-df="${f}" class="${st.deckFac === f ? 'on' : ''}" title="${f === 'all' ? 'Tutte le razze' : FACTIONS[f].name} (${facCount(f)})" style="--fc:${f === 'all' ? '#8a6a2e' : FACTIONS[f].color}">${f === 'all' ? '★' : FACTIONS[f].icon}</button>`).join('')}</div>
+          <div class="db-tabs">${['all'].concat(FACTION_ORDER).map(f => `<button data-df="${f}" class="${st.deckFac === f ? 'on' : ''}" title="${f === 'all' ? 'Tutte le creature' : FACTIONS[f].name} (${facCount(f)})" style="--fc:${f === 'all' ? '#8a6a2e' : FACTIONS[f].color}">${f === 'all' ? '★' : FACTIONS[f].icon}</button>`).join('')}
+            <button data-df="neutro" class="db-spelltab ${st.deckFac === 'neutro' ? 'on' : ''}" title="Incantesimi (${facCount('neutro')})" style="--fc:${RARITIES.spell.color}">✨</button></div>
         </div>
       </div>`;
     $('camp-body').querySelectorAll('[data-df]').forEach(b => b.onclick = () => { st.deckFac = b.dataset.df; st.deckPage = 0; renderDeck(); });
@@ -460,6 +461,7 @@ const App = (() => {
       if (draft.length >= mx) return toast(`Per ora il mazzo può avere al massimo ${mx} carte. Supera sfide della campagna per aumentarlo.`, true);
       if (inDraft(id, lvl) >= Save.owned(id, lvl)) return toast('Hai già inserito tutte le copie che possiedi.', true);
       if ((c.rarity === 'unique' || c.special) && draft.some(x => x.id === id)) return toast(`${c.name} è ${c.special ? 'Speciale' : 'Unica'}: una sola copia per mazzo.`, true);
+      if (draft.filter(x => x.id === id).length >= MAX_COPIES) return toast(`Al massimo ${MAX_COPIES} copie di ${c.name} nel mazzo (di qualsiasi livello).`, true);
       draft.push({ id, lvl }); renderDeck();
     });
     $('camp-body').querySelectorAll('[data-remove]').forEach(el => el.onclick = () => {
@@ -540,11 +542,11 @@ const App = (() => {
 
   function renderShop() {
     const s = Save.load();
-    const list = COLLECTIBLE.filter(c => (st.shopFac === 'all' || c.faction === st.shopFac) && (st.shopRar === 'all' || c.rarity === st.shopRar)).sort(byRarityCost);
+    const list = COLLECTIBLE.filter(c => (st.shopFac === 'all' || c.faction === st.shopFac) && (st.shopFac === 'neutro' || st.shopRar === 'all' || c.rarity === st.shopRar)).sort(byRarityCost);
     $('boat-body').innerHTML = `
       <div class="boat-intro"><span class="bi-icon">👩‍🌾</span><p>"Cerchi una creatura precisa? Te la vendo a livello ★. Più è rara, più costa. Se ne hai già una a ★★ o ★★★ posso fartene una <b>copia</b> uguale: costa come le 3 o 9 copie ★ che servirebbero per comporla."</p></div>
       ${facFilter(st.shopFac, 'sf')}
-      <div class="seg">${['all'].concat(RARITY_ORDER).map(r => `<button data-sr="${r}" class="${st.shopRar === r ? 'on' : ''}">${r === 'all' ? 'Tutte' : `<span style="color:${RARITIES[r].color}">★</span> ${RARITIES[r].name} · 🪙 ${RARITIES[r].price}`}</button>`).join('')}</div>
+      ${st.shopFac === 'neutro' ? '' : `<div class="seg">${['all'].concat(RARITY_ORDER).map(r => `<button data-sr="${r}" class="${st.shopRar === r ? 'on' : ''}">${r === 'all' ? 'Tutte' : `<span style="color:${RARITIES[r].color}">★</span> ${RARITIES[r].name} · 🪙 ${RARITIES[r].price}`}</button>`).join('')}</div>`}
       <div class="card-grid">${list.map(c => {
         const n = Save.totalOwned(c.id);
         const best = Save.owned(c.id, 3) ? 3 : Save.owned(c.id, 2) ? 2 : 1;
@@ -994,7 +996,7 @@ const App = (() => {
       <h3>🔄 Il turno</h3>
       <ul>
         <li>All'inizio del turno peschi una carta, finché il mazzo non finisce. Ogni carta ha una <b>clessidra ⌛</b>: il numero di turni che deve passare in mano prima di poterla giocare. Le carte deboli si giocano subito, le più forti richiedono più turni. Quando la clessidra arriva a zero la carta si illumina (✦) e puoi giocare tutte le carte pronte che vuoi, finché hai caselle libere.</li>
-        <li><b>Il mazzo</b>: da 10 a ${DECK_CAP} carte (il massimo cresce di 1 per ogni sfida della campagna superata, quindi arrivi a ${DECK_CAP} finendo la prima mappa). Gli sfidanti di arena, torre, spedizioni e allenamento hanno sempre mazzi da ${FOE_MIN} a ${FOE_MAX} carte. Di ogni carta puoi mettere quante copie vuoi, a qualsiasi livello; solo le carte <b>Uniche</b> e le <b>Speciali</b> una sola copia in tutto.</li>
+        <li><b>Il mazzo</b>: da 10 a ${DECK_CAP} carte (il massimo cresce di 1 per ogni sfida della campagna superata, quindi arrivi a ${DECK_CAP} finendo la prima mappa). Gli sfidanti di arena, torre, spedizioni e allenamento hanno sempre mazzi da ${FOE_MIN} a ${FOE_MAX} carte. Di ogni carta puoi mettere <b>al massimo ${MAX_COPIES} copie</b>, contando tutti i livelli insieme; le carte <b>Uniche</b> e le <b>Speciali</b> una sola copia. Gli incantesimi stanno nel loro segnalibro ✨ e hanno un colore tutto loro, senza rarità.</li>
         <li><b>Incantesimi</b>: carte senza razza che si mettono in qualsiasi mazzo. Hanno anche loro la clessidra; quando sono pronte le clicchi (o le trascini) sul bersaglio, per esempio la Freccia del Cacciatore fa 4 danni a una creatura o all'eroe nemico. Si usano una volta sola. Alcuni <b>donano un'abilità</b> a una tua creatura per il resto della battaglia: Vigilanza, Contrattacco, Armatura, Vampirismo o Furia.</li>
         <li>Il mazzo è mescolato a caso: qualsiasi carta può arrivare in qualsiasi momento. Tra le prime carte ce n'è sempre almeno una che si gioca subito. Accanto al mazzo vedi la <b>prossima carta</b> che pescherai, così puoi pianificare.</li>
         <li>Anche i poteri dell'eroe hanno una clessidra: dopo l'uso si ricaricano in qualche turno. L'abilità suprema è pronta dopo alcuni turni e si usa una sola volta per battaglia.</li>

@@ -1174,3 +1174,7 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .tm-tries small { opacity: .75; }
 .tm-wait { background: rgba(255, 255, 255, .07); border: 1px dashed rgba(255, 215, 120, .5); border-radius: 10px; padding: 12px 18px; color: #ffe39a; font-weight: 700; }
 .shop-btns { display: flex; flex-direction: column; gap: 4px; align-items: stretch; width: 100%; }
+/* incantesimi: niente rarità, un colore acquamarina tutto loro */
+.card.framed.spellcard, .card.framed.spellcard.rar-spell { --f1: #3ff5dc; --f2: #0a8f8a; --f3: #d8fff8; --glow: rgba(46, 230, 200, .45); }
+.card.spellcard.rar-spell .sp-art { background: radial-gradient(circle at 50% 38%, #e8fffb 0%, #3fd8c8 22%, #0f5a66 60%, #06202a 100%); }
+.db-tabs .db-spelltab { margin-top: 22px; }

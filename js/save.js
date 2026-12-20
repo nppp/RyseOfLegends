@@ -6,7 +6,8 @@
 
 const DECK_MIN = 10, DECK_CAP = 20;
 /* il mazzo cresce con la campagna: 10 carte all'inizio, +1 per ogni sfida superata, fino a 20 (cioè alla fine della prima mappa) */
-const FOE_MIN = 18, FOE_MAX = 20;   // mazzi degli sfidanti di arena, torre, spedizioni e allenamento
+const FOE_MIN = 18, FOE_MAX = 20;
+const MAX_COPIES = 3;   // copie della stessa carta in un mazzo, contando tutti i livelli   // mazzi degli sfidanti di arena, torre, spedizioni e allenamento
 function deckMaxFor(save) { const cleared = Object.values(save.campaign || {}).reduce((a, b) => a + b, 0); return Math.min(DECK_CAP, DECK_MIN + cleared); }
 
 /* ---------------- CAMPAGNA ---------------- */
@@ -242,6 +243,12 @@ const Save = (() => {
     if (mem.hero && !mem.gotSpells) {   // regalo: i primi due incantesimi per chi aveva già una partita
       mem.gotSpells = true; addCard('sp_freccia', 1); addCard('sp_pozione', 1); persist();
     }
+    // al massimo 3 copie per carta: si tengono le più forti
+    if (mem.deck && mem.deck.length) {
+      const per = {}, before = mem.deck.length;
+      mem.deck = mem.deck.map((x, i) => ({ x, i })).sort((a, b) => b.x.lvl - a.x.lvl).filter(o => (per[o.x.id] = (per[o.x.id] || 0) + 1) <= MAX_COPIES).sort((a, b) => a.i - b.i).map(o => o.x);
+      if (mem.deck.length !== before) persist();
+    }
     // il mazzo massimo è sceso a 20: si tolgono le carte più deboli in eccesso
     if (mem.deck && mem.deck.length > deckMaxFor(mem)) {
       const mx = deckMaxFor(mem);
@@ -313,6 +320,7 @@ const Save = (() => {
       if (deck.length >= size) break;
       const c = getCard(x.id);
       if ((c.rarity === 'unique' || c.special) && uniq[x.id]) continue;
+      if (deck.filter(d => d.id === x.id).length >= MAX_COPIES) continue;
       const cap = Math.max(1, Math.ceil((curveCap[Math.min(9, c.cost)] || 0.1) * size));
       if ((perCost[c.cost] || 0) >= cap) continue;
       deck.push({ id: x.id, lvl: x.lvl }); uniq[x.id] = 1; perCost[c.cost] = (perCost[c.cost] || 0) + 1;
@@ -321,6 +329,7 @@ const Save = (() => {
       if (deck.length >= size) break;
       const c = getCard(x.id);
       if ((c.rarity === 'unique' || c.special) && uniq[x.id]) continue;
+      if (deck.filter(d => d.id === x.id).length >= MAX_COPIES) continue;
       const used = deck.filter(d => d.id === x.id && d.lvl === x.lvl).length;
       if (used >= pool[key(x.id, x.lvl)]) continue;
       deck.push({ id: x.id, lvl: x.lvl }); uniq[x.id] = 1;
@@ -333,7 +342,7 @@ const Save = (() => {
     return buildDeckFrom(Object.assign({}, s.inv), Math.min(size || deckMax(), deckMax(), Object.values(s.inv).reduce((a, b) => a + b, 0)), s.hero);
   }
   function validDeck(deck) {
-    const count = {}, uniq = {};
+    const count = {}, uniq = {}, per = {};
     for (const x of deck) {
       const c = getCard(x.id);
       if (!c || !(c.collectible || c.special)) return { ok: false, msg: 'Carta non valida.' };
@@ -341,6 +350,8 @@ const Save = (() => {
       count[k] = (count[k] || 0) + 1;
       if (count[k] > owned(x.id, x.lvl)) return { ok: false, msg: `Non possiedi abbastanza copie di ${c.name} ${'★'.repeat(x.lvl)}.` };
       if (c.rarity === 'unique' || c.special) { if (uniq[x.id]) return { ok: false, msg: `${c.name} è ${c.special ? 'Speciale' : 'Unica'}: una sola copia per mazzo.` }; uniq[x.id] = 1; }
+      per[x.id] = (per[x.id] || 0) + 1;
+      if (per[x.id] > MAX_COPIES) return { ok: false, msg: `Al massimo ${MAX_COPIES} copie di ${c.name} nel mazzo (di qualsiasi livello).` };
     }
     const mx = deckMax();
     if (deck.length < DECK_MIN || deck.length > mx) return { ok: false, msg: mx === DECK_MIN ? `Per ora il mazzo deve avere esattamente ${DECK_MIN} carte (ora ${deck.length}). Ogni sfida della campagna superata ne aggiunge una.` : `Il mazzo deve avere da ${DECK_MIN} a ${mx} carte (ora ${deck.length}).` };

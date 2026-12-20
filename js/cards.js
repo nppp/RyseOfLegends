@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: 1.x mentre si prova il gameplay; il secondo numero sale di 1 a ogni modifica pubblicata (1.9, 1.10, 1.11...). La 2 arriverà con un'espansione */
-const GAME_VERSION = '1.47';
+const GAME_VERSION = '1.48';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -75,6 +75,7 @@ const RARITIES = {
   normal: { name: 'Normale', color: '#3a8ee6', price: 90,  sell: 18,  weight: 24 },
   rare:   { name: 'Rara',    color: '#f08a20', price: 260, sell: 55,  weight: 8.5 },
   unique: { name: 'Unica',   color: '#e0403a', price: 850, sell: 180, weight: 1.5 },
+  spell:   { name: 'Incantesimo', color: '#2ee6c8', price: 0, sell: 0, weight: 0 },   // gli incantesimi non hanno rarità: un colore tutto loro
   special: { name: 'Speciale', color: '#d8b04a', price: 0, sell: 300, weight: 0 },   // creature speciali: catalogo a parte, non escono nelle bustine normali
 };
 const RARITY_ORDER = ['common', 'normal', 'rare', 'unique'];
@@ -323,6 +324,8 @@ const WAIT_BY_COST = [0, 0, 1, 1, 2, 3, 3, 4, 5, 5, 6];
 CARDS.forEach(c => { c.wait = c.type === 'creature' || c.collectible ? WAIT_BY_COST[Math.max(0, Math.min(10, c.cost))] : 0; });
 const COLLECTIBLE = CARDS.filter(c => c.collectible);
 const SPECIALS = CARDS.filter(c => c.special);
+/* rarità da mostrare: gli incantesimi hanno il loro colore (la rarità interna serve solo per il prezzo) */
+function shownRarity(c) { return c.type === 'spell' ? 'spell' : c.rarity; }
 function getCard(id) { return CARD_MAP[id]; }
 
 /* ---------------- LIVELLI ---------------- */
