@@ -125,10 +125,7 @@ const Battle = (() => {
       if (!item) { slots += '<div class="slot empty"><span>✦</span></div>'; continue; }
       const playable = human && Engine.canPlay(G, viewer, i);
       const selected = sel && (sel.kind === 'hand' || sel.kind === 'spell') && sel.i === i;
-      // pronta ma senza un bersaglio valido (o senza caselle libere): lo diciamo sulla carta
-      const c = getCard(item.id), blocked = human && G.current === viewer && !item.t && !playable;
-      const why = !blocked ? '' : c.type === 'creature' ? 'Nessuna casella libera' : /friendly/i.test(c.target || '') ? 'Serve una tua creatura in campo' : 'Nessun bersaglio valido';
-      slots += `<div class="slot ${playable ? 'playable' : ''} ${selected ? 'selected' : ''} ${item.t > 0 ? 'waiting' : ''} ${blocked ? 'blocked' : ''}" data-hand="${i}" ${why ? `title="${why}"` : ''}>${R.card(item.id, item.lvl, { extraClass: 'in-hand', wait: item.t || 0 })}${why ? `<div class="slot-why">🎯 ${why}</div>` : ''}</div>`;
+      slots += `<div class="slot ${playable ? 'playable' : ''} ${selected ? 'selected' : ''} ${item.t > 0 ? 'waiting' : ''}" data-hand="${i}">${R.card(item.id, item.lvl, { extraClass: 'in-hand', wait: item.t || 0 })}</div>`;
     }
     $('hand').innerHTML = slots;
     const next = p.deck[p.deck.length - 1];
