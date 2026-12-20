@@ -187,7 +187,7 @@ const R = (() => {
     const H = HEROES[kit.faction];
     return H.abilities.map(ab => {
       const rank = abilityRank(ab, kit.level);
-      if (!rank) return `<div class="tt-kw locked">🔒 <b>${ab.icon} ${ab.name}</b> si sblocca al livello ${ab.lvl}.</div>`;
+      if (!rank) return `<div class="tt-kw locked">🔒 <b>${ab.icon} ${ab.name}</b> si sblocca al livello ${ABILITY_RANK_LEVELS[ab.lvl][0]}.</div>`;
       return `<div class="tt-kw"><b>${ab.icon} ${ab.name} ${'●'.repeat(rank)}${'○'.repeat(ab.ranks.length - rank)}</b> ${esc(abilityText(ab, rank, kit.faction))}</div>`;
     }).join('');
   }

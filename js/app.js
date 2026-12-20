@@ -114,7 +114,7 @@ const App = (() => {
       <div class="hc-name">${H.name}</div>
       <div class="hc-title">${FACTIONS[f].icon} ${H.title}</div>
       <p class="hc-desc">${H.desc}</p>
-      <ul class="hc-abil">${H.abilities.map(ab => `<li><span>${ab.icon}</span> <b>${ab.name}</b> <small>liv. ${ab.lvl}</small></li>`).join('')}</ul>
+      <ul class="hc-abil">${H.abilities.map(ab => `<li><span>${ab.icon}</span> <b>${ab.name}</b> <small>liv. ${ABILITY_RANK_LEVELS[ab.lvl][0]}</small></li>`).join('')}</ul>
       ${btn || ''}
     </div>`;
   }
@@ -998,7 +998,7 @@ const App = (() => {
         <li><b>Incantesimi</b>: carte senza razza che si mettono in qualsiasi mazzo. Hanno anche loro la clessidra; quando sono pronte le clicchi (o le trascini) sul bersaglio, per esempio la Freccia del Cacciatore fa 4 danni a una creatura o all'eroe nemico. Si usano una volta sola. Alcuni <b>donano un'abilità</b> a una tua creatura per il resto della battaglia: Vigilanza, Contrattacco, Armatura, Vampirismo o Furia.</li>
         <li>Il mazzo è mescolato a caso: qualsiasi carta può arrivare in qualsiasi momento. Tra le prime carte ce n'è sempre almeno una che si gioca subito. Accanto al mazzo vedi la <b>prossima carta</b> che pescherai, così puoi pianificare.</li>
         <li>Anche i poteri dell'eroe hanno una clessidra: dopo l'uso si ricaricano in qualche turno. L'abilità suprema è pronta dopo alcuni turni e si usa una sola volta per battaglia.</li>
-        <li><b>Trascina</b> (o clicca) le carte nelle <b>3 caselle vicine al tuo eroe</b> e usa il <b>potere</b> del tuo eroe. Dal livello 9 l'eroe ha anche un'<b>abilità suprema</b>, usabile una volta per battaglia.</li>
+        <li><b>Trascina</b> (o clicca) le carte nelle <b>3 caselle vicine al tuo eroe</b> e usa il <b>potere</b> del tuo eroe. Dal livello 14 l'eroe ha anche un'<b>abilità suprema</b>, usabile una volta per battaglia.</li>
         <li>Premi <b>Fine turno</b>: tutte le tue creature <b>avanzano e attaccano da sole</b>, partendo dalla più avanzata.</li>
       </ul>
       <h3>🗺️ Il campo di battaglia</h3>
