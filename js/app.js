@@ -595,7 +595,7 @@ const App = (() => {
         const lv = Math.max(1, Math.min(10, L.level + T.lvOff));
         return `<div class="train-card">
           <div class="tc-icon">${T.icon}</div><div class="tc-name">${T.name}</div><p>${T.desc}</p>
-          <ul><li>Difficoltà: <b>${DIFF[T.diff]}</b></li><li>Eroe avversario: livello <b>${lv}</b></li><li>Mazzo avversario: ${Math.max(DECK_MIN, Math.min(DECK_CAP, Save.deckMax() + T.sizeOff))} carte (il tuo: ${Save.getDeck().length})</li></ul>
+          <ul><li>Difficoltà: <b>${DIFF[T.diff]}</b></li><li>Eroe avversario: livello <b>${lv}</b></li><li>Mazzo avversario: ${${FOE_MIN + i} carte (il tuo: ${Save.getDeck().length})</li></ul>
           <div class="tc-rew">Vittoria: <b>⭐ ${T.xp} esperienza</b> · ${coin(T.coins)}</div>
           <button class="btn primary" data-train="${i}">Combatti</button></div>`;
       }).join('')}</div>`;
@@ -610,7 +610,7 @@ const App = (() => {
     Battle.start({
       mode: 'training',
       p0: { name: HEROES[s.hero].name, hero: s.hero, level: L.level, deck: Save.getDeck() },
-      p1: { name: names[fac], hero: fac, level: lv, deck: Save.enemyDeck([fac], Math.max(DECK_MIN, Math.min(DECK_CAP, Save.deckMax() + T.sizeOff)), T.maxR, T.lv), isAI: true, difficulty: T.diff },
+      p1: { name: names[fac], hero: fac, level: lv, deck: Save.enemyDeck([fac], FOE_MIN + i, T.maxR, T.lv), isAI: true, difficulty: T.diff },
       rows: (s.campaign.m0 || 0) >= 10 ? 4 : 2,
       bg: ['battle-training', 'battle-m0'],
     }, (res) => {
@@ -990,7 +990,7 @@ const App = (() => {
       <h3>🔄 Il turno</h3>
       <ul>
         <li>All'inizio del turno peschi una carta, finché il mazzo non finisce. Ogni carta ha una <b>clessidra ⌛</b>: il numero di turni che deve passare in mano prima di poterla giocare. Le carte deboli si giocano subito, le più forti richiedono più turni. Quando la clessidra arriva a zero la carta si illumina (✦) e puoi giocare tutte le carte pronte che vuoi, finché hai caselle libere.</li>
-        <li><b>Il mazzo</b>: da 10 a 25 carte (il massimo cresce di 1 per ogni sfida della campagna superata). Di ogni carta puoi mettere quante copie vuoi, ma <b>al massimo una a ★★★</b>; le carte <b>Uniche</b> una sola copia in tutto.</li>
+        <li><b>Il mazzo</b>: da 10 a ${DECK_CAP} carte (il massimo cresce di 1 per ogni sfida della campagna superata, quindi arrivi a ${DECK_CAP} finendo la prima mappa). Gli sfidanti di arena, torre, spedizioni e allenamento hanno sempre mazzi da ${FOE_MIN} a ${FOE_MAX} carte. Di ogni carta puoi mettere quante copie vuoi, ma <b>al massimo una a ★★★</b>; le carte <b>Uniche</b> una sola copia in tutto.</li>
         <li><b>Incantesimi</b>: carte senza razza che si mettono in qualsiasi mazzo. Hanno anche loro la clessidra; quando sono pronte le clicchi (o le trascini) sul bersaglio, per esempio la Freccia del Cacciatore fa 4 danni a una creatura o all'eroe nemico. Si usano una volta sola. Alcuni <b>donano un'abilità</b> a una tua creatura per il resto della battaglia: Vigilanza, Contrattacco, Armatura, Vampirismo o Furia.</li>
         <li>Il mazzo è mescolato a caso: qualsiasi carta può arrivare in qualsiasi momento. Tra le prime carte ce n'è sempre almeno una che si gioca subito. Accanto al mazzo vedi la <b>prossima carta</b> che pescherai, così puoi pianificare.</li>
         <li>Anche i poteri dell'eroe hanno una clessidra: dopo l'uso si ricaricano in qualche turno. L'abilità suprema è pronta dopo alcuni turni e si usa una sola volta per battaglia.</li>

@@ -4,8 +4,9 @@
    campagna e allenamento
    ========================================================== */
 
-const DECK_MIN = 10, DECK_CAP = 25;
-/* il mazzo cresce con la campagna: 10 carte all'inizio, +1 per ogni sfida superata, fino a 25 */
+const DECK_MIN = 10, DECK_CAP = 20;
+/* il mazzo cresce con la campagna: 10 carte all'inizio, +1 per ogni sfida superata, fino a 20 (cioè alla fine della prima mappa) */
+const FOE_MIN = 18, FOE_MAX = 20;   // mazzi degli sfidanti di arena, torre, spedizioni e allenamento
 function deckMaxFor(save) { const cleared = Object.values(save.campaign || {}).reduce((a, b) => a + b, 0); return Math.min(DECK_CAP, DECK_MIN + cleared); }
 
 /* ---------------- CAMPAGNA ---------------- */
@@ -170,7 +171,7 @@ function stageDifficulty(m, i) {
   const boss = i === 9;
   const base = [1, 2, 3, 4, 5, 6, 7, 8, 9, 9][m];
   const level = Math.min(10, boss ? base + 3 : base + Math.floor(i / 3));
-  const size = Math.min(25, 13 + m + Math.floor(i / 2) + (boss ? 2 : 0));
+  const size = Math.min(DECK_CAP, (m >= 3 ? 18 : 14 + m) + Math.floor(i / 3) + (boss ? 2 : 0));
   const t = Math.min(1, (m - 1) / 9 + i / 90);
   const l3 = +(0.03 + 0.25 * t + (boss ? 0.07 : 0)).toFixed(2), l2 = +(0.22 + 0.25 * t + (boss ? 0.08 : 0)).toFixed(2);
   const maxR = boss || i >= 7 || (m >= 4 && i >= 4) ? 'unique' : (m === 1 && i < 3) ? 'normal' : 'rare';
@@ -236,6 +237,12 @@ const Save = (() => {
     if (mem.v !== 3) migrate();
     if (mem.hero && !mem.gotSpells) {   // regalo: i primi due incantesimi per chi aveva già una partita
       mem.gotSpells = true; addCard('sp_freccia', 1); addCard('sp_pozione', 1); persist();
+    }
+    // il mazzo massimo è sceso a 20: si tolgono le carte più deboli in eccesso
+    if (mem.deck && mem.deck.length > deckMaxFor(mem)) {
+      const mx = deckMaxFor(mem);
+      mem.deck = mem.deck.map((x, i) => ({ x, i, p: cardPower(x.id, x.lvl) })).sort((a, b) => b.p - a.p).slice(0, mx).sort((a, b) => a.i - b.i).map(o => o.x);
+      persist();
     }
     return mem;
   }

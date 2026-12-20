@@ -56,12 +56,12 @@ const Modes = (() => {
   /* i 5 avversari di oggi: uguali per tutta la giornata */
   function arenaOpponents() {
     const a = arenaState(), r = seeded('arena-' + a.day), G = GRADES[gradeOf(a.glory)], L = playerLevel();
-    const size = clamp(Save.deckMax(), 12, 25);
+    const size = FOE_MIN + Math.floor(r() * (FOE_MAX - FOE_MIN));
     return Array.from({ length: ARENA_FIGHTS }, (_, i) => {
       const fac = pick(FACTION_ORDER, r), fac2 = r() < .4 ? pick(FACTION_ORDER, r) : fac;
       const last = i === ARENA_FIGHTS - 1;
       return { i, name: pick(ARENA_NAMES[fac], r), hero: fac, factions: fac2 === fac ? [fac] : [fac, fac2],
-        level: clamp(L + G.off + (last ? 1 : 0), 1, 10), size: clamp(size + (last ? 2 : 0), 10, 25), lv: G.lv, diff: last ? 'hard' : G.diff,
+        level: clamp(L + G.off + (last ? 1 : 0), 1, 10), size: last ? FOE_MAX : size, lv: G.lv, diff: last ? 'hard' : G.diff,
         maxR: G.id === 'bronzo' ? 'rare' : 'unique', seed: 'arena-' + a.day + '-' + i, done: a.fights[i] != null ? a.fights[i] : null };
     });
   }
@@ -106,7 +106,7 @@ const Modes = (() => {
     return {
       floor: f, guardian,
       level: clamp(1 + Math.floor((f - 1) / 3) + (guardian ? 1 : 0), 1, 10),
-      size: clamp(10 + Math.floor(f / 2), 10, 25),
+      size: clamp(FOE_MIN + Math.floor(f / 10), FOE_MIN, FOE_MAX),
       lv: [+(1 - l2 - l3).toFixed(2), +l2.toFixed(2), +l3.toFixed(2)],
       maxR: f < 5 ? 'normal' : f < 15 ? 'rare' : 'unique',
       rows: f >= 10 ? 4 : 2,
@@ -229,7 +229,7 @@ const Modes = (() => {
     return {
       name: pick(names[type] || names.fight), hero: fac, factions: [fac],
       level: clamp(e.level - 1 + Math.floor(d / 2) + (type === 'elite' ? 1 : 0) + (type === 'boss' ? 2 : 0), 1, 10),
-      size: clamp(9 + d + (type === 'boss' ? 4 : type === 'elite' ? 2 : 0), 10, 20),
+      size: type === 'boss' ? FOE_MAX : type === 'elite' ? FOE_MIN + 1 : FOE_MIN,
       lv: type === 'boss' ? [.5, .35, .15] : type === 'elite' ? [.6, .3, .1] : [.8, .18, .02],
       maxR: type === 'boss' ? 'unique' : type === 'elite' ? 'rare' : d >= 3 ? 'rare' : 'normal',
       diff: type === 'fight' && d < 3 ? 'normal' : 'hard', hpBonus: type === 'boss' ? 8 : 0, type,
