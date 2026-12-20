@@ -309,7 +309,6 @@ const Save = (() => {
       if (deck.length >= size) break;
       const c = getCard(x.id);
       if ((c.rarity === 'unique' || c.special) && uniq[x.id]) continue;
-      if (x.lvl === 3 && deck.some(d => d.id === x.id && d.lvl === 3)) continue;   // al massimo una copia ★★★ per carta
       const cap = Math.max(1, Math.ceil((curveCap[Math.min(9, c.cost)] || 0.1) * size));
       if ((perCost[c.cost] || 0) >= cap) continue;
       deck.push({ id: x.id, lvl: x.lvl }); uniq[x.id] = 1; perCost[c.cost] = (perCost[c.cost] || 0) + 1;
@@ -318,7 +317,6 @@ const Save = (() => {
       if (deck.length >= size) break;
       const c = getCard(x.id);
       if ((c.rarity === 'unique' || c.special) && uniq[x.id]) continue;
-      if (x.lvl === 3 && deck.some(d => d.id === x.id && d.lvl === 3)) continue;
       const used = deck.filter(d => d.id === x.id && d.lvl === x.lvl).length;
       if (used >= pool[key(x.id, x.lvl)]) continue;
       deck.push({ id: x.id, lvl: x.lvl }); uniq[x.id] = 1;
@@ -339,7 +337,6 @@ const Save = (() => {
       count[k] = (count[k] || 0) + 1;
       if (count[k] > owned(x.id, x.lvl)) return { ok: false, msg: `Non possiedi abbastanza copie di ${c.name} ${'★'.repeat(x.lvl)}.` };
       if (c.rarity === 'unique' || c.special) { if (uniq[x.id]) return { ok: false, msg: `${c.name} è ${c.special ? 'Speciale' : 'Unica'}: una sola copia per mazzo.` }; uniq[x.id] = 1; }
-      if (x.lvl === 3 && count[k] > 1) return { ok: false, msg: `Al massimo una copia ★★★ di ${c.name} per mazzo.` };
     }
     const mx = deckMax();
     if (deck.length < DECK_MIN || deck.length > mx) return { ok: false, msg: mx === DECK_MIN ? `Per ora il mazzo deve avere esattamente ${DECK_MIN} carte (ora ${deck.length}). Ogni sfida della campagna superata ne aggiunge una.` : `Il mazzo deve avere da ${DECK_MIN} a ${mx} carte (ora ${deck.length}).` };
@@ -385,7 +382,6 @@ const Save = (() => {
       let placed = false;
       for (let l = 3; l > x.lvl && !placed; l--) {
         const k2 = key(x.id, l), u2 = out.filter(y => y.id === x.id && y.lvl === l).length;
-        if (l === 3 && u2 >= 1) continue;   // una sola ★★★ per carta
         if (u2 < owned(x.id, l)) { out.push({ id: x.id, lvl: l }); placed = true; }
       }
     }
