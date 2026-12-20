@@ -169,8 +169,8 @@ const NEW_MAPS = [
    carte nemiche: poche ★★ all'inizio, più ★★ e ★★★ verso la fine del percorso. */
 function stageDifficulty(m, i) {
   const boss = i === 9;
-  const base = [1, 2, 3, 4, 5, 6, 7, 8, 9, 9][m];
-  const level = Math.min(10, boss ? base + 3 : base + Math.floor(i / 3));
+  const base = [1, 4, 8, 11, 15, 18, 22, 25, 27, 28][m];   // più o meno il livello che hai quando arrivi alla mappa
+  const level = Math.min(HERO_MAX_LEVEL, boss ? base + 4 : base + Math.floor(i / 3));
   const size = Math.min(DECK_CAP, (m >= 3 ? 18 : 14 + m) + Math.floor(i / 3) + (boss ? 2 : 0));
   const t = Math.min(1, (m - 1) / 9 + i / 90);
   const l3 = +(0.03 + 0.25 * t + (boss ? 0.07 : 0)).toFixed(2), l2 = +(0.22 + 0.25 * t + (boss ? 0.08 : 0)).toFixed(2);
@@ -179,6 +179,8 @@ function stageDifficulty(m, i) {
 }
 /* righe del campo: nella prima mappa le prime 5 sfide si giocano su 2 righe, poi si passa a 3; tutto il resto del gioco usa 3 righe */
 MAPS[0].rows = 3;
+const OLD_TO_NEW_LEVEL = [0, 1, 3, 4, 6, 7, 9, 11, 12, 14, 16];   // stessa forza di prima nella nuova scala a 30 livelli
+MAPS[0].stages.forEach(st => { st.level = OLD_TO_NEW_LEVEL[st.level] || st.level; });
 MAPS[0].stages.forEach((st, i) => { if (i < 5) st.rows = 2; });
 function fieldRows(save) { return ((save && save.campaign && save.campaign.m0) || 0) >= 5 ? 3 : 2; }
 MAPS.slice(1).forEach((map, k) => map.stages.forEach((st, i) => Object.assign(st, stageDifficulty(k + 1, i))));
@@ -205,9 +207,9 @@ function stageRewardXp(i, first, m) { const base = Math.round((i === 9 ? 200 : 4
 
 /* ---------------- ALLENAMENTO ---------------- */
 const TRAINING = [
-  { id: 'recluta',  name: 'Duello da Recluta',  icon: '🪵', diff: 'easy',   coins: 15, xp: 30, lvOff: -1, sizeOff: -2, maxR: 'normal', lv: [1, 0, 0],      desc: 'Avversari deboli, per provare il mazzo.' },
+  { id: 'recluta',  name: 'Duello da Recluta',  icon: '🪵', diff: 'easy',   coins: 15, xp: 30, lvOff: -2, sizeOff: -2, maxR: 'normal', lv: [1, 0, 0],      desc: 'Avversari deboli, per provare il mazzo.' },
   { id: 'veterano', name: 'Duello da Veterano', icon: '⚔️', diff: 'normal', coins: 25, xp: 45, lvOff: 0,  sizeOff: 0, maxR: 'rare',   lv: [.75, .25, 0],  desc: 'Avversari del tuo livello.' },
-  { id: 'campione', name: 'Duello da Campione', icon: '🏆', diff: 'hard',   coins: 40, xp: 70, lvOff: 1,  sizeOff: 2, maxR: 'unique', lv: [.5, .4, .1],   desc: 'Avversari forti e furbi. Grande esperienza.' },
+  { id: 'campione', name: 'Duello da Campione', icon: '🏆', diff: 'hard',   coins: 40, xp: 70, lvOff: 2,  sizeOff: 2, maxR: 'unique', lv: [.5, .4, .1],   desc: 'Avversari forti e furbi. Grande esperienza.' },
 ];
 const TRAINING_BONUS_EVERY = 5;
 

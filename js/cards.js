@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: 1.x mentre si prova il gameplay; il secondo numero sale di 1 a ogni modifica pubblicata (1.9, 1.10, 1.11...). La 2 arriverà con un'espansione */
-const GAME_VERSION = '1.46';
+const GAME_VERSION = '1.47';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -426,13 +426,14 @@ function effectsText(s, fac) {
 
 /* ---------------- EROI ---------------- */
 /* abilità: livello 1 (potere, gradi ai liv. 1-2), 3 (gradi 3-4-5), 6 (gradi 6-7-8), 9 (suprema, gradi 9-10) */
-const ABILITY_RANK_LEVELS = { 1: [1, 2], 3: [3, 4, 5], 6: [6, 7, 8], 9: [9, 10] };
-const HERO_MAX_LEVEL = 10;
-function heroHp(level) { return 20 + 2 * (level - 1); }
-/* esperienza per passare da level a level+1: si cresce lentamente, il livello 10 arriva verso la fine della mappa 5-6
-   (totale per il livello 10: 12.700; dopo la prima mappa si è circa al livello 3) */
-const XP_TABLE = [0, 300, 500, 800, 1100, 1400, 1700, 2000, 2300, 2600];
-function xpForLevel(level) { return XP_TABLE[level] || 3000; }
+/* livelli in cui ogni abilità dell'eroe si sblocca e si potenzia: con 30 livelli sono distribuite lungo tutto il percorso */
+const ABILITY_RANK_LEVELS = { 1: [1, 8], 3: [4, 12, 20], 6: [9, 17, 25], 9: [14, 28] };
+const HERO_MAX_LEVEL = 30;
+function heroHp(level) { return 20 + (level - 1); }
+/* esperienza per passare da level a level+1 (in tutto circa 24.800 punti): con campagna, arena, torre e spedizioni
+   il livello 30 arriva verso la 7ª-8ª mappa; con la sola campagna verso la fine della 10ª */
+function xpForLevel(level) { return 180 + 45 * level; }
+const XP_TABLE = Array.from({ length: HERO_MAX_LEVEL }, (_, i) => (i ? xpForLevel(i) : 0));
 
 const HEROES = {
   umani: {

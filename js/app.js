@@ -193,7 +193,7 @@ const App = (() => {
 
   /* ================= FORTINO ================= */
   function levelUnlockText(f, lvl) {
-    const H = HEROES[f], parts = [`+2 salute (${heroHp(lvl)})`];
+    const H = HEROES[f], parts = [`+1 salute (${heroHp(lvl)})`];
     H.abilities.forEach(ab => {
       const idx = ABILITY_RANK_LEVELS[ab.lvl].indexOf(lvl);
       if (idx === 0) parts.push(`sblocca ${ab.icon} ${ab.name}`);
@@ -216,7 +216,7 @@ const App = (() => {
       return `<div class="ab-card ${rank ? '' : 'locked'}">
         <div class="ab-top"><span class="ab-icon">${ab.icon}</span><div><b>${ab.name}</b><small>${{ power: 'Potere (si ricarica in qualche turno)', ultimate: 'Suprema (una per battaglia)', summonBuff: 'Bonus passivo', turnStart: 'Bonus passivo', battleStart: 'Bonus passivo', allyDeath: 'Bonus passivo' }[ab.type]}</small></div></div>
         <div class="ab-pips">${levels.map((lv, i) => `<span class="${i < rank ? 'on' : ''}" title="Livello ${lv}">${i < rank ? '●' : '○'}</span>`).join('')}<small>liv. ${levels.join(', ')}</small></div>
-        <div class="ab-text">${rank ? R.esc(abilityText(ab, rank, f)) : `🔒 Si sblocca al livello ${ab.lvl}: ${R.esc(abilityText(ab, 1, f))}`}</div>
+        <div class="ab-text">${rank ? R.esc(abilityText(ab, rank, f)) : `🔒 Si sblocca al livello ${levels[0]}: ${R.esc(abilityText(ab, 1, f))}`}</div>
         ${next}
       </div>`;
     }).join('');
@@ -230,7 +230,7 @@ const App = (() => {
           <div class="fh-portrait">${R.heroArt(f, H.portrait)}</div>
           <div class="fh-info">
             <div class="fh-name">${H.name}</div><div class="fh-title">${FACTIONS[f].icon} ${H.title}</div>
-            <div class="fh-stats"><span>⭐ Livello <b>${L.level}</b>/10</span><span>❤️ Salute <b>${heroHp(L.level)}</b></span><span>🏆 Vittorie <b>${s.stats.wins}</b></span></div>
+            <div class="fh-stats"><span>⭐ Livello <b>${L.level}</b>/${HERO_MAX_LEVEL}</span><span>❤️ Salute <b>${heroHp(L.level)}</b></span><span>🏆 Vittorie <b>${s.stats.wins}</b></span></div>
             <div class="xp-big"><i style="width:${pct}%"></i><span>${L.max ? 'Livello massimo raggiunto' : `Esperienza ${L.into} / ${L.need}`}</span></div>
             <p class="hint">${H.desc} L'esperienza si guadagna soprattutto al Campo d'Allenamento.</p>
           </div>
@@ -596,7 +596,7 @@ const App = (() => {
         <div class="ci-bar big"><i style="width:${(s.training.wins % TRAINING_BONUS_EVERY) / TRAINING_BONUS_EVERY * 100}%"></i><span>${s.training.wins % TRAINING_BONUS_EVERY} / ${TRAINING_BONUS_EVERY} · ancora ${toBonus}</span></div>
         <small>Duelli giocati: ${s.training.played} · vinti: ${s.training.wins}</small></div>
       <div class="train-grid">${TRAINING.map((T, i) => {
-        const lv = Math.max(1, Math.min(10, L.level + T.lvOff));
+        const lv = Math.max(1, Math.min(HERO_MAX_LEVEL, L.level + T.lvOff));
         return `<div class="train-card">
           <div class="tc-icon">${T.icon}</div><div class="tc-name">${T.name}</div><p>${T.desc}</p>
           <ul><li>Difficoltà: <b>${DIFF[T.diff]}</b></li><li>Eroe avversario: livello <b>${lv}</b></li><li>Mazzo avversario: ${FOE_MIN + i} carte (il tuo: ${Save.getDeck().length})</li></ul>
@@ -609,7 +609,7 @@ const App = (() => {
   function startTraining(i) {
     const s = Save.load(), T = TRAINING[i], L = Save.levelInfo();
     const fac = FACTION_ORDER[Math.floor(Math.random() * 6)];
-    const lv = Math.max(1, Math.min(10, L.level + T.lvOff));
+    const lv = Math.max(1, Math.min(HERO_MAX_LEVEL, L.level + T.lvOff));
     const names = { umani: 'Capitano Brann', elfi: 'Arciera Lyra', nonmorti: 'Necromante Vyrn', goblin: 'Sgherro Nix', draghi: 'Domatrice Kael', angeli: 'Paladina Isolde' };
     Battle.start({
       mode: 'training',
@@ -971,8 +971,8 @@ const App = (() => {
     const deck = f => Save.enemyDeck([f], 15, 'unique', [.6, .3, .1]);
     Battle.start({
       mode: 'hotseat',
-      p0: { name: 'Giocatore 1', hero: st.hs[0], level: 5, deck: deck(st.hs[0]) },
-      p1: { name: 'Giocatore 2', hero: st.hs[1], level: 5, deck: deck(st.hs[1]) },
+      p0: { name: 'Giocatore 1', hero: st.hs[0], level: 15, deck: deck(st.hs[0]) },
+      p1: { name: 'Giocatore 2', hero: st.hs[1], level: 15, deck: deck(st.hs[1]) },
       rows: 2,
       bg: ['battle-m0'],
     }, (res) => {
@@ -1020,7 +1020,7 @@ const App = (() => {
       </ul>
       <h3>🏕️ La Valle degli Eroi</h3>
       <ul>
-        <li><b>Il Fortino</b>: livello del tuo eroe (massimo 10) e abilità. A ogni livello l'eroe guadagna salute. Ai livelli 1, 3, 6 e 9 ottiene una nuova abilità, e gli altri livelli potenziano quelle che ha già.</li>
+        <li><b>Il Fortino</b>: livello del tuo eroe (massimo ${HERO_MAX_LEVEL}) e abilità. A ogni livello l'eroe guadagna 1 salute. Ai livelli 1, 4, 9 e 14 ottiene una nuova abilità, e ai livelli 8, 12, 17, 20, 25 e 28 le potenzia. Il livello 30 si raggiunge verso la 7ª-8ª mappa giocando anche arena, torre e spedizioni.</li>
         <li><b>Accampamento sull'Albero</b>: libro di tutte le creature ed editor del mazzo.</li>
         <li><b>Mercato sul Fiume</b>: compra le carte una per una, oppure fai una copia di una carta ★★ o ★★★ che hai già (costa come 3 o 9 copie ★); combina, vendi i doppioni e compra gli Scrigni Speciali con le creature nero-oro.</li>
         <li><b>Campo d'Allenamento</b>: duelli per esperienza e qualche moneta, con un premio ogni ${TRAINING_BONUS_EVERY} vittorie.</li>

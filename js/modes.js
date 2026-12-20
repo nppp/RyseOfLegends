@@ -60,7 +60,7 @@ const Modes = (() => {
       const fac = pick(FACTION_ORDER, r), fac2 = r() < .4 ? pick(FACTION_ORDER, r) : fac;
       const last = i === ARENA_FIGHTS - 1;
       return { i, name: pick(ARENA_NAMES[fac], r), hero: fac, factions: fac2 === fac ? [fac] : [fac, fac2],
-        level: clamp(L + G.off + (last ? 1 : 0), 1, 10), size: last ? FOE_MAX : size, lv: G.lv, diff: last ? 'hard' : G.diff,
+        level: clamp(L + G.off + (last ? 1 : 0), 1, HERO_MAX_LEVEL), size: last ? FOE_MAX : size, lv: G.lv, diff: last ? 'hard' : G.diff,
         maxR: G.id === 'bronzo' ? 'rare' : 'unique', seed: 'arena-' + a.day + '-' + i, done: a.fights[i] != null ? a.fights[i] : null };
     });
   }
@@ -104,7 +104,7 @@ const Modes = (() => {
     const l3 = Math.min(.4, f * .008), l2 = Math.min(.5, .12 + f * .014);
     return {
       floor: f, guardian,
-      level: clamp(1 + Math.floor((f - 1) / 3) + (guardian ? 1 : 0), 1, 10),
+      level: clamp(1 + Math.floor((f - 1) * 0.75) + (guardian ? 2 : 0), 1, HERO_MAX_LEVEL),
       size: clamp(FOE_MIN + Math.floor(f / 10), FOE_MIN, FOE_MAX),
       lv: [+(1 - l2 - l3).toFixed(2), +l2.toFixed(2), +l3.toFixed(2)],
       maxR: f < 5 ? 'normal' : f < 15 ? 'rare' : 'unique',
@@ -227,7 +227,7 @@ const Modes = (() => {
     const names = { fight: ['Pirati della Baia', 'Bucanieri', 'Contrabbandieri', 'Naufraghi Furiosi'], elite: ['Il Nostromo Gigante', 'La Strega del Mare', 'Il Kraken Giovane'], boss: ['Capitan Teschio'] };
     return {
       name: pick(names[type] || names.fight), hero: fac, factions: [fac],
-      level: clamp(e.level - 1 + Math.floor(d / 2) + (type === 'elite' ? 1 : 0) + (type === 'boss' ? 2 : 0), 1, 10),
+      level: clamp(e.level - 1 + Math.floor(d / 2) + (type === 'elite' ? 1 : 0) + (type === 'boss' ? 3 : 0), 1, HERO_MAX_LEVEL),
       size: type === 'boss' ? FOE_MAX : type === 'elite' ? FOE_MIN + 1 : FOE_MIN,
       lv: type === 'boss' ? [.5, .35, .15] : type === 'elite' ? [.6, .3, .1] : [.8, .18, .02],
       maxR: type === 'boss' ? 'unique' : type === 'elite' ? 'rare' : d >= 3 ? 'rare' : 'normal',
