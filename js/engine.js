@@ -502,8 +502,8 @@ const Engine = (() => {
       bonus = 0;
       if (tUid != null) { cleanup(G); if (!findUnit(G, tUid)) killed = true; }
     }
-    // se ha ucciso, avanza con i passi che le restano (chi ha Vigilanza resta al suo posto)
-    if (killed && !G.over && findUnit(G, uid) && u.speed > moved && !has(u, 'vigilanza')) {
+    // se ha ucciso, chi combatte corpo a corpo avanza con i passi che le restano (arcieri, maghi e Vigilanza restano al loro posto)
+    if (killed && !G.over && findUnit(G, uid) && u.speed > moved && !has(u, 'vigilanza') && !has(u, 'distanza') && !has(u, 'magia')) {
       const f2 = findUnit(G, uid); row = f2.row; col = f2.col;
       advance(u.speed - moved);
     }
