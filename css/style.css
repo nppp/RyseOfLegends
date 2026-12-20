@@ -1056,3 +1056,16 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .lv-viewing { font: 600 13px Inter, sans-serif; margin-left: 12px; color: var(--gold2, #d9b45f); }
 .lv-viewing .btn { margin-left: 8px; }
 .ab-grid.is-preview .ab-card { box-shadow: 0 0 0 1px rgba(243, 217, 139, .45), 0 0 14px rgba(243, 217, 139, .15); }
+
+/* ==========================================================
+   CREATURE SPECIALI: cornice nero-oro
+   ========================================================== */
+.card.framed.rar-special { --f1: #2a2418; --f2: #0b0a08; --f3: #ffe39a; --glow: rgba(255, 205, 90, .55); }
+.card.framed.rar-special .c-frame::after {
+  background: linear-gradient(145deg, #1c1810 0%, #070605 30%, #000 50%, #070605 70%, #1c1810 100%);
+  box-shadow: inset 0 0 0 .1em #f2cf6a, inset 0 0 0 .2em #000, inset 0 0 0 .24em #b8892a; }
+.card.framed.rar-special .c-frame > .f-img { box-shadow: 0 0 0 .08em #f2cf6a; }
+.card.framed.rar-special .c-frame { box-shadow: 0 0 1em rgba(255, 200, 80, .6), 0 .3em .8em rgba(0, 0, 0, .7) !important; }
+.card.framed.rar-special .c-frame::before { display: block; content: '🌙'; position: absolute; left: 50%; top: -.35em; transform: translateX(-50%); font-size: 1.1em; z-index: 4; filter: drop-shadow(0 0 .3em #ffd76a); }
+.card.framed.rar-special .f-stars .stars span:not(.off) { color: #ffd76a; }
+.unit.rar-special .u-ring { background: radial-gradient(ellipse, rgba(255, 210, 100, .75) 0%, rgba(0, 0, 0, .7) 55%, transparent 72%); }

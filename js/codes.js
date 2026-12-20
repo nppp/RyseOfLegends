@@ -9,6 +9,7 @@
    ========================================================== */
 const GIFT_CODES = {
   '7nqwt7tyhcye': { title: 'Benvenuto in Ryse of Legends!', coins: 200, cards: [{ id: 'sp_cacciatore', lvl: 1, n: 1 }] },
+  '172onsw1d76iq0': { title: 'Moon Angel si unisce a te!', cards: [{ id: 'an_luna', lvl: 1, n: 1 }] },
 };
 
 const Codes = (() => {

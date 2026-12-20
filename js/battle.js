@@ -263,7 +263,7 @@ const Battle = (() => {
             if (!a || !b) return;
             if (e.ranged) {
               const u = Engine.refToUnit(G, e.ref);
-              projectile(a, b, u && Engine.has(u.u, 'distanza') ? '➵' : u && Engine.has(u.u, 'magia') ? '✨' : '✦');
+              projectile(a, b, e.frost ? '❄️' : u && Engine.has(u.u, 'distanza') ? '➵' : u && (Engine.has(u.u, 'magia') || Engine.has(u.u, 'scossa')) ? '✨' : '✦');
             } else if (el) {
               const A = center(a), B = center(b);
               el.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${(B.x - A.x) * 0.45}px,${(B.y - A.y) * 0.45}px) scale(1.08)` }, { transform: 'translate(0,0)' }],
@@ -280,6 +280,7 @@ const Battle = (() => {
         case 'shield': setTimeout(() => floater(rectFor(e.ref, snap), '🔰 Parato!', 'buff'), delay); break;
         case 'shieldUp': setTimeout(() => pulse(e.ref, 'glow'), delay); break;
         case 'freeze': setTimeout(() => floater(rectFor(e.ref, snap), '❄️', 'freeze'), delay); break;
+        case 'slow': setTimeout(() => floater(rectFor(e.ref, snap), '🐌 rallentata', 'freeze'), delay); break;
         case 'frozenSkip': floater(rectFor(e.ref, snap), '💫 bloccata', 'freeze'); dur = Math.max(dur, 250); break;
         case 'poison': setTimeout(() => floater(rectFor(e.ref, snap), '☠️ Avvelenata', 'dmg'), delay + 100); break;
         case 'death': setTimeout(() => floater(snap[e.ref] || rectFor(e.ref, snap), '💥', 'death'), delay + 120); dur = Math.max(dur, delay + 300); break;

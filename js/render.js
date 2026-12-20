@@ -106,7 +106,7 @@ const R = (() => {
       ${kws ? `<div class="u-kw">${kws}</div>` : ''}
       <div class="u-stats"><span class="u-atk ${atkCls}">${u.atk}</span><i>|</i><span class="u-hp ${hpCls}">${u.hp}</span></div>
       <div class="u-stars" style="--sc:${RARITIES[c.rarity].color}">${'★'.repeat(u.lvl)}</div>
-      ${u.frozen > 0 ? `<div class="u-status">💫${u.frozen > 1 ? u.frozen : ''}</div>` : ''}
+      ${u.frozen > 0 ? `<div class="u-status">💫${u.frozen > 1 ? u.frozen : ''}</div>` : u.slow > 0 ? `<div class="u-status">🐌</div>` : ''}
       ${u.poison > 0 ? `<div class="u-poison">☠️${u.poison}</div>` : ''}
     </div>`;
   }
@@ -150,6 +150,7 @@ const R = (() => {
     const c = getCard(u.id), s = cardStats(u.id, u.lvl);
     const st = [];
     if (u.shield) st.push('🔰 <b>Scudo attivo</b>: il prossimo danno che subisce viene annullato.');
+    if (u.slow > 0) st.push(`🐌 <b>Rallentata</b>: metà movimento per ${u.slow} turn${u.slow > 1 ? 'i' : 'o'}.`);
     if (u.frozen > 0) st.push(`💫 <b>Stordita / congelata</b>: per ${u.frozen} turn${u.frozen > 1 ? 'i' : 'o'} non si muove e non attacca.`);
     if (u.poison > 0) st.push(`☠️ <b>Avvelenata</b>: subisce ${u.poison} danni all'inizio di ogni turno del suo proprietario.`);
     if (u.reanimated) st.push('⚱️ Già rianimata una volta.');
@@ -157,12 +158,12 @@ const R = (() => {
     if (u.heroBuff) st.push('👑 Potenziata dall\'abilità del suo eroe.');
     if (u.atk !== s.atk || u.maxHp !== s.hp) st.push(`✨ Valori del livello ${'★'.repeat(u.lvl)}: ${s.atk}/${s.hp}.`);
     if (u.hp < u.maxHp) st.push(`🩹 Ferita: ${u.hp} su ${u.maxHp} salute.`);
-    const melee = !u.kw.includes('distanza') && !u.kw.includes('magia') && !u.kw.includes('muro');
+    const melee = !u.kw.includes('distanza') && !u.kw.includes('magia') && !u.kw.includes('scossa') && !u.kw.includes('muro');
     return `${head(c, u.lvl)}
       <div class="tt-stats"><span class="tt-atk">⚔️ ${u.atk} attacco</span><span class="tt-hp">❤️ ${u.hp}/${u.maxHp} salute</span></div>
       <div class="tt-stats small"><span>👣 Movimento ${u.speed}</span><span>🎯 Gittata ${u.range}</span></div>
       ${kwList(u.kw, u.ab, u.range)}${fxList(s, c.faction)}
-      <div class="tt-help">${u.kw.indexOf('distanza') !== -1 || u.kw.indexOf('magia') !== -1 ? '🏹 A fine turno avanza nella sua riga finché un nemico è entro ' + u.range + ' caselle, poi lo colpisce da lontano.' : (u.speed ? '🗡️ A fine turno avanza di ' + u.speed + ' caselle nella sua riga e attacca il primo nemico entro 2 caselle, anche oltre un alleato.' : '🧱 Resta ferma e colpisce i nemici entro 2 caselle.')}</div>
+      <div class="tt-help">${u.kw.indexOf('distanza') !== -1 || u.kw.indexOf('magia') !== -1 || u.kw.indexOf('scossa') !== -1 ? '🏹 A fine turno avanza nella sua riga finché un nemico è entro ' + u.range + ' caselle, poi lo colpisce da lontano.' : (u.speed ? '🗡️ A fine turno avanza di ' + u.speed + ' caselle nella sua riga e attacca il primo nemico entro 2 caselle, anche oltre un alleato.' : '🧱 Resta ferma e colpisce i nemici entro 2 caselle.')}</div>
       ${st.length ? `<div class="tt-state">${st.join('<br>')}</div>` : ''}`;
   }
   function tipCard(id, lvl, playable) {

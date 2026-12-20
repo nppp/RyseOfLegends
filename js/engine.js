@@ -32,6 +32,7 @@ const Engine = (() => {
     return deck;
   }
   function has(u, k) { return u.kw.indexOf(k) !== -1; }
+  const ranged = u => has(u, 'distanza') || has(u, 'magia') || has(u, 'scossa');   // colpisce da lontano e si ferma appena un nemico è a tiro
   const dir = pi => pi === 0 ? 1 : -1;
   const heroColOf = pi => pi === 0 ? -1 : COLS;           // colonna "virtuale" dell'eroe
   const inZone = (pi, col) => pi === 0 ? col < ZONE : col >= COLS - ZONE;
@@ -112,7 +113,7 @@ const Engine = (() => {
     const c = getCard(id), s = cardStats(id, lvl);
     const u = {
       uid: G.nextUid++, id, lvl: lvl || 1, owner: pi, atk: s.atk, hp: s.hp, maxHp: s.hp,
-      kw: s.kw.slice(), ab: Object.assign({}, s.ab), speed: s.speed, range: s.range, shield: s.kw.indexOf('scudo') !== -1, frozen: 0, poison: 0, fresh: true,
+      kw: s.kw.slice(), ab: Object.assign({}, s.ab), speed: s.speed, range: s.range, shield: s.kw.indexOf('scudo') !== -1, frozen: 0, poison: 0, slow: 0, fresh: true,
     };
     const sb = G.players[pi].kit.summonBuff;
     if (sb && c.faction === sb.faction) {
@@ -126,14 +127,21 @@ const Engine = (() => {
     const u = makeUnit(G, id, pi, lvl);
     G.board[row][col] = u;
     ev(G, { type: 'summon', ref: 'u' + u.uid });
+    // Spina di Ghiaccio: chi la possiede colpisce ogni creatura che l'avversario mette in campo, e il suo eroe
+    eachUnit(G, 1 - pi, w => {
+      if (!w.ab.spina || w.hp <= 0) return;
+      const src = { pi: w.owner, uid: w.uid };
+      dealDamage(G, 'u' + u.uid, w.ab.spina, src);
+      dealDamage(G, 'h' + pi, Math.min(w.ab.spina, u.maxHp), src);
+    });
     return u;
   }
   /* posto per una pedina evocata: zona di schieramento, poi la propria metà campo */
   function autoCell(G, pi, id) {
-    const ranged = getCard(id).kw.indexOf('distanza') !== -1 || getCard(id).kw.indexOf('magia') !== -1;
+    const isFar = ['distanza', 'magia', 'scossa'].some(k => getCard(id).kw.indexOf(k) !== -1);
     const cols = pi === 0 ? [0, 1, 2, 3, 4] : [9, 8, 7, 6, 5];
     const zone = cols.slice(0, ZONE);
-    const order = (ranged ? zone : zone.slice().reverse()).concat(cols.slice(ZONE));
+    const order = (isFar ? zone : zone.slice().reverse()).concat(cols.slice(ZONE));
     const rowsOrder = Array.from({ length: G.rows }, (_, i) => i).sort(() => Math.random() - 0.5);
     for (const c of order) for (const r of rowsOrder) if (!G.board[r][c]) return { row: r, col: c };
     return null;
@@ -449,7 +457,7 @@ const Engine = (() => {
   function engaged(G, u, row, col) {
     const t = autoTarget(G, u, row, col);
     if (!t) return false;
-    if (has(u, 'distanza') || has(u, 'magia') || has(u, 'vigilanza')) return true;
+    if (ranged(u) || has(u, 'vigilanza')) return true;
     const d = dir(u.owner);
     let tc, tr = row;
     if (t[0] === 'h') tc = d > 0 ? COLS : -1;
@@ -466,7 +474,19 @@ const Engine = (() => {
     const f = findUnit(G, uid);
     if (!f) return false;
     const u = f.u;
-    if (u.frozen > 0) { u.frozen--; ev(G, { type: 'frozenSkip', ref: 'u' + uid }); return true; }
+    if (u.frozen > 0) { u.frozen--; if (u.slow > 0) u.slow--; ev(G, { type: 'frozenSkip', ref: 'u' + uid }); return true; }
+    // Brina: prima di muoversi colpisce un nemico casuale (una creatura o l'eroe)
+    if (u.ab.brina) {
+      const foes = ['h' + (1 - u.owner)]; eachUnit(G, 1 - u.owner, o => foes.push('u' + o.uid));
+      const t = foes[Math.floor(Math.random() * foes.length)];
+      ev(G, { type: 'attack', ref: 'u' + uid, target: t, ranged: true, frost: true });
+      dealDamage(G, t, u.ab.brina, { pi: u.owner, uid });
+      if (t[0] === 'u' && has(u, 'scossa')) slowDown(G, t);
+      cleanup(G);
+      if (G.over || !findUnit(G, uid)) return true;
+    }
+    const speed = u.slow > 0 ? Math.floor(u.speed / 2) : u.speed;   // rallentata dalla Scossa Gelida: metà movimento
+    if (u.slow > 0) u.slow--;
     let { row, col } = f;
     const d = dir(u.owner);
     // movimento: si ferma se bloccata o appena un nemico è a tiro
@@ -488,7 +508,7 @@ const Engine = (() => {
       if (col !== from) ev(G, { type: 'move', ref: 'u' + uid, from, to: col, row, fromRow: row });
       return Math.abs(col - from);
     };
-    const moved = u.speed > 0 ? advance(u.speed) : 0;
+    const moved = speed > 0 ? advance(speed) : 0;
     // attacco
     const times = has(u, 'furia') ? 2 : 1;
     let bonus = u.ab.carica ? u.ab.carica * Math.floor(moved / 2) : 0;
@@ -503,12 +523,18 @@ const Engine = (() => {
       if (tUid != null) { cleanup(G); if (!findUnit(G, tUid)) killed = true; }
     }
     // se ha ucciso, chi combatte corpo a corpo avanza con i passi che le restano (arcieri, maghi e Vigilanza restano al loro posto)
-    if (killed && !G.over && findUnit(G, uid) && u.speed > moved && !has(u, 'vigilanza') && !has(u, 'distanza') && !has(u, 'magia')) {
+    if (killed && !G.over && findUnit(G, uid) && speed > moved && !has(u, 'vigilanza') && !ranged(u)) {
       const f2 = findUnit(G, uid); row = f2.row; col = f2.col;
-      advance(u.speed - moved);
+      advance(speed - moved);
     }
     u.fresh = false;
     return true;
+  }
+
+  function slowDown(G, ref) {
+    const f = refToUnit(G, ref);
+    if (!f || f.u.hp <= 0 || f.u.speed <= 0) return;
+    f.u.slow = 2; ev(G, { type: 'slow', ref });
   }
 
   function strike(G, uid, row, col, target, bonus) {
@@ -530,8 +556,9 @@ const Engine = (() => {
     victims.forEach(v => {
       let n = u.atk + (bonus || 0);
       const vf = v[0] === 'u' ? refToUnit(G, v) : null;
-      if (u.ab.carica && vf && (has(vf.u, 'distanza') || has(vf.u, 'magia'))) n *= 2;   // la carica travolge tiratori e maghi
+      if (u.ab.carica && vf && ranged(vf.u)) n *= 2;   // la carica travolge tiratori e maghi
       dealDamage(G, v, n, src);
+      if (vf && has(u, 'scossa')) slowDown(G, v);
     });
     if (tf && u.ab.indebolimento) {
       const t1 = findUnit(G, tUid);

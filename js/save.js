@@ -83,6 +83,7 @@ const PACKS = [
   { id: 'esploratore', name: 'Sacca dell\'Esploratore', icon: '🎒', price: 120, n: 4, desc: '4 creature di qualsiasi fazione.' },
   { id: 'fazione',     name: 'Bustina di Fazione',      icon: '📜', price: 170, n: 4, faction: true, desc: '4 creature della fazione che scegli.' },
   { id: 'campione',    name: 'Scrigno del Campione',    icon: '🧰', price: 420, n: 5, guarantee: 'rare', desc: '5 creature, almeno una Rara o migliore.' },
+  { id: 'speciale',    name: 'Scrigno Speciale',        icon: '🌙', price: 900, n: 2, special: true, desc: '2 creature speciali, con la cornice nero-oro.' },
 ];
 
 const Save = (() => {
@@ -172,7 +173,7 @@ const Save = (() => {
     for (const { x } of scored) {
       if (deck.length >= size) break;
       const c = getCard(x.id);
-      if (c.rarity === 'unique' && uniq[x.id]) continue;
+      if ((c.rarity === 'unique' || c.special) && uniq[x.id]) continue;
       if (x.lvl === 3 && deck.some(d => d.id === x.id && d.lvl === 3)) continue;   // al massimo una copia ★★★ per carta
       const cap = Math.max(1, Math.ceil((curveCap[Math.min(9, c.cost)] || 0.1) * size));
       if ((perCost[c.cost] || 0) >= cap) continue;
@@ -181,7 +182,7 @@ const Save = (() => {
     for (const { x } of scored) {   // riempi se la curva ha lasciato buchi
       if (deck.length >= size) break;
       const c = getCard(x.id);
-      if (c.rarity === 'unique' && uniq[x.id]) continue;
+      if ((c.rarity === 'unique' || c.special) && uniq[x.id]) continue;
       if (x.lvl === 3 && deck.some(d => d.id === x.id && d.lvl === 3)) continue;
       const used = deck.filter(d => d.id === x.id && d.lvl === x.lvl).length;
       if (used >= pool[key(x.id, x.lvl)]) continue;
@@ -202,7 +203,7 @@ const Save = (() => {
       const k = key(x.id, x.lvl);
       count[k] = (count[k] || 0) + 1;
       if (count[k] > owned(x.id, x.lvl)) return { ok: false, msg: `Non possiedi abbastanza copie di ${c.name} ${'★'.repeat(x.lvl)}.` };
-      if (c.rarity === 'unique') { if (uniq[x.id]) return { ok: false, msg: `${c.name} è Unica: una sola copia per mazzo.` }; uniq[x.id] = 1; }
+      if (c.rarity === 'unique' || c.special) { if (uniq[x.id]) return { ok: false, msg: `${c.name} è ${c.special ? 'Speciale' : 'Unica'}: una sola copia per mazzo.` }; uniq[x.id] = 1; }
       if (x.lvl === 3 && count[k] > 1) return { ok: false, msg: `Al massimo una copia ★★★ di ${c.name} per mazzo.` };
     }
     const mx = deckMax();
@@ -287,8 +288,8 @@ const Save = (() => {
     s.coins -= P.price;
     const got = [];
     for (let i = 0; i < P.n; i++) {
-      const r = (P.guarantee && i === 0) ? rollRarity(P.guarantee) : rollRarity();
-      const c = randomCard(r, P.faction ? faction : null);
+      const c = P.special ? SPECIALS[Math.floor(Math.random() * SPECIALS.length)]
+        : randomCard((P.guarantee && i === 0) ? rollRarity(P.guarantee) : rollRarity(), P.faction ? faction : null);
       got.push({ id: c.id, lvl: 1, isNew: totalOwned(c.id) === 0 });
       addCard(c.id, 1, 1);
     }

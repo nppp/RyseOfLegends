@@ -275,16 +275,16 @@ const App = (() => {
 
   function initCamp() {
     hud('hud-camp', 'Accampamento sull\'Albero', 'hub');
-    tabs('camp-tabs', [['book', '📖 Libro delle creature'], ['deck', '🃏 Il mio mazzo']], st.campTab, t => { st.campTab = t; initCamp(); });
-    if (st.campTab === 'book') renderBook(); else renderDeck();
+    tabs('camp-tabs', [['book', '📖 Libro delle creature'], ['special', '🌙 Creature speciali'], ['deck', '🃏 Il mio mazzo']], st.campTab, t => { st.campTab = t; initCamp(); });
+    if (st.campTab === 'book') renderBook(); else if (st.campTab === 'special') renderBook(true); else renderDeck();
   }
 
-  function renderBook() {
-    const list = COLLECTIBLE.filter(c => st.bookFac === 'all' || c.faction === st.bookFac).sort((a, b) => FACTION_ORDER.indexOf(a.faction) - FACTION_ORDER.indexOf(b.faction) || byRarityCost(a, b));
+  function renderBook(special) {
+    const list = special ? SPECIALS.slice() : COLLECTIBLE.filter(c => st.bookFac === 'all' || c.faction === st.bookFac).sort((a, b) => FACTION_ORDER.indexOf(a.faction) - FACTION_ORDER.indexOf(b.faction) || byRarityCost(a, b));
     $('camp-body').innerHTML = `
-      <p class="hint">Tutte le creature esistenti. A colori quelle che possiedi (con il numero di copie), in bianco e nero quelle che ti mancano. Sfoglia le 3 evoluzioni con la rotella o con i pulsanti ★, clicca una carta per la sua scheda completa.</p>
+      ${special ? `<p class="hint">🌙 <b>Creature speciali</b>: personaggi rari con la cornice nero-oro, fuori dal libro normale. Attacco e salute restano uguali a ogni livello: salendo di stelle guadagnano nuove abilità. Si ottengono con i <b>codici regalo</b> o con lo <b>Scrigno Speciale</b> al mercato (🪙 900, 2 creature speciali). Una sola copia per mazzo.</p>` : `<p class="hint">Tutte le creature esistenti. A colori quelle che possiedi (con il numero di copie), in bianco e nero quelle che ti mancano. Sfoglia le 3 evoluzioni con la rotella o con i pulsanti ★, clicca una carta per la sua scheda completa.</p>
       ${facFilter(st.bookFac, 'bf', true)}
-      <div class="legend">${RARITY_ORDER.map(r => `<span style="color:${RARITIES[r].color}">★ ${RARITIES[r].name}</span>`).join('')}</div>
+      <div class="legend">${RARITY_ORDER.map(r => `<span style="color:${RARITIES[r].color}">★ ${RARITIES[r].name}</span>`).join('')}</div>`}
       <div class="book-rows">${FACTION_ORDER.concat(['neutro']).filter(f => list.some(c => c.faction === f)).map(f => `
         <div class="book-row-title" style="--cc:${FACTIONS[f].color}">${FACTIONS[f].icon} ${FACTIONS[f].name}</div>
         <div class="book-row">${list.filter(c => c.faction === f).map(c => {
@@ -456,7 +456,7 @@ const App = (() => {
       const [id, l] = el.dataset.add.split('@'), lvl = +l, c = getCard(id);
       if (draft.length >= mx) return toast(`Per ora il mazzo può avere al massimo ${mx} carte. Supera sfide della campagna per aumentarlo.`, true);
       if (inDraft(id, lvl) >= Save.owned(id, lvl)) return toast('Hai già inserito tutte le copie che possiedi.', true);
-      if (c.rarity === 'unique' && draft.some(x => x.id === id)) return toast(`${c.name} è Unica: una sola copia per mazzo.`, true);
+      if ((c.rarity === 'unique' || c.special) && draft.some(x => x.id === id)) return toast(`${c.name} è ${c.special ? 'Speciale' : 'Unica'}: una sola copia per mazzo.`, true);
       if (lvl === 3 && inDraft(id, 3) >= 1) return toast(`Al massimo una copia ★★★ di ${c.name} per mazzo.`, true);
       draft.push({ id, lvl }); renderDeck();
     });
@@ -769,7 +769,7 @@ const App = (() => {
       <ul>
         <li>Ogni creatura ha <b>3 livelli</b> (★, ★★, ★★★). A ogni livello migliorano attacco e salute, e spesso anche gli effetti o le parole chiave.</li>
         <li>Al <b>Mercato sul Fiume</b> 3 copie uguali dello stesso livello diventano 1 copia del livello successivo.</li>
-        <li>Il colore delle stelle indica la rarità: <span style="color:${RARITIES.common.color}">★ Comune</span>, <span style="color:${RARITIES.normal.color}">★ Normale</span>, <span style="color:${RARITIES.rare.color}">★ Rara</span>, <span style="color:${RARITIES.unique.color}">★ Unica</span>. Le carte Uniche possono stare nel mazzo una sola volta.</li>
+        <li>Il colore delle stelle indica la rarità: <span style="color:${RARITIES.common.color}">★ Comune</span>, <span style="color:${RARITIES.normal.color}">★ Normale</span>, <span style="color:${RARITIES.rare.color}">★ Rara</span>, <span style="color:${RARITIES.unique.color}">★ Unica</span>. Le carte Uniche possono stare nel mazzo una sola volta. Le <b>creature speciali</b> hanno la cornice nero-oro: stanno in un catalogo a parte nell'accampamento, si ottengono con i codici regalo o con lo Scrigno Speciale, e anche loro una sola copia per mazzo.</li>
         <li>Il mazzo parte da <b>${DECK_MIN} carte</b> e ogni sfida della campagna superata aggiunge un posto, fino a <b>${DECK_CAP}</b>. Anche i nemici portano mazzi sempre più grandi.</li>
       </ul>
       <h3>🏕️ La foresta</h3>

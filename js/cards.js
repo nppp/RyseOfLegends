@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: 1.x mentre si prova il gameplay; il secondo numero sale di 1 a ogni modifica pubblicata (1.9, 1.10, 1.11...). La 2 arriverà con un'espansione */
-const GAME_VERSION = '1.24';
+const GAME_VERSION = '1.25';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -14,6 +14,9 @@ const KEYWORDS = {
   contrattacco: { name: 'Contrattacco',   icon: '↩️', group: 'Attacco', desc: 'Quando un nemico la attacca da dentro il suo raggio d\'azione, risponde subito con un attacco.' },
   perforazione: { name: 'Perforazione',   icon: '📌', group: 'Attacco', desc: 'I suoi danni ignorano completamente l\'Armatura del bersaglio.' },
   spezza:       { name: 'Spezza-armatura',icon: '🔨', group: 'Attacco', desc: 'Annulla l\'Armatura del bersaglio colpito e gli impedisce di rianimarsi.' },
+  scossa:       { name: 'Scossa Gelida',  icon: '🌀', group: 'Attacco', desc: '+2 gittata. Le creature che danneggia hanno metà movimento per 2 turni.' },
+  spina:        { name: 'Spina di Ghiaccio', icon: '🧊', group: 'Attacco', desc: 'Quando l\'avversario mette in campo una creatura, colpisce quella creatura con N danni di gelo e il suo eroe con altrettanti (all\'eroe al massimo quanto la salute massima della creatura evocata).', valued: true },
+  brina:        { name: 'Brina',          icon: '❄️', group: 'Attacco', desc: 'Ogni turno, prima di muoversi, colpisce con N danni di gelo un nemico casuale: una creatura o l\'eroe.', valued: true },
   magia:        { name: 'Magia',          icon: '🔮', group: 'Attacco', desc: 'Creatura di sostegno: colpisce con la magia da lontano (Magia 3 = fino a 3 caselle, Magia 4 = fino a 4) e si ferma appena un nemico è a tiro. Non conta come abilità.' },
   distanza:     { name: 'Arco',           icon: '🏹', group: 'Attacco', desc: 'Si ferma appena un nemico è a tiro e lo colpisce da lontano: Arco corto 3 caselle, Arco 4, Assedio 5.' },
   furia:        { name: 'Furia',          icon: '💢', group: 'Attacco', desc: 'Attacca due volte nel suo turno.' },
@@ -71,6 +74,7 @@ const RARITIES = {
   normal: { name: 'Normale', color: '#3a8ee6', price: 90,  sell: 18,  weight: 24 },
   rare:   { name: 'Rara',    color: '#f08a20', price: 260, sell: 55,  weight: 8.5 },
   unique: { name: 'Unica',   color: '#e0403a', price: 850, sell: 180, weight: 1.5 },
+  special: { name: 'Speciale', color: '#d8b04a', price: 0, sell: 300, weight: 0 },   // creature speciali: catalogo a parte, non escono nelle bustine normali
 };
 const RARITY_ORDER = ['common', 'normal', 'rare', 'unique'];
 const LEVEL_VALUE = [0, 1, 3.4, 11];   // valore di una copia per livello (3 copie = 1 livello superiore)
@@ -206,6 +210,15 @@ add('angeli', [
   ['an_serafino',   'Il Serafino',             'unique', 8, 6, 10, '🔆', [], { play: [heal(5, 'hero')] }],
 ]);
 
+/* ---- CREATURE SPECIALI: catalogo a parte nell'accampamento, cornice nero-oro.
+   Si ottengono con i codici o con lo Scrigno Speciale. Attacco e salute non cambiano con il livello:
+   salendo di livello guadagnano abilità. Una sola copia per mazzo. ---- */
+add('angeli', [
+  ['an_luna', 'Moon Angel', 'special', 6, 1, 17, '🌙', ['scossa'], { special: true, ab: { spina: 1 },
+    levels: { 1: { ab: { spina: 1 } }, 2: { ab: { spina: 1, brina: 3 } }, 3: { ab: { spina: 3, brina: 3 } } } }],
+]);
+CARD_MAP.an_luna.collectible = false;
+
 /* ---- INCANTESIMI: si giocano dalla mano su un bersaglio, poi finiscono ----
    colonne: id, nome, rarità, potenza (decide la clessidra), bersaglio, effetti, icona */
 function addSpells(rows) {
@@ -259,6 +272,7 @@ CARDS.forEach(c => {
    Comune 1, Normale 2, Rara 2, Unica 3. Si tengono quelle che definiscono il ruolo;
    ogni abilità tolta diventa statistica (+1 salute, poi +1 attacco, alternando). */
 function simplify(c) {
+  if (c.special) return;   // le speciali tengono le loro abilità così come sono
   const MAX = { common: 1, normal: 2, rare: 2, unique: 3 }[c.rarity];
   const ORDER = ['distanza', 'muro', 'cura', 'rapido', 'carica', 'rianima', 'veleno', 'vampiro', 'furia', 'fendente', 'stordimento',
     'rigenera', 'perforazione', 'spezza', 'eroico', 'rabbia', 'indebolimento', 'martire', 'scudo', 'armatura', 'vigilanza', 'contrattacco'];
@@ -300,6 +314,7 @@ function roleOf(id) {
 const WAIT_BY_COST = [0, 0, 1, 1, 2, 3, 3, 4, 5, 5, 6];
 CARDS.forEach(c => { c.wait = c.type === 'creature' || c.collectible ? WAIT_BY_COST[Math.max(0, Math.min(10, c.cost))] : 0; });
 const COLLECTIBLE = CARDS.filter(c => c.collectible);
+const SPECIALS = CARDS.filter(c => c.special);
 function getCard(id) { return CARD_MAP[id]; }
 
 /* ---------------- LIVELLI ---------------- */
@@ -322,16 +337,18 @@ function cardStats(id, lvl) {
   if (_statCache[key]) return _statCache[key];
   const c = CARD_MAP[id];
   let atk = c.atk, hp = c.hp;
-  if (c.type === 'creature') {
+  if (c.type === 'creature' && !c.special) {
     if (lvl >= 2) { atk += atk > 0 ? Math.max(1, Math.round(c.atk * 0.25)) : 0; hp += Math.max(1, Math.round(c.hp * 0.3)); }
     if (lvl >= 3) { atk = c.atk + (c.atk > 0 ? Math.max(2, Math.round(c.atk * 0.5)) : 0); hp = c.hp + Math.max(2, Math.round(c.hp * 0.6)); }
   }
   const kw = c.kw.slice();
   if (lvl >= 3 && c.up3) c.up3.forEach(k => { if (kw.indexOf(k) === -1) kw.push(k); });
   const speed = kw.indexOf('muro') !== -1 ? 0 : (kw.indexOf('rapido') !== -1 ? 3 : 2);
-  const range = kw.indexOf('distanza') !== -1 ? (c.range || 4) : kw.indexOf('magia') !== -1 ? (c.range || 3) : 2;   // corpo a corpo: fino a 2 caselle, anche oltre un alleato
+  let range = kw.indexOf('distanza') !== -1 ? (c.range || 4) : kw.indexOf('magia') !== -1 ? (c.range || 3) : 2;
+  if (kw.indexOf('scossa') !== -1) range += 2;   // Scossa Gelida: +2 gittata   // corpo a corpo: fino a 2 caselle, anche oltre un alleato
   const ab = {};
-  Object.keys(c.ab || {}).forEach(k => { ab[k] = c.ab[k] + (lvl >= 3 && k !== 'stordimento' ? 1 : 0); });
+  if (c.special) Object.assign(ab, (c.levels && c.levels[lvl] && c.levels[lvl].ab) || c.ab);   // le speciali hanno abilità fissate livello per livello
+  else Object.keys(c.ab || {}).forEach(k => { ab[k] = c.ab[k] + (lvl >= 3 && k !== 'stordimento' ? 1 : 0); });
   const s = { atk, hp, kw, ab, speed, range, play: scaleEffects(c.play, lvl), death: scaleEffects(c.death, lvl), turn: scaleEffects(c.turn, lvl) };
   _statCache[key] = s;
   if (c.type === 'spell') {

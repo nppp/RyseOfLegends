@@ -7,7 +7,7 @@
    ========================================================== */
 
 const AI = (() => {
-  const KW_VALUE = { distanza: 1.2, magia: 1.0, scudo: 1.4, vampiro: 1.0, rapido: 0.6, furia: 0, muro: -0.5, vigilanza: 0.8, rianima: 2.0, fendente: 1.4, contrattacco: 1.2, perforazione: 0.6, spezza: 0.6, martire: 1.0 };
+  const KW_VALUE = { distanza: 1.2, magia: 1.0, scossa: 2, scudo: 1.4, vampiro: 1.0, rapido: 0.6, furia: 0, muro: -0.5, vigilanza: 0.8, rianima: 2.0, fendente: 1.4, contrattacco: 1.2, perforazione: 0.6, spezza: 0.6, martire: 1.0 };
 
   function unitValue(u, col, pi) {
     let atk = u.atk * (Engine.has(u, 'furia') ? 1.7 : 1);
