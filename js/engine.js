@@ -342,7 +342,7 @@ const Engine = (() => {
           f.u.buffed = true;
           ev(G, { type: 'grant', ref: r, kw: e.kw, n: e.n || 0 });
         }); break;
-        case 'freeze': resolveRefs(G, e.to, ctx).forEach(r => { const f = refToUnit(G, r); if (!f) return; f.u.frozen = Math.max(f.u.frozen, 1); ev(G, { type: 'freeze', ref: r }); }); break;
+        case 'freeze': resolveRefs(G, e.to, ctx).forEach(r => { const f = refToUnit(G, r); if (!f) return; f.u.frozen = Math.max(f.u.frozen, e.n || 1); ev(G, { type: 'freeze', ref: r }); }); break;
         case 'act': {   // fa avanzare e attaccare subito: tutte le creature oppure solo il bersaglio
           cleanup(G);
           if (e.to === 'allFriendlyUnits') autoOrder(G, ctx.pi).forEach(uid => unitAct(G, uid));

@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: 1.x mentre si prova il gameplay; il secondo numero sale di 1 a ogni modifica pubblicata (1.9, 1.10, 1.11...). La 2 arriverà con un'espansione */
-const GAME_VERSION = '1.50';
+const GAME_VERSION = '1.51';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -250,6 +250,13 @@ addSpells([
 
 /* Occhio della Sentinella ★★★: oltre a Vigilanza e +1/+1, ogni colpo della creatura cura il tuo eroe */
 CARD_MAP.sp_sentinella.lvl3 = [{ t: 'grant', kw: 'protettrice', n: 2, to: 'target' }];
+/* incantesimi che prima non cambiavano salendo di livello: effetti scritti livello per livello */
+CARD_MAP.sp_clessidra.lvlFx = { 2: [{ t: 'hurry', n: 1 }, { t: 'draw', n: 1 }], 3: [{ t: 'hurry', n: 2 }, { t: 'draw', n: 1 }] };
+CARD_MAP.sp_gelo.lvlFx = { 2: [dmg(2, 'target'), freeze('target')], 3: [dmg(3, 'target'), { t: 'freeze', to: 'target', n: 2 }] };
+CARD_MAP.sp_scudi.lvlFx = { 2: [shield('allFriendlyUnits'), buff(0, 1, 'allFriendlyUnits')], 3: [shield('allFriendlyUnits'), buff(1, 1, 'allFriendlyUnits')] };
+CARD_MAP.sp_pioggia.lvlFx = { 2: [dmg(2, 'allEnemyUnits'), dmg(2, 'enemyHero')], 3: [dmg(3, 'allEnemyUnits'), dmg(3, 'enemyHero')] };
+CARD_MAP.sp_fulmine.lvlFx = { 2: [destroy('target'), dmg(2, 'enemyHero')], 3: [destroy('target'), dmg(3, 'enemyHero'), heal(3, 'hero')] };
+
 /* bonus ★★★ degli altri incantesimi che donano abilità, per tenerli alla pari */
 CARD_MAP.sp_rappresaglia.lvl3 = [{ t: 'grant', kw: 'armatura', n: 1, to: 'target' }];   // risponde ai colpi e ne subisce meno
 CARD_MAP.sp_pelle.lvl3 = [{ t: 'grant', kw: 'rigenera', n: 1, to: 'target' }];          // la pietra si richiude
@@ -369,6 +376,7 @@ function cardStats(id, lvl) {
       s.effects = s.effects.map(e => (e.t === 'grant' && e.n && lvl >= 3 ? Object.assign({}, e, { n: e.n + 1 }) : e));
       s.effects.push(buff(lvl >= 3 ? 1 : 0, 1, 'target'));
     }
+    if (c.lvlFx && c.lvlFx[lvl]) s.effects = c.lvlFx[lvl].map(e => Object.assign({}, e));
     if (lvl >= 3 && c.lvl3) c.lvl3.forEach(x => {
       const same = x.t === 'buff' && s.effects.find(e => e.t === 'buff' && e.to === x.to);   // un bonus in più si somma a quello che c'è già
       if (same) { same.atk = (same.atk || 0) + (x.atk || 0); same.hp = (same.hp || 0) + (x.hp || 0); } else s.effects.push(x);
@@ -402,7 +410,7 @@ function effectPhrase(e, fac) {
       const s = cardStats(e.id, e.lvl || 1), t = CARD_MAP[e.id];
       return `evoca ${e.n > 1 ? e.n + ' ×' : 'un'} ${t.name} ${s.atk}/${s.hp}${s.kw.length ? ' (' + s.kw.map(k => KEYWORDS[k].name).join(', ') + ')' : ''}`;
     }
-    case 'freeze': return `congela ${obj.replace(/^al /, 'il ').replace(/^alla /, 'la ').replace(/^ai /, 'i ').replace(/^a /, '')}`;
+    case 'freeze': return `congela ${obj.replace(/^al /, 'il ').replace(/^alla /, 'la ').replace(/^ai /, 'i ').replace(/^a /, '')}${e.n > 1 ? ` per ${e.n} turni` : ''}`;
     case 'destroy': return `distrugge ${obj}`;
     case 'shield': return `dà Scudo ${dat}`;
     case 'grant': return `dona ${KEYWORDS[e.kw].name}${e.n ? ' ' + e.n : ''} ${dat} per il resto della battaglia`;
