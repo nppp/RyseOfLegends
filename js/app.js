@@ -662,7 +662,7 @@ const App = (() => {
           const open = mapUnlocked(k), p = s.campaign[m.id] || 0;
           return `<button class="map-pick ${k === st.mapIdx ? 'on' : ''}" data-map="${k}" ${open ? '' : 'disabled'}>${open ? (p >= 10 ? '✔' : '🗺️') : '🔒'} ${m.subtitle}: ${m.name} <small>${open ? p + '/10' : 'finisci la mappa precedente'}</small></button>`;
         }).join('')}
-        ${FUTURE_MAPS.map((n, k) => `<div>🔒 Mappa ${['IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][k]}: ${n} <small>(prossimamente)</small></div>`).join('')}</div>`;
+        </div>`;
     if (!locked) $('cs-fight').onclick = () => startCampaign(i);
     $('campaign-side').querySelectorAll('[data-map]').forEach(b => b.onclick = () => { st.mapIdx = +b.dataset.map; st.selStage = null; initCampaign(); });
   }

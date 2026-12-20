@@ -60,12 +60,140 @@ const MAPS = [
     ],
   },
 ];
-/* posizioni (griglia 1000×640) dei 10 luoghi dipinti nelle mappe già pronte delle prossime campagne */
-const FUTURE_MAP_STOPS = {
-  m1: [[90, 538], [260, 442], [140, 256], [300, 186], [420, 346], [510, 416], [700, 454], [850, 346], [640, 147], [830, 109]],
-  m2: [[100, 544], [160, 384], [200, 205], [380, 294], [500, 371], [610, 301], [770, 486], [880, 333], [590, 154], [870, 115]],
-};
-const FUTURE_MAPS = ['Le Cime Celesti', 'La Foresta di Spine', 'Le Paludi Eterne', 'Il Regno Sommerso', 'Le Lande di Brace', 'La Città degli Angeli', 'Il Trono dei Miti'];
+/* ---- MAPPE IV-X: luoghi, avversari e posizioni sulla mappa dipinta (griglia 1000×640) ----
+   colonne: nome, avversario, eroe, fazioni, icona, x, y. Difficoltà e ricompense si calcolano sotto. */
+const NEW_MAPS = [
+  { id: 'm3', name: 'Le Cime Gelate', subtitle: 'Mappa IV',
+    story: 'Ponti di corda, monasteri nel vento e laghi ghiacciati. In cima alla montagna, nel Castello delle Fiamme Azzurre, Re Frostmar aspetta chi osa salire.',
+    stops: [
+      ['La Torre di Guardia',     'Le Sentinelle del Passo', 'umani',    ['umani'],             '🗼', 120, 540],
+      ['Il Villaggio dei Pastori','I Briganti delle Capre',  'goblin',   ['goblin', 'umani'],   '🐐', 165, 455],
+      ['Il Ponte di Corda',       'I Lupi Bianchi',          'elfi',     ['elfi'],              '🌉', 250, 385],
+      ['La Caverna dei Cristalli','Il Drago di Brina',       'draghi',   ['draghi'],            '💎', 340, 335],
+      ['Il Monastero del Vento',  'I Monaci Guerrieri',      'umani',    ['umani', 'angeli'],   '🏯', 490, 290],
+      ['Il Lago Ghiacciato',      'Gli Spettri del Lago',    'nonmorti', ['nonmorti'],          '🧊', 545, 430],
+      ['L\'Arco di Pietra',       'I Giganti di Ghiaccio',   'goblin',   ['goblin', 'draghi'],  '🌁', 650, 400],
+      ['Il Santuario d\'Oro',     'La Sacerdotessa del Gelo','angeli',   ['angeli'],            '⛩️', 780, 360],
+      ['Il Passo delle Valanghe', 'La Guardia Reale',        'umani',    ['umani', 'draghi'],   '🏔️', 720, 255],
+      ['Il Castello delle Fiamme Azzurre', 'Re Frostmar',    'umani',    ['umani', 'draghi'],   '🏰', 770, 165],
+    ] },
+  { id: 'm4', name: 'La Giungla Perduta', subtitle: 'Mappa V',
+    story: 'Fiumi, cascate e rovine inghiottite dalla foresta. Nella grande piramide, tra fuochi verdi, la Regina Serpente custodisce un antico potere.',
+    stops: [
+      ['L\'Approdo delle Canoe',   'I Pescatori del Fiume',   'elfi',     ['elfi'],              '🛶', 190, 570],
+      ['Il Campo dei Cacciatori',  'I Cacciatori di Teste',   'goblin',   ['goblin'],            '⛺', 165, 490],
+      ['Il Recinto dei Totem',     'Lo Sciamano dei Totem',   'goblin',   ['goblin', 'elfi'],    '🗿', 110, 370],
+      ['Le Case sugli Alberi',     'Il Popolo delle Fronde',  'elfi',     ['elfi'],              '🌳', 245, 250],
+      ['Le Rovine degli Archi',    'I Guardiani di Pietra',   'angeli',   ['angeli', 'elfi'],    '🏛️', 440, 150],
+      ['Il Ponte dei Leoni',       'Le Pantere Nere',         'elfi',     ['elfi', 'draghi'],    '🌉', 510, 315],
+      ['Il Tempio Sommerso',       'Gli Annegati',            'nonmorti', ['nonmorti'],          '🌊', 560, 485],
+      ['Il Cenote di Giada',       'Lo Spirito del Cenote',   'draghi',   ['draghi', 'elfi'],    '💚', 810, 500],
+      ['La Porta del Serpente',    'I Custodi della Porta',   'draghi',   ['draghi', 'goblin'],  '🐍', 900, 310],
+      ['La Piramide di Smeraldo',  'La Regina Serpente',      'elfi',     ['elfi', 'draghi'],    '🔺', 850, 115],
+    ] },
+  { id: 'm5', name: 'Il Regno Sommerso', subtitle: 'Mappa VI',
+    story: 'Spiagge, coralli e moli in rovina sul mare turchese. Oltre il vortice, nel Tempio degli Abissi, si risveglia il Leviatano.',
+    stops: [
+      ['Il Villaggio dei Pescatori','I Pirati della Baia',    'umani',    ['umani', 'goblin'],   '🛖', 90, 540],
+      ['Il Relitto',               'L\'Equipaggio Fantasma',  'nonmorti', ['nonmorti'],          '🏴‍☠️', 270, 530],
+      ['La Grotta delle Conchiglie','Il Granchio Gigante',    'goblin',   ['goblin'],            '🐚', 85, 365],
+      ['Il Pontile',               'I Contrabbandieri',       'umani',    ['umani'],             '⚓', 250, 335],
+      ['L\'Isola del Tempietto',   'Le Sirene',               'elfi',     ['elfi', 'angeli'],    '🧜', 340, 180],
+      ['Il Molo Sommerso',         'Le Guardie del Mare',     'angeli',   ['angeli'],            '🏛️', 455, 335],
+      ['La Laguna dei Coralli',    'Le Meduse Giganti',       'draghi',   ['draghi', 'elfi'],    '🪸', 590, 440],
+      ['L\'Arco degli Scogli',     'Il Capitano Annegato',    'nonmorti', ['nonmorti', 'umani'], '🪨', 745, 490],
+      ['Il Faro',                  'Il Guardiano del Faro',   'angeli',   ['angeli', 'umani'],   '🗼', 850, 330],
+      ['Il Tempio degli Abissi',   'Il Leviatano',            'draghi',   ['draghi', 'nonmorti'],'🌀', 820, 115],
+    ] },
+  { id: 'm6', name: 'Le Lande d\'Ottone', subtitle: 'Mappa VII',
+    story: 'Canyon rossi, miniere fumanti e macchine a vapore. Nella Fabbrica Fortezza il Barone degli Ingranaggi costruisce un esercito di metallo.',
+    stops: [
+      ['Le Baracche',              'I Rottamai',              'goblin',   ['goblin'],            '🏚️', 80, 520],
+      ['Il Deposito',              'I Ladri di Rame',         'goblin',   ['goblin', 'umani'],   '🔧', 310, 525],
+      ['Il Ponte degli Ingranaggi','I Meccanici',             'umani',    ['umani'],             '⚙️', 190, 375],
+      ['La Miniera',               'I Minatori Ribelli',      'goblin',   ['goblin'],            '⛏️', 275, 215],
+      ['Il Villaggio del Vapore',  'La Milizia del Vapore',   'umani',    ['umani', 'goblin'],   '🏘️', 420, 320],
+      ['La Cava delle Gru',        'Il Capocantiere',         'goblin',   ['goblin', 'draghi'],  '🏗️', 560, 420],
+      ['L\'Arco di Ferro',         'I Cavalieri d\'Ottone',   'umani',    ['umani'],             '🌉', 720, 500],
+      ['La Fonderia',              'Il Drago di Ferro',       'draghi',   ['draghi', 'goblin'],  '🔥', 860, 390],
+      ['Le Caldaie',               'Le Macchine da Guerra',   'goblin',   ['goblin', 'umani'],   '💨', 750, 265],
+      ['La Fabbrica Fortezza',     'Il Barone degli Ingranaggi', 'goblin',['goblin', 'umani'],   '🏭', 830, 130],
+    ] },
+  { id: 'm7', name: 'Il Bosco di Cristallo', subtitle: 'Mappa VIII',
+    story: 'Un bosco viola dove i cristalli brillano nella notte e gli spiriti vagano tra le rune. Nel Castello di Ametista regna l\'Arcimaga di Cristallo.',
+    stops: [
+      ['Il Bivacco',               'I Viandanti Smarriti',    'umani',    ['umani', 'elfi'],     '🏕️', 110, 510],
+      ['Il Ponte di Pietra',       'I Folletti dei Cristalli','goblin',   ['goblin', 'elfi'],    '🌉', 290, 515],
+      ['L\'Albero delle Lanterne', 'Le Driadi',               'elfi',     ['elfi'],              '🏮', 160, 320],
+      ['Il Cerchio di Pietre',     'I Druidi della Luna',     'elfi',     ['elfi', 'angeli'],    '🌕', 340, 215],
+      ['Il Guado delle Ninfee',    'Gli Spiriti del Fiume',   'nonmorti', ['nonmorti', 'elfi'],  '🪷', 500, 370],
+      ['Le Pietre delle Rune',     'Il Custode delle Rune',   'angeli',   ['angeli'],            '🔮', 545, 480],
+      ['L\'Arco Fiorito',          'Le Fate Oscure',          'nonmorti', ['nonmorti', 'elfi'],  '🌸', 710, 520],
+      ['L\'Osservatorio',          'L\'Astrologo',            'angeli',   ['angeli', 'elfi'],    '🔭', 860, 330],
+      ['La Cascata Viola',         'Il Drago d\'Ametista',    'draghi',   ['draghi', 'elfi'],    '💜', 640, 200],
+      ['Il Castello di Ametista',  'L\'Arcimaga di Cristallo','elfi',     ['elfi', 'angeli'],    '🏰', 830, 140],
+    ] },
+  { id: 'm8', name: 'Le Terre dei Morti', subtitle: 'Mappa IX',
+    story: 'Cimiteri, paludi e forche sotto un cielo senza luna. Nel castello dai fuochi verdi il Re dei Morti chiama a raccolta le sue legioni.',
+    stops: [
+      ['La Capanna del Becchino',  'Il Becchino Pazzo',       'nonmorti', ['nonmorti'],          '🛖', 100, 510],
+      ['Il Ponte dei Salici',      'I Ghoul del Fiume',       'nonmorti', ['nonmorti', 'goblin'],'🌉', 290, 520],
+      ['Il Recinto delle Tombe',   'Gli Scheletri Guardiani', 'nonmorti', ['nonmorti'],          '🪦', 110, 270],
+      ['Il Mausoleo',              'Il Conte Senza Pace',     'nonmorti', ['nonmorti', 'umani'], '⚱️', 300, 150],
+      ['La Palude dei Fuochi',     'Le Streghe della Palude', 'goblin',   ['goblin', 'nonmorti'],'🕯️', 450, 330],
+      ['Il Pozzo Verde',           'Lo Spirito del Pozzo',    'nonmorti', ['nonmorti'],          '🟢', 545, 425],
+      ['Il Cancello dei Gargoyle', 'I Gargoyle',              'draghi',   ['draghi', 'nonmorti'],'🗿', 700, 510],
+      ['La Torre della Strega',    'La Strega Nera',          'nonmorti', ['nonmorti', 'elfi'],  '🧙', 870, 370],
+      ['La Collina delle Forche',  'Il Boia',                 'umani',    ['umani', 'nonmorti'], '⛓️', 640, 215],
+      ['Il Castello dei Fuochi Verdi', 'Il Re dei Morti',     'nonmorti', ['nonmorti', 'draghi'],'🏰', 840, 140],
+    ] },
+  { id: 'm9', name: 'Il Regno dei Cieli', subtitle: 'Mappa X',
+    story: 'Isole sospese tra le nuvole, fontane di luce e ponti dorati. In cima, nella Cattedrale del Sole, il Signore dei Miti attende l\'ultima sfida.',
+    stops: [
+      ['Il Portale delle Nuvole',  'I Guardiani del Portale', 'angeli',   ['angeli'],            '🌀', 140, 555],
+      ['Il Ponte Dorato',          'I Cavalieri del Cielo',   'umani',    ['umani', 'angeli'],   '🌉', 240, 480],
+      ['Il Tempietto',             'Le Vestali',              'angeli',   ['angeli', 'elfi'],    '🏛️', 165, 320],
+      ['La Meridiana',             'Il Signore del Tempo',    'angeli',   ['angeli'],            '☀️', 340, 260],
+      ['La Fontana della Luce',    'Gli Spiriti della Fonte', 'elfi',     ['elfi', 'angeli'],    '⛲', 475, 345],
+      ['Il Giardino Sospeso',      'Il Giardiniere Celeste',  'elfi',     ['elfi', 'angeli'],    '🌼', 485, 500],
+      ['L\'Arco dei Venti',        'I Draghi d\'Oro',         'draghi',   ['draghi', 'angeli'],  '🌬️', 705, 420],
+      ['Il Faro Alato',            'L\'Arcangelo Custode',    'angeli',   ['angeli', 'umani'],   '🕊️', 855, 330],
+      ['La Scalinata Celeste',     'Il Coro dei Serafini',    'angeli',   ['angeli', 'draghi'],  '🪜', 720, 240],
+      ['La Cattedrale del Sole',   'Il Signore dei Miti',     'angeli',   ['angeli', 'draghi', 'umani'], '⛪', 810, 140],
+    ] },
+];
+
+/* ---- difficoltà: una curva sola per le mappe II-X, a metà strada tra la prima mappa e le vecchie mappe II-III ----
+   livello dell'eroe nemico: parte da quello che di solito hai quando arrivi alla mappa, sale di 1 ogni 3 sfide, boss +3.
+   carte nemiche: poche ★★ all'inizio, più ★★ e ★★★ verso la fine del percorso. */
+function stageDifficulty(m, i) {
+  const boss = i === 9;
+  const base = [1, 2, 3, 4, 5, 6, 7, 8, 9, 9][m];
+  const level = Math.min(10, boss ? base + 3 : base + Math.floor(i / 3));
+  const size = Math.min(25, 13 + m + Math.floor(i / 2) + (boss ? 2 : 0));
+  const t = Math.min(1, (m - 1) / 9 + i / 90);
+  const l3 = +(0.03 + 0.25 * t + (boss ? 0.07 : 0)).toFixed(2), l2 = +(0.22 + 0.25 * t + (boss ? 0.08 : 0)).toFixed(2);
+  const maxR = boss || i >= 7 || (m >= 4 && i >= 4) ? 'unique' : (m === 1 && i < 3) ? 'normal' : 'rare';
+  return { level, size, maxR, lv: [+(1 - l2 - l3).toFixed(2), l2, l3], hpBonus: boss ? 4 + m : 0 };
+}
+MAPS.slice(1).forEach((map, k) => map.stages.forEach((st, i) => Object.assign(st, stageDifficulty(k + 1, i))));
+
+/* ricompense delle nuove mappe: carte delle fazioni della mappa, più rare e di livello più alto andando avanti */
+function rewardFor(m, i, factions) {
+  const rar = i === 9 ? 'unique' : i === 8 ? 'spell' : i >= 5 ? 'rare' : 'normal';
+  const pool = rar === 'spell' ? COLLECTIBLE.filter(c => c.type === 'spell' && c.rarity !== 'common')
+    : COLLECTIBLE.filter(c => c.rarity === rar && factions.indexOf(c.faction) !== -1);
+  const c = pool[(m * 7 + i * 3) % pool.length];
+  const lvl = Math.min(3, 1 + (m >= 5 ? 1 : 0) + (m >= 8 && i >= 5 ? 1 : 0));
+  return { id: c.id, lvl };
+}
+NEW_MAPS.forEach((nm, k) => {
+  const m = k + 3;
+  MAPS.push({ id: nm.id, name: nm.name, subtitle: nm.subtitle, rows: 4, story: nm.story,
+    stages: nm.stops.map(([name, enemy, hero, factions, icon, x, y], i) => Object.assign(
+      { name, enemy, hero, factions, icon, x, y, reward: rewardFor(m, i, factions) }, i === 9 ? { boss: true } : {}, stageDifficulty(m, i))) });
+});
+const FUTURE_MAPS = [];
 
 function stageRewardCoins(i, first, m) { const base = Math.round((i === 9 ? 300 : 50 + 12 * i) * (1 + 0.4 * (m || 0))); return first ? base : Math.round(base * 0.3); }
 function stageRewardXp(i, first, m) { const base = Math.round((i === 9 ? 200 : 40 + 8 * i) * (1 + 0.5 * (m || 0))); return first ? base : 20 + 10 * (m || 0); }
@@ -356,6 +484,7 @@ const Save = (() => {
     if (seedKey) Math.random = rand;
     try {
     COLLECTIBLE.forEach(c => {
+      if (c.special) return;   // le creature speciali sono solo dei giocatori: nessun nemico le usa
       if (factions && factions.indexOf(c.faction) === -1 && !(c.faction === 'neutro' && size >= 12)) return;
       if (RARITY_ORDER.indexOf(c.rarity) > lim) return;
       const r = Math.random();

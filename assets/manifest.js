@@ -139,6 +139,13 @@ window.ART = {
   "forest": "forest.jpg",
   "m0": "m0.jpg",
   "m1": "m1.jpg",
-  "m2": "m2.jpg"
+  "m2": "m2.jpg",
+  "m3": "m3.jpg",
+  "m4": "m4.jpg",
+  "m5": "m5.jpg",
+  "m6": "m6.jpg",
+  "m7": "m7.jpg",
+  "m8": "m8.jpg",
+  "m9": "m9.jpg"
  }
 };
