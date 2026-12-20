@@ -814,7 +814,7 @@ const App = (() => {
   function initExped() {
     hud('hud-exped', 'Il Porto delle Spedizioni', 'hub');
     st.deckDraft = null;
-    const e = Modes.expState(), img = R.mapImage('expedition');
+    const e = Modes.expState(), img = R.mapImage('expedition') || 'assets/maps/expedition.jpg';
     const I = Modes.ISLES, N = Modes.NODE;
     const routes = [], nodes = [];
     Object.keys(I).forEach(k => I[k].to.forEach(t => {
