@@ -326,6 +326,13 @@ const Engine = (() => {
         }); break;
         case 'destroy': resolveRefs(G, e.to, ctx).forEach(r => { const f = refToUnit(G, r); if (!f) return; f.u.hp = 0; ev(G, { type: 'destroy', ref: r }); }); break;
         case 'shield': resolveRefs(G, e.to, ctx).forEach(r => { const f = refToUnit(G, r); if (!f) return; f.u.shield = true; ev(G, { type: 'shieldUp', ref: r }); }); break;
+        case 'grant': resolveRefs(G, e.to, ctx).forEach(r => {   // dona un'abilità a una creatura
+          const f = refToUnit(G, r); if (!f) return;
+          if (e.n) f.u.ab[e.kw] = (f.u.ab[e.kw] || 0) + e.n;
+          else if (f.u.kw.indexOf(e.kw) === -1) f.u.kw.push(e.kw);
+          f.u.buffed = true;
+          ev(G, { type: 'grant', ref: r, kw: e.kw, n: e.n || 0 });
+        }); break;
         case 'freeze': resolveRefs(G, e.to, ctx).forEach(r => { const f = refToUnit(G, r); if (!f) return; f.u.frozen = Math.max(f.u.frozen, 1); ev(G, { type: 'freeze', ref: r }); }); break;
         case 'act': {   // fa avanzare e attaccare subito: tutte le creature oppure solo il bersaglio
           cleanup(G);

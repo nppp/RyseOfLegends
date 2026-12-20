@@ -276,6 +276,7 @@ const Battle = (() => {
         case 'dmg': setTimeout(() => { floater(rectFor(e.ref, snap), '-' + e.n, 'dmg'); pulse(e.ref, 'hit'); }, delay); dur = Math.max(dur, delay + 200); break;
         case 'heal': setTimeout(() => floater(rectFor(e.ref, snap), '+' + e.n, 'heal'), delay); break;
         case 'buff': setTimeout(() => { floater(rectFor(e.ref, snap), `+${e.atk}/+${e.hp}`, 'buff'); pulse(e.ref, 'glow'); }, delay); break;
+        case 'grant': setTimeout(() => { floater(rectFor(e.ref, snap), `${KEYWORDS[e.kw].icon} ${KEYWORDS[e.kw].name}${e.n ? ' ' + e.n : ''}`, 'buff'); pulse(e.ref, 'glow'); }, delay); break;
         case 'shield': setTimeout(() => floater(rectFor(e.ref, snap), '🔰 Parato!', 'buff'), delay); break;
         case 'shieldUp': setTimeout(() => pulse(e.ref, 'glow'), delay); break;
         case 'freeze': setTimeout(() => floater(rectFor(e.ref, snap), '❄️', 'freeze'), delay); break;

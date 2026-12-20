@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: 1.x mentre si prova il gameplay; il secondo numero sale di 1 a ogni modifica pubblicata (1.9, 1.10, 1.11...). La 2 arriverà con un'espansione */
-const GAME_VERSION = '1.21';
+const GAME_VERSION = '1.22';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -225,6 +225,12 @@ addSpells([
   ['sp_pioggia',    'Pioggia di Frecce',      'rare',   5, null,          [dmg(2, 'allEnemyUnits')], '🌧️'],
   ['sp_palla',      'Palla di Fuoco',         'rare',   4, 'enemyUnit',   [dmg(6, 'target')], '☄️'],
   ['sp_fulmine',    'Fulmine Divino',         'unique', 6, 'enemyUnit',   [destroy('target')], '⚡'],
+  // incantesimi che donano un'abilità a una tua creatura per il resto della battaglia
+  ['sp_sentinella', 'Occhio della Sentinella', 'common', 1, 'friendlyUnit', [{ t: 'grant', kw: 'vigilanza', to: 'target' }], '👁️'],
+  ['sp_rappresaglia','Lame di Rappresaglia',   'common', 2, 'friendlyUnit', [{ t: 'grant', kw: 'contrattacco', to: 'target' }], '🔁'],
+  ['sp_pelle',      'Pelle di Pietra',        'normal', 2, 'friendlyUnit', [{ t: 'grant', kw: 'armatura', n: 1, to: 'target' }], '🪨'],
+  ['sp_sangue',     'Patto di Sangue',        'normal', 3, 'friendlyUnit', [{ t: 'grant', kw: 'vampiro', to: 'target' }], '🩸'],
+  ['sp_furia',      'Furia Selvaggia',        'rare',   4, 'friendlyUnit', [{ t: 'grant', kw: 'furia', to: 'target' }], '💢'],
 ]);
 
 /* carta speciale "Clessidra del Tempo": accorcia l'attesa delle carte in mano */
@@ -331,6 +337,10 @@ function cardStats(id, lvl) {
   if (c.type === 'spell') {
     s.effects = scaleEffects(c.effects, lvl).map(e => (e.t === 'buff' && lvl >= 2 ? Object.assign({}, e, { atk: (e.atk || 0) + (lvl >= 3 ? 1 : 0), hp: (e.hp || 0) + 1 }) : e));
     if (lvl >= 2) s.effects = s.effects.map(e => (e.t === 'hurry' ? Object.assign({}, e, { n: e.n + (lvl >= 3 ? 1 : 0) }) : e));
+    if (lvl >= 2 && s.effects.some(e => e.t === 'grant')) {
+      s.effects = s.effects.map(e => (e.t === 'grant' && e.n && lvl >= 3 ? Object.assign({}, e, { n: e.n + 1 }) : e));
+      s.effects.push(buff(lvl >= 3 ? 1 : 0, 1, 'target'));
+    }
     s.text = c.collectible ? joinPhrases(s.effects, c.faction) : c.text;
     s.atk = s.hp = 0; s.speed = 0; s.range = 0;
   } else s.text = effectsText(s, c.faction);
@@ -363,6 +373,7 @@ function effectPhrase(e, fac) {
     case 'freeze': return `congela ${obj.replace(/^al /, 'il ').replace(/^alla /, 'la ').replace(/^ai /, 'i ').replace(/^a /, '')}`;
     case 'destroy': return `distrugge ${obj}`;
     case 'shield': return `dà Scudo ${dat}`;
+    case 'grant': return `dona ${KEYWORDS[e.kw].name}${e.n ? ' ' + e.n : ''} ${dat} per il resto della battaglia`;
     case 'draw': return `peschi ${e.n === 1 ? 'una carta' : e.n + ' carte'}`;
     case 'hurry': return `le carte in mano sono pronte ${e.n === 1 ? '1 turno' : e.n + ' turni'} prima`;
     case 'maxhp': return `il tuo eroe ottiene +${e.n} salute massima`;
@@ -558,6 +569,7 @@ function effectName(e, fac) {
       if (e.to === 'otherFriendly') return `Ispirazione ${pm(e.atk, e.hp)}`;
       return `Potenzia ${pm(e.atk, e.hp)}`;
     case 'shield': return e.to === 'adjacent' ? 'Scudo ai vicini' : 'Scudo agli alleati';
+    case 'grant': return `Dona ${KEYWORDS[e.kw].name}${e.n ? ' ' + e.n : ''}`;
     case 'freeze': return e.to === 'frontInRow' ? 'Gelo davanti' : 'Gelo';
     case 'destroy': return 'Distruzione';
     case 'draw': return `Pesca ${e.n}`;
