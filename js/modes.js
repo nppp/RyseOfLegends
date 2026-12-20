@@ -145,8 +145,8 @@ const Modes = (() => {
     Save.persist();
     return out;
   }
-  const TOWER_PER_DAY = 3;
-  /* una scalata comincia quando affronti il piano 1: si possono iniziare al massimo 3 scalate al giorno, ma quella in corso si può sempre continuare */
+  const TOWER_PER_DAY = 1;
+  /* una scalata comincia quando affronti il piano 1: si può iniziare una sola scalata al giorno, ma quella in corso si può sempre continuare */
   function towerCanFight() { const t = towerState(); return t.floor > 1 || t.used < TOWER_PER_DAY; }
   function towerBegin() { const t = towerState(); if (t.floor === 1) { t.used++; Save.persist(); } }
   function towerRestart() { const t = towerState(); t.floor = 1; t.hp = null; t.run = { coins: 0, xp: 0, cards: [] }; t.climbs++; Save.persist(); }
