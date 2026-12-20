@@ -9,7 +9,7 @@ const App = (() => {
   const st = {
     current: 'menu', rulesBack: 'menu',
     campTab: 'book', bookFac: 'all', deckFac: 'all', deckDraft: null,
-    boatTab: 'combine', shopFac: 'all', shopRar: 'all', packFac: 'umani', sellFac: 'all',
+    boatTab: 'shop', shopFac: 'all', shopRar: 'all', packFac: 'umani', sellFac: 'all',
     mapIdx: null, selStage: null, hs: ['umani', 'goblin'],
   };
   const DIFF = { easy: 'Facile', normal: 'Normale', hard: 'Difficile' };
@@ -132,7 +132,7 @@ const App = (() => {
       <ul class="welcome-list">
         <li>🏰 <b>Il Fortino</b>: il tuo eroe, i suoi livelli e le sue abilità.</li>
         <li>🌳 <b>Accampamento sull'Albero</b>: il libro di tutte le creature e il tuo mazzo.</li>
-        <li>⛵ <b>Mercato sul Fiume</b>: combina 3 carte uguali per evolverle, compra bustine e carte, vendi i doppioni.</li>
+        <li>⛵ <b>Mercato sul Fiume</b>: compra le carte una per una (o copia quelle ★★/★★★ che hai già), combina 3 carte uguali per evolverle, vendi i doppioni. Gli scrigni speciali contengono le creature nero-oro.</li>
         <li>🎯 <b>Campo d'Allenamento</b>: duelli singoli per esperienza e qualche moneta.</li>
         <li>⚔️ <b>Verso la Campagna</b>: la mappa delle sfide, con monete e una carta speciale per ogni vittoria.</li>
         <li>🏟️ <b>Arena dei Campioni</b>: 5 sfide al giorno, punti Gloria, gradi e uno scrigno ogni settimana.</li>
@@ -479,7 +479,8 @@ const App = (() => {
   function initBoat() {
     hud('hud-boat', 'Mercato sul Fiume', 'hub');
     st.deckDraft = null;
-    tabs('boat-tabs', [['combine', '🔮 Combina'], ['packs', '🎒 Bustine'], ['shop', '🛒 Carte singole'], ['sell', '💰 Vendi']], st.boatTab, t => { st.boatTab = t; initBoat(); });
+    if (!st.boatTab) st.boatTab = 'shop';
+    tabs('boat-tabs', [['shop', '🛒 Carte'], ['combine', '🔮 Combina'], ['packs', '🌙 Scrigni speciali'], ['sell', '💰 Vendi']], st.boatTab, t => { st.boatTab = t; initBoat(); });
     ({ combine: renderCombine, packs: renderPacks, shop: renderShop, sell: renderSell })[st.boatTab]();
   }
 
@@ -512,8 +513,7 @@ const App = (() => {
   function renderPacks() {
     const s = Save.load();
     $('boat-body').innerHTML = `
-      <div class="boat-intro"><span class="bi-icon">🧔</span><p>"Bustine fresche, appena arrivate dal porto! Le carte comuni escono spesso, le Uniche… quasi mai."</p></div>
-      <div class="legend">Probabilità per carta: ${RARITY_ORDER.map(r => `<span style="color:${RARITIES[r].color}">★ ${RARITIES[r].name} ${RARITIES[r].weight}%</span>`).join('')}</div>
+      <div class="boat-intro"><span class="bi-icon">🧔</span><p>"Le creature normali le trovi una per una nella bottega accanto. Qui vendo solo gli <b>scrigni speciali</b>: dentro ci sono le creature con la cornice nero-oro, che non si comprano in nessun altro modo!"</p></div>
       <div class="pack-grid">${PACKS.map(P => `
         <div class="pack-card">
           <div class="pk-icon">${P.icon}</div><div class="pk-name">${P.name}</div><p>${P.desc}</p>
@@ -524,7 +524,7 @@ const App = (() => {
     $('boat-body').querySelectorAll('[data-pack]').forEach(b => b.onclick = () => {
       const got = Save.openPack(b.dataset.pack, st.packFac);
       if (!got) return toast('Non hai abbastanza dobloni.', true);
-      revealCards('Cosa c\'è nella bustina?', got, () => initBoat());
+      revealCards('Cosa c\'è nello scrigno?', got, () => initBoat());
       hud('hud-boat', 'Mercato sul Fiume', 'hub');
     });
   }
@@ -542,19 +542,24 @@ const App = (() => {
     const s = Save.load();
     const list = COLLECTIBLE.filter(c => (st.shopFac === 'all' || c.faction === st.shopFac) && (st.shopRar === 'all' || c.rarity === st.shopRar)).sort(byRarityCost);
     $('boat-body').innerHTML = `
-      <div class="boat-intro"><span class="bi-icon">👩‍🌾</span><p>"Cerchi una creatura precisa? Te la vendo a livello ★. Più è rara, più costa."</p></div>
+      <div class="boat-intro"><span class="bi-icon">👩‍🌾</span><p>"Cerchi una creatura precisa? Te la vendo a livello ★. Più è rara, più costa. Se ne hai già una a ★★ o ★★★ posso fartene una <b>copia</b> uguale: costa come le 3 o 9 copie ★ che servirebbero per comporla."</p></div>
       ${facFilter(st.shopFac, 'sf')}
       <div class="seg">${['all'].concat(RARITY_ORDER).map(r => `<button data-sr="${r}" class="${st.shopRar === r ? 'on' : ''}">${r === 'all' ? 'Tutte' : `<span style="color:${RARITIES[r].color}">★</span> ${RARITIES[r].name} · 🪙 ${RARITIES[r].price}`}</button>`).join('')}</div>
       <div class="card-grid">${list.map(c => {
-        const p = Save.cardPrice(c.id), n = Save.totalOwned(c.id);
-        return `<div class="shop-item">${R.card(c.id, 1, { extraClass: 'coll', badge: n ? '×' + n : '' })}<button class="btn small ${s.coins >= p ? 'primary' : ''}" data-buy="${c.id}" ${s.coins >= p ? '' : 'disabled'}>🪙 ${p} Compra</button></div>`;
+        const n = Save.totalOwned(c.id);
+        const best = Save.owned(c.id, 3) ? 3 : Save.owned(c.id, 2) ? 2 : 1;
+        // comprare una ★ oppure copiare una ★★/★★★ che possiedi già
+        const btn = l => { const p = Save.cardPrice(c.id, l), ok = s.coins >= p;
+          return `<button class="btn small ${ok ? 'primary' : ''}" data-buy="${c.id}@${l}" ${ok ? '' : 'disabled'} title="${l > 1 ? `Costa come ${Math.pow(3, l - 1)} copie ★` : ''}">${l === 1 ? 'Compra ★' : 'Copia ' + '★'.repeat(l)} · 🪙 ${p}</button>`; };
+        const lv = [1].concat([2, 3].filter(l => Save.owned(c.id, l)));
+        return `<div class="shop-item">${R.card(c.id, best, { extraClass: 'coll', badge: n ? '×' + n : '' })}<div class="shop-btns">${lv.map(btn).join('')}</div></div>`;
       }).join('')}</div>`;
     $('boat-body').querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { st.shopFac = b.dataset.sf; renderShop(); });
     $('boat-body').querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { st.shopRar = b.dataset.sr; renderShop(); });
     $('boat-body').querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
-      const id = b.dataset.buy;
-      if (!Save.buyCard(id)) return toast('Non hai abbastanza dobloni.', true);
-      toast(`Hai comprato ${getCard(id).name}!`);
+      const [id, l] = b.dataset.buy.split('@');
+      if (!Save.buyCard(id, +l)) return toast('Non hai abbastanza dobloni.', true);
+      toast(`Hai comprato ${getCard(id).name} ${'★'.repeat(+l)}!`);
       hud('hud-boat', 'Mercato sul Fiume', 'hub'); renderShop();
     });
   }
@@ -1017,7 +1022,7 @@ const App = (() => {
       <ul>
         <li><b>Il Fortino</b>: livello del tuo eroe (massimo 10) e abilità. A ogni livello l'eroe guadagna salute. Ai livelli 1, 3, 6 e 9 ottiene una nuova abilità, e gli altri livelli potenziano quelle che ha già.</li>
         <li><b>Accampamento sull'Albero</b>: libro di tutte le creature ed editor del mazzo.</li>
-        <li><b>Mercato sul Fiume</b>: combina, compra bustine e carte singole, vendi i doppioni.</li>
+        <li><b>Mercato sul Fiume</b>: compra le carte una per una, oppure fai una copia di una carta ★★ o ★★★ che hai già (costa come 3 o 9 copie ★); combina, vendi i doppioni e compra gli Scrigni Speciali con le creature nero-oro.</li>
         <li><b>Campo d'Allenamento</b>: duelli per esperienza e qualche moneta, con un premio ogni ${TRAINING_BONUS_EVERY} vittorie.</li>
         <li><b>Campagna</b>: 10 mappe da 10 sfide, ognuna con un boss finale. Ogni sfida superata dà monete, esperienza e una carta speciale.</li>
         <li><b>Arena dei Campioni</b>: ogni giorno 5 avversari nuovi. Vittoria +30 Gloria, sconfitta −10 (mai sotto il grado raggiunto). Gradi Bronzo, Argento, Oro e Leggenda, con un premio al primo arrivo e uno scrigno ogni settimana.</li>

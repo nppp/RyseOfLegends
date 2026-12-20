@@ -1173,3 +1173,4 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .tm-tries { color: #cfd6ff; font-size: .92em; }
 .tm-tries small { opacity: .75; }
 .tm-wait { background: rgba(255, 255, 255, .07); border: 1px dashed rgba(255, 215, 120, .5); border-radius: 10px; padding: 12px 18px; color: #ffe39a; font-weight: 700; }
+.shop-btns { display: flex; flex-direction: column; gap: 4px; align-items: stretch; width: 100%; }

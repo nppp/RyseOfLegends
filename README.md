@@ -32,7 +32,7 @@ Scarica il repository e apri `index.html` con un doppio clic.
 - **La foresta (la tua base)**: una mappa illustrata con cinque luoghi.
   - 🏰 **Il Fortino**: eroe, livelli e abilità.
   - 🌳 **Accampamento sull'Albero**: il libro di tutte le creature e il mazzo, a forma di libro. A sinistra il mazzo attuale, a destra le carte che possiedi, con filtri per razza e rarità.
-  - ⛵ **Mercato sul Fiume**: combina 3 carte uguali in 1 del livello successivo, compra bustine e carte singole, vendi i doppioni.
+  - ⛵ **Mercato sul Fiume**: combina 3 carte uguali in 1 del livello successivo, compra le carte una per una (o una copia di una ★★/★★★ che hai già), vendi i doppioni; gli Scrigni Speciali contengono le creature nero-oro.
   - 🎯 **Campo d'Allenamento**: duelli singoli per esperienza e monete.
   - ⚔️ **Campagna**: mappa con 10 sfide e un boss. Ogni prima vittoria dà monete, esperienza e una carta speciale.
 - **6 fazioni**: Umani, Elfi, Non-morti, Goblin, Draghi e Angeli, con 22 creature ciascuna, 3 livelli (★ ★★ ★★★) e 4 rarità. Il mazzo può mescolare liberamente le fazioni; l'eroe che scegli decide le abilità che usi in battaglia.

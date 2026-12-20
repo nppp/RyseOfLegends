@@ -208,10 +208,8 @@ const TRAINING = [
 const TRAINING_BONUS_EVERY = 5;
 
 /* ---------------- NEGOZIO ---------------- */
+/* le carte normali si comprano una per una: le bustine restano solo per le creature speciali */
 const PACKS = [
-  { id: 'esploratore', name: 'Sacca dell\'Esploratore', icon: '🎒', price: 120, n: 4, desc: '4 creature di qualsiasi fazione.' },
-  { id: 'fazione',     name: 'Bustina di Fazione',      icon: '📜', price: 170, n: 4, faction: true, desc: '4 creature della fazione che scegli.' },
-  { id: 'campione',    name: 'Scrigno del Campione',    icon: '🧰', price: 420, n: 5, guarantee: 'rare', desc: '5 creature, almeno una Rara o migliore.' },
   { id: 'speciale',    name: 'Scrigno Speciale',        icon: '🌙', price: 900, n: 2, special: true, desc: '2 creature speciali, con la cornice nero-oro.' },
 ];
 
@@ -396,11 +394,13 @@ const Save = (() => {
     if (available(id, lvl) < 1) return false;
     removeCard(id, lvl, 1); load().coins += sellValue(id, lvl); persist(); return true;
   }
-  function cardPrice(id) { return RARITIES[getCard(id).rarity].price; }
-  function buyCard(id) {
-    const s = load(), p = cardPrice(id);
+  /* prezzo di una copia: a ★★ vale 3 copie ★, a ★★★ vale 9 copie ★ (quanto costerebbe comporla al mercato) */
+  function cardPrice(id, lvl) { return RARITIES[getCard(id).rarity].price * Math.pow(3, (lvl || 1) - 1); }
+  function buyCard(id, lvl) {
+    lvl = lvl || 1;
+    const s = load(), p = cardPrice(id, lvl);
     if (s.coins < p) return false;
-    s.coins -= p; addCard(id, 1, 1); persist(); return true;
+    s.coins -= p; addCard(id, lvl, 1); persist(); return true;
   }
   function rollRarity(min) {
     const opts = RARITY_ORDER.slice(RARITY_ORDER.indexOf(min || 'common'));
