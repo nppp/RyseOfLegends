@@ -1178,3 +1178,19 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .card.framed.spellcard, .card.framed.spellcard.rar-spell { --f1: #3ff5dc; --f2: #0a8f8a; --f3: #d8fff8; --glow: rgba(46, 230, 200, .45); }
 .card.spellcard.rar-spell .sp-art { background: radial-gradient(circle at 50% 38%, #e8fffb 0%, #3fd8c8 22%, #0f5a66 60%, #06202a 100%); }
 .db-tabs .db-spelltab { margin-top: 22px; }
+
+/* ==========================================================
+   CODICE COLORE: le tue creature e il tuo eroe in BLU, gli avversari in ROSSO
+   ========================================================== */
+.unit.ally .u-ring, .unit.ally.rar-rare .u-ring, .unit.ally.rar-unique .u-ring, .unit.ally.rar-special .u-ring {
+  background: radial-gradient(ellipse, rgba(70, 150, 255, .95) 0%, rgba(40, 110, 240, .8) 45%, rgba(20, 60, 180, .35) 68%, transparent 74%) !important;
+  outline: 3px solid rgba(110, 180, 255, .95); outline-offset: -2px; }
+.unit.enemy .u-ring, .unit.enemy.rar-rare .u-ring, .unit.enemy.rar-unique .u-ring, .unit.enemy.rar-special .u-ring {
+  background: radial-gradient(ellipse, rgba(255, 80, 70, .95) 0%, rgba(230, 40, 40, .8) 45%, rgba(160, 20, 20, .35) 68%, transparent 74%) !important;
+  outline: 3px solid rgba(255, 120, 110, .95); outline-offset: -2px; }
+.unit .u-ring { border-radius: 50%; }
+.unit.ally .u-stats .atk, .unit.ally .u-name { }
+#hero-left .hero-hp { background: radial-gradient(circle at 35% 30%, #8cc4ff, #1f5fd6 70%); border-color: #d4e6ff; }
+#hero-left .hp-bar { background: #142a52; }
+#hero-left .hp-bar div { background: linear-gradient(90deg, #2a6cff, #6cb4ff); }
+#hero-right .hero-hp { background: radial-gradient(circle at 35% 30%, #ff8a8a, #b3202a 70%); }
