@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: 1.x mentre si prova il gameplay; il secondo numero sale di 1 a ogni modifica pubblicata (1.9, 1.10, 1.11...). La 2 arriverà con un'espansione */
-const GAME_VERSION = '1.34';
+const GAME_VERSION = '1.35';
 
 const KEYWORDS = {
   /* attacco e danno */

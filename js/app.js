@@ -776,8 +776,9 @@ const App = (() => {
           <ul><li>Eroe nemico: livello <b>${F.level}</b>${F.hpBonus ? ` · salute +${F.hpBonus}` : ''}</li><li>Mazzo nemico: <b>${F.size}</b> carte · campo a ${F.rows} righe</li>
             <li>Se vinci questo piano: ${coin(F.coins)} · ⭐ ${F.xp}${F.guardian ? ' + il forziere' : ''}</li></ul>
           <div class="tm-run">💰 <b>Questa scalata</b>: ${coin(run.coins)} · ⭐ ${run.xp} esperienza · 🃏 ${run.cards.length} carte <small>(già tue: le tieni anche se perdi)</small></div>
-          <button class="btn big primary" id="tw-go">⚔️ Affronta il piano ${t.floor}</button>
-          ${t.floor > 1 ? '<button class="btn small" id="tw-reset">↺ Ricomincia dal piano 1</button>' : ''}
+          <div class="tm-tries">🎟️ Scalate di oggi: <b>${Math.min(t.used, Modes.TOWER_PER_DAY)} / ${Modes.TOWER_PER_DAY}</b>${t.floor > 1 ? ' <small>· la scalata in corso puoi continuarla quanto vuoi</small>' : ''}</div>
+          ${Modes.towerCanFight() ? `<button class="btn big primary" id="tw-go">⚔️ ${t.floor === 1 ? 'Inizia una scalata' : 'Affronta il piano ' + t.floor}</button>` : '<div class="tm-wait">⏳ Hai già fatto le 3 scalate di oggi. Torna domani!</div>'}
+          ${t.floor > 1 ? '<button class="btn small" id="tw-reset">↺ Abbandona la scalata</button>' : ''}
           <div class="tm-stats"><span>🏅 Record: piano <b>${t.best}</b></span><span>🎁 Forzieri aperti: <b>${t.chests}</b></span><span>🔁 Scalate: <b>${t.climbs + 1}</b></span></div>
         </div>
       </div>
@@ -788,13 +789,15 @@ const App = (() => {
           <li>Ogni <b>10 piani</b> c'è un <b>Guardiano</b> più forte: battendolo apri un <b>forziere</b> con dobloni extra e una carta (Rara, Unica ogni 30 piani, ★★ dal piano 40).</li>
           <li>A ogni piano il tuo eroe parte con la <b>salute piena</b>: sono gli avversari a diventare sempre più forti (eroe di livello più alto, mazzo più grande, più carte ★★ e ★★★, dal piano 10 su 4 righe).</li>
           <li>Se <b>perdi</b> non perdi niente di quello che hai vinto, ma la scalata finisce: si riparte dal <b>piano 1</b>. Il tuo <b>record</b> resta salvato.</li>
-          <li>Puoi salire la torre <b>tutte le volte che vuoi</b>, senza limiti. Conviene arrivare più in alto possibile in una sola scalata, perché i piani alti e i forzieri pagano molto di più.</li>
+          <li>Puoi iniziare <b>3 scalate al giorno</b>. Una scalata comincia quando affronti il piano 1 e finisce quando perdi: finché vinci puoi continuarla senza limiti, anche il giorno dopo. Conviene arrivare più in alto possibile, perché i piani alti e i forzieri pagano molto di più.</li>
         </ul>
       </div>`;
-    $('tw-go').onclick = startTower;
-    if ($('tw-reset')) $('tw-reset').onclick = () => confirm('Ricominciare dal piano 1?', () => { Modes.towerRestart(); initTower(); }, 'I premi già vinti restano tuoi, il record resta salvato.');
+    if ($('tw-go')) $('tw-go').onclick = startTower;
+    if ($('tw-reset')) $('tw-reset').onclick = () => confirm('Abbandonare la scalata?', () => { Modes.towerRestart(); initTower(); }, 'Torni al piano 1. I premi già vinti restano tuoi, il record resta salvato. Per ripartire userai una delle scalate di oggi.');
   }
   function startTower() {
+    if (!Modes.towerCanFight()) { toast('Hai già fatto le 3 scalate di oggi. Torna domani!', true); return show('tower'); }
+    Modes.towerBegin();
     const s = Save.load(), L = Save.levelInfo(), t = Modes.towerState(), F = Modes.towerFloor(t.floor);
     Battle.start({
       mode: 'tower',
@@ -804,9 +807,9 @@ const App = (() => {
       bg: ['battle-tower', 'battle-m0'],
     }, (res) => {
       const won = res.winner === 0, out = Modes.towerResult(won, res.G.players[0].hp);
-      rewardScreen(out, { back: () => show('tower'), backLabel: 'Torna alla torre', next: won ? startTower : null, nextLabel: `Sali al piano ${out.floor + 1} →`,
+      rewardScreen(out, { back: () => show('tower'), backLabel: 'Torna alla torre', next: won ? startTower : null, nextLabel: `Sali al piano ${out.floor + 1} →`, again: undefined,
         extra: won ? `<p class="gold">🗼 Piano ${out.floor} superato!</p>${out.chest ? `<p class="gold">🎁 Forziere del piano ${out.floor}: ${coin(out.chest.coins)} e una carta!</p>` : ''}`
-          : `<p>Sei caduto al piano <b>${out.floor}</b>: la scalata finisce qui.</p><p class="gold">In questa scalata hai vinto in tutto ${coin(out.run.coins)} e ⭐ ${out.run.xp}${out.run.cards.length ? ' e ' + out.run.cards.length + ' carte' : ''}: sono già tuoi.</p><p class="hint">Puoi ripartire dal piano 1 quando vuoi.</p>` });
+          : `<p>Sei caduto al piano <b>${out.floor}</b>: la scalata finisce qui.</p><p class="gold">In questa scalata hai vinto in tutto ${coin(out.run.coins)} e ⭐ ${out.run.xp}${out.run.cards.length ? ' e ' + out.run.cards.length + ' carte' : ''}: sono già tuoi.</p><p class="hint">${Modes.towerCanFight() ? `Puoi ripartire dal piano 1: ti restano ${Modes.TOWER_PER_DAY - Modes.towerState().used} scalate oggi.` : 'Hai finito le scalate di oggi: torna domani!'}</p>` });
     });
   }
 
@@ -1019,7 +1022,7 @@ const App = (() => {
         <li><b>Campo d'Allenamento</b>: duelli per esperienza e qualche moneta, con un premio ogni ${TRAINING_BONUS_EVERY} vittorie.</li>
         <li><b>Campagna</b>: 10 mappe da 10 sfide, ognuna con un boss finale. Ogni sfida superata dà monete, esperienza e una carta speciale.</li>
         <li><b>Arena dei Campioni</b>: ogni giorno 5 avversari nuovi. Vittoria +30 Gloria, sconfitta −10 (mai sotto il grado raggiunto). Gradi Bronzo, Argento, Oro e Leggenda, con un premio al primo arrivo e uno scrigno ogni settimana.</li>
-        <li><b>La Torre Infinita</b>: piani sempre più difficili con il tuo mazzo, ogni piano vinto paga subito. Se perdi ricominci dal piano 1 tenendo i premi. Ogni 10 piani un Guardiano con un forziere e una carta.</li>
+        <li><b>La Torre Infinita</b>: piani sempre più difficili con il tuo mazzo, ogni piano vinto paga subito. Si possono iniziare 3 scalate al giorno. Se perdi ricominci dal piano 1 tenendo i premi. Ogni 10 piani un Guardiano con un forziere e una carta.</li>
         <li><b>Spedizioni</b>: un percorso a bivi tra le isole fino a Capitan Teschio, con un mazzo preso a prestito che rinforzi scegliendo 1 carta su 3 dopo ogni vittoria. Il bottino diventa dobloni e a volte puoi tenere una carta trovata.</li>
       </ul>
       <h3>✨ Abilità</h3>

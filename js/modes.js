@@ -97,6 +97,7 @@ const Modes = (() => {
     if (!s.tower) s.tower = { floor: 1, hp: null, best: 0, chests: 0 };
     if (!s.tower.run) s.tower.run = { coins: 0, xp: 0, cards: [] };   // quanto hai guadagnato nella scalata in corso
     s.tower.climbs = s.tower.climbs || 0;
+    if (s.tower.day !== dayKey()) { s.tower.day = dayKey(); s.tower.used = 0; }   // scalate iniziate oggi
     return s.tower;
   }
   function towerFloor(f) {
@@ -144,6 +145,10 @@ const Modes = (() => {
     Save.persist();
     return out;
   }
+  const TOWER_PER_DAY = 3;
+  /* una scalata comincia quando affronti il piano 1: si possono iniziare al massimo 3 scalate al giorno, ma quella in corso si può sempre continuare */
+  function towerCanFight() { const t = towerState(); return t.floor > 1 || t.used < TOWER_PER_DAY; }
+  function towerBegin() { const t = towerState(); if (t.floor === 1) { t.used++; Save.persist(); } }
   function towerRestart() { const t = towerState(); t.floor = 1; t.hp = null; t.run = { coins: 0, xp: 0, cards: [] }; t.climbs++; Save.persist(); }
 
   /* ================= SPEDIZIONI ================= */
@@ -316,6 +321,6 @@ const Modes = (() => {
   }
 
   return { dayKey, weekKey, GRADES, ARENA_FIGHTS, GLORY_WIN, GLORY_LOSS, arenaState, gradeOf, arenaWeekly, arenaOpponents, arenaResult,
-    towerState, towerFloor, towerChest, towerHp, towerResult, towerRestart,
+    towerState, towerFloor, towerChest, towerHp, towerResult, towerRestart, towerCanFight, towerBegin, TOWER_PER_DAY,
     ISLES, NODE, EVENTS, expState, expStart, expAbandon, canGo, expMove, expEvent, expPick, expBattle, expFinish, expKeep, enemyFor };
 })();
