@@ -42,12 +42,13 @@ const Battle = (() => {
     if (G.mode === 'hotseat') { await passScreen(p); viewer = G.current; render(); }
     if (auto && G.mode !== 'hotseat') {
       await sleep(500);
-      // in automatico anche i poteri dell'eroe si usano da soli, sul bersaglio migliore
-      for (let n = 0; n < 2 && auto && isHumanTurn() && !G.over; n++) {
-        const a = AI.choose(G, viewer, true);
+      // in automatico il computer gioca al posto tuo: schiera le creature, usa gli incantesimi e i poteri dell'eroe
+      for (let n = 0; n < 30 && auto && isHumanTurn() && !G.over; n++) {
+        const a = AI.choose(G, viewer);
         if (!a) break;
-        await perform(viewer, a, true);
-        await sleep(450);
+        const it = a.t === 'play' ? G.players[viewer].hand[a.i] : null;
+        const r = await perform(viewer, a, a.t === 'power' || (it && getCard(it.id).type !== 'creature'));
+        await sleep(Math.max(300, (r && r.d) || 0));
       }
       if (auto && isHumanTurn() && !G.over) endTurnNow();
       return;
@@ -132,7 +133,7 @@ const Battle = (() => {
       ${next ? `<div class="pile-next" title="La prossima carta che pescherai">${R.card(next.id, next.lvl, { extraClass: 'mini-next' })}<small>Prossima</small></div>` : ''}`;
     $('actions').innerHTML = `<button class="btn end-turn ${human ? 'pulse' : ''}" id="btn-end" ${human ? '' : 'disabled'}>${human ? 'Fine turno ⚔️' : (G.over ? 'Fine' : (busy ? 'Battaglia…' : 'Turno nemico…'))}</button>
       <div class="speed-row"><button class="btn small ghost ${fast ? 'on' : ''}" id="btn-fast" title="Animazioni veloci" ${auto ? 'disabled' : ''}>⏩ ${fast ? 'Veloce' : 'Normale'}</button>
-      <button class="btn small ghost ${auto ? 'on' : ''} ${!auto && nothingLeft() ? 'hint' : ''}" id="btn-auto" title="I turni finiscono da soli, a velocità massima, finché non lo spegni">🔁 Auto${auto ? ' ON' : ''}</button></div>`;
+      <button class="btn small ghost ${auto ? 'on' : ''} ${!auto && nothingLeft() ? 'hint' : ''}" id="btn-auto" title="Il computer gioca al posto tuo (creature, incantesimi e poteri dell'eroe) a velocità massima, finché non lo spegni">🔁 Auto${auto ? ' ON' : ''}</button></div>`;
     $('turn-label').textContent = G.over ? 'Battaglia terminata' :
       `Turno ${G.turn} · ${G.current === viewer && !G.players[G.current].isAI ? (G.mode === 'hotseat' ? G.players[G.current].name : 'Tocca a te: schiera le carte') : G.players[G.current].name}`;
     $('log').innerHTML = G.log.slice(-40).map(s => `<div>${R.esc(s)}</div>`).join('');
