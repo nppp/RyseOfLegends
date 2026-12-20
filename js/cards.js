@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: 1.x mentre si prova il gameplay; il secondo numero sale di 1 a ogni modifica pubblicata (1.9, 1.10, 1.11...). La 2 arriverà con un'espansione */
-const GAME_VERSION = '1.44';
+const GAME_VERSION = '1.45';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -17,6 +17,7 @@ const KEYWORDS = {
   scossa:       { name: 'Scossa Gelida',  icon: '🌀', group: 'Attacco', desc: '+2 gittata. Le creature che danneggia hanno metà movimento per 2 turni.' },
   spina:        { name: 'Spina di Ghiaccio', icon: '🧊', group: 'Attacco', desc: 'Quando l\'avversario mette in campo una creatura, colpisce quella creatura con N danni di gelo e il suo eroe con altrettanti (all\'eroe al massimo quanto la salute massima della creatura evocata).', valued: true },
   brina:        { name: 'Brina',          icon: '❄️', group: 'Attacco', desc: 'Ogni turno, prima di muoversi, colpisce con N danni di gelo un nemico casuale: una creatura o l\'eroe.', valued: true },
+  protettrice:  { name: 'Luce Protettrice', icon: '💖', group: 'Difesa', desc: 'Ogni volta che colpisce un nemico, il tuo eroe recupera N salute.', valued: true },
   magia:        { name: 'Magia',          icon: '🔮', group: 'Attacco', desc: 'Creatura di sostegno: colpisce con la magia da lontano (Magia 3 = fino a 3 caselle, Magia 4 = fino a 4) e si ferma appena un nemico è a tiro. Non conta come abilità.' },
   distanza:     { name: 'Arco',           icon: '🏹', group: 'Attacco', desc: 'Si ferma appena un nemico è a tiro e lo colpisce da lontano: Arco corto 3 caselle, Arco 4, Assedio 5.' },
   furia:        { name: 'Furia',          icon: '💢', group: 'Attacco', desc: 'Attacca due volte nel suo turno.' },
@@ -246,6 +247,9 @@ addSpells([
   ['sp_furia',      'Furia Selvaggia',        'rare',   4, 'friendlyUnit', [{ t: 'grant', kw: 'furia', to: 'target' }], '💢'],
 ]);
 
+/* Occhio della Sentinella ★★★: oltre a Vigilanza e +1/+1, ogni colpo della creatura cura il tuo eroe */
+CARD_MAP.sp_sentinella.lvl3 = [{ t: 'grant', kw: 'protettrice', n: 2, to: 'target' }];
+
 /* carta speciale "Clessidra del Tempo": accorcia l'attesa delle carte in mano */
 CARD_MAP.cristallo = { id: 'cristallo', name: 'Clessidra del Tempo', type: 'spell', faction: 'umani', rarity: 'common', cost: 0, art: '⏳', kw: [], target: null,
   effects: [{ t: 'hurry', n: 1 }], text: 'Le carte che hai in mano sono pronte 1 turno prima.', collectible: false, token: true };
@@ -358,6 +362,7 @@ function cardStats(id, lvl) {
       s.effects = s.effects.map(e => (e.t === 'grant' && e.n && lvl >= 3 ? Object.assign({}, e, { n: e.n + 1 }) : e));
       s.effects.push(buff(lvl >= 3 ? 1 : 0, 1, 'target'));
     }
+    if (lvl >= 3 && c.lvl3) s.effects = s.effects.concat(c.lvl3);
     s.text = c.collectible ? joinPhrases(s.effects, c.faction) : c.text;
     s.atk = s.hp = 0; s.speed = 0; s.range = 0;
   } else s.text = effectsText(s, c.faction);

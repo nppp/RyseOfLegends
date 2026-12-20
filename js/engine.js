@@ -562,6 +562,7 @@ const Engine = (() => {
       if (u.ab.carica && vf && ranged(vf.u)) n *= 2;   // la carica travolge tiratori e maghi
       dealDamage(G, v, n, src);
       if (vf && has(u, 'scossa')) slowDown(G, v);
+      if (u.ab.protettrice) heal(G, 'h' + u.owner, u.ab.protettrice);   // Luce Protettrice: ogni colpo cura l'eroe
     });
     if (tf && u.ab.indebolimento) {
       const t1 = findUnit(G, tUid);
