@@ -754,29 +754,46 @@ const App = (() => {
     st.deckDraft = null;
     const t = Modes.towerState(), F = Modes.towerFloor(t.floor), L = Save.levelInfo(), max = heroHp(L.level), hp = Modes.towerHp();
     const nextChest = Math.ceil(t.floor / 10) * 10, C = Modes.towerChest(nextChest);
+    // la scala mostra i piani dal tuo fino al prossimo forziere (la torre non finisce mai)
     const floors = [];
-    for (let f = t.floor + 4; f >= Math.max(1, t.floor - 1); f--) floors.push(Modes.towerFloor(f));
+    for (let f = nextChest; f >= Math.max(1, t.floor - 1); f--) floors.push(Modes.towerFloor(f));
+    const run = t.run;
     $('tower-body').innerHTML = `
       <div class="tower-layout">
-        <div class="tower-ladder glass">${floors.map(x => `
+        <div class="tower-ladder glass">
+          <div class="tl-head">🗼 La torre non finisce mai: ecco i piani fino al prossimo forziere</div>
+          ${floors.map(x => `
           <div class="tl-floor ${x.floor === t.floor ? 'now' : x.floor < t.floor ? 'done' : ''} ${x.guardian ? 'guardian' : ''}">
-            <span class="tl-num">${x.floor}</span><span class="tl-name">${x.guardian ? '🎁 ' + x.name : x.floor < t.floor ? '✔ superato' : 'Piano ' + x.floor}</span>
-            <span class="tl-lv">liv. ${x.level}</span></div>`).join('')}</div>
+            <span class="tl-num">${x.floor}</span>
+            <span class="tl-name">${x.guardian ? '🛡️ ' + x.name : x.floor < t.floor ? '✔ superato' : x.floor === t.floor ? '⚔️ Tocca a te' : 'Piano ' + x.floor}
+              <small>${x.guardian ? `🎁 forziere: 🪙 ${x.coins + Modes.towerChest(x.floor).coins} + carta ${RARITIES[Modes.towerChest(x.floor).rarity].name}` : `🪙 ${x.coins} · ⭐ ${x.xp}`}</small></span>
+            <span class="tl-lv">liv. ${x.level}</span></div>`).join('')}
+          <div class="tl-foot">⋯ e avanti all'infinito, sempre più difficile</div>
+        </div>
         <div class="tower-main glass">
           <small>Piano attuale</small><div class="tm-floor">${t.floor}</div>
           <div class="tm-name">${F.guardian ? '🛡️ ' + F.name : 'Avversario ' + FACTIONS[F.hero].icon + ' ' + FACTIONS[F.hero].name}</div>
           <ul><li>Eroe nemico: livello <b>${F.level}</b>${F.hpBonus ? ` · salute +${F.hpBonus}` : ''}</li><li>Mazzo nemico: <b>${F.size}</b> carte · campo a ${F.rows} righe</li>
-            <li>Premio del piano: ${coin(F.coins)} · ⭐ ${F.xp}</li></ul>
+            <li>Se vinci questo piano: ${coin(F.coins)} · ⭐ ${F.xp}${F.guardian ? ' + il forziere' : ''}</li></ul>
           <div class="tm-hp"><span>❤️ La tua salute</span><div class="ci-bar big hp"><i style="width:${Math.round(hp / max * 100)}%"></i><span>${hp} / ${max}</span></div></div>
-          <p class="hint">La salute del tuo eroe <b>non si ricarica</b> tra un piano e l'altro. Se perdi ricominci dal piano 1.</p>
-          <div class="tm-chest">🎁 Forziere al piano <b>${nextChest}</b>: ${coin(C.coins)} + una carta ${RARITIES[C.rarity].name}${C.lvl > 1 ? ' ★★' : ''}</div>
+          <div class="tm-run">💰 <b>Questa scalata</b>: ${coin(run.coins)} · ⭐ ${run.xp} esperienza · 🃏 ${run.cards.length} carte <small>(già tue: le tieni anche se perdi)</small></div>
           <button class="btn big primary" id="tw-go">⚔️ Affronta il piano ${t.floor}</button>
-          ${t.floor > 1 ? '<button class="btn small" id="tw-reset">↺ Ricomincia dal piano 1</button>' : ''}
-          <div class="tm-stats"><span>🏅 Record: piano <b>${t.best}</b></span><span>🎁 Forzieri aperti: <b>${t.chests}</b></span></div>
+          ${t.floor > 1 ? '<button class="btn small" id="tw-reset">↺ Ricomincia dal piano 1 (salute piena)</button>' : ''}
+          <div class="tm-stats"><span>🏅 Record: piano <b>${t.best}</b></span><span>🎁 Forzieri aperti: <b>${t.chests}</b></span><span>🔁 Scalate: <b>${t.climbs + 1}</b></span></div>
         </div>
+      </div>
+      <div class="tower-rules glass">
+        <b>📜 Regole della torre</b>
+        <ul>
+          <li><b>Ogni piano vinto paga subito</b> dobloni ed esperienza (sempre di più salendo). I premi sono tuoi per sempre, anche se poi perdi.</li>
+          <li>Ogni <b>10 piani</b> c'è un <b>Guardiano</b> più forte: battendolo apri un <b>forziere</b> con dobloni extra e una carta (Rara, Unica ogni 30 piani, ★★ dal piano 40).</li>
+          <li>La <b>salute del tuo eroe non si ricarica</b> tra un piano e l'altro: con quella che ti resta affronti il piano successivo.</li>
+          <li>Se <b>perdi</b> non perdi niente di quello che hai vinto, ma la scalata finisce: si riparte dal <b>piano 1</b> con la salute piena. Il tuo <b>record</b> resta salvato.</li>
+          <li>Puoi salire la torre <b>tutte le volte che vuoi</b>, senza limiti. Conviene arrivare più in alto possibile in una sola scalata, perché i piani alti e i forzieri pagano molto di più.</li>
+        </ul>
       </div>`;
     $('tw-go').onclick = startTower;
-    if ($('tw-reset')) $('tw-reset').onclick = () => confirm('Ricominciare dal piano 1?', () => { Modes.towerRestart(); initTower(); }, 'La salute torna piena, ma perdi il piano raggiunto (il record resta).');
+    if ($('tw-reset')) $('tw-reset').onclick = () => confirm('Ricominciare dal piano 1?', () => { Modes.towerRestart(); initTower(); }, 'La salute torna piena. I premi già vinti restano tuoi, il record resta salvato.');
   }
   function startTower() {
     const s = Save.load(), L = Save.levelInfo(), t = Modes.towerState(), F = Modes.towerFloor(t.floor);
@@ -790,7 +807,7 @@ const App = (() => {
       const won = res.winner === 0, out = Modes.towerResult(won, res.G.players[0].hp);
       rewardScreen(out, { back: () => show('tower'), backLabel: 'Torna alla torre', next: won ? startTower : null, nextLabel: `Sali al piano ${out.floor + 1} →`,
         extra: won ? `<p class="gold">🗼 Piano ${out.floor} superato! Salute rimasta: ${Math.max(1, res.G.players[0].hp)}</p>${out.chest ? `<p class="gold">🎁 Forziere del piano ${out.floor}: ${coin(out.chest.coins)} e una carta!</p>` : ''}`
-          : `<p>Sei caduto al piano ${out.floor}. Si ricomincia dal piano 1.</p>` });
+          : `<p>Sei caduto al piano <b>${out.floor}</b>: la scalata finisce qui.</p><p class="gold">In questa scalata hai vinto in tutto ${coin(out.run.coins)} e ⭐ ${out.run.xp}${out.run.cards.length ? ' e ' + out.run.cards.length + ' carte' : ''}: sono già tuoi.</p><p class="hint">Puoi ripartire dal piano 1 quando vuoi, con la salute piena.</p>` });
     });
   }
 

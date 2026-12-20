@@ -95,6 +95,8 @@ const Modes = (() => {
   function towerState() {
     const s = Save.load();
     if (!s.tower) s.tower = { floor: 1, hp: null, best: 0, chests: 0 };
+    if (!s.tower.run) s.tower.run = { coins: 0, xp: 0, cards: [] };   // quanto hai guadagnato nella scalata in corso
+    s.tower.climbs = s.tower.climbs || 0;
     return s.tower;
   }
   function towerFloor(f) {
@@ -134,12 +136,15 @@ const Modes = (() => {
       out.xp = 5 + t.floor; s.stats.losses++;
       t.floor = 1; t.hp = null; out.reset = true;
     }
+    t.run.coins += out.coins; t.run.xp += out.xp; if (out.card) t.run.cards.push(out.card);
+    out.run = { coins: t.run.coins, xp: t.run.xp, cards: t.run.cards.slice() };
+    if (out.reset) { t.run = { coins: 0, xp: 0, cards: [] }; t.climbs++; }
     s.coins += out.coins;
     out.levelUp = Save.addXp(out.xp);
     Save.persist();
     return out;
   }
-  function towerRestart() { const t = towerState(); t.floor = 1; t.hp = null; Save.persist(); }
+  function towerRestart() { const t = towerState(); t.floor = 1; t.hp = null; t.run = { coins: 0, xp: 0, cards: [] }; t.climbs++; Save.persist(); }
 
   /* ================= SPEDIZIONI ================= */
   /* le isole della carta nautica (griglia 1000×640) e le rotte tra loro, da sinistra verso il teschio */
