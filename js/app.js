@@ -595,7 +595,7 @@ const App = (() => {
         const lv = Math.max(1, Math.min(10, L.level + T.lvOff));
         return `<div class="train-card">
           <div class="tc-icon">${T.icon}</div><div class="tc-name">${T.name}</div><p>${T.desc}</p>
-          <ul><li>Difficoltà: <b>${DIFF[T.diff]}</b></li><li>Eroe avversario: livello <b>${lv}</b></li><li>Mazzo avversario: ${${FOE_MIN + i} carte (il tuo: ${Save.getDeck().length})</li></ul>
+          <ul><li>Difficoltà: <b>${DIFF[T.diff]}</b></li><li>Eroe avversario: livello <b>${lv}</b></li><li>Mazzo avversario: ${FOE_MIN + i} carte (il tuo: ${Save.getDeck().length})</li></ul>
           <div class="tc-rew">Vittoria: <b>⭐ ${T.xp} esperienza</b> · ${coin(T.coins)}</div>
           <button class="btn primary" data-train="${i}">Combatti</button></div>`;
       }).join('')}</div>`;
