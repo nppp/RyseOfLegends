@@ -136,6 +136,7 @@ window.ART = {
  },
  "maps": {
   "arena": "arena.jpg",
+  "battle-arena": "battle-arena.jpg",
   "battle-m0": "battle-m0.jpg",
   "expedition": "expedition.jpg",
   "forest": "forest.jpg",
