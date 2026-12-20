@@ -199,7 +199,7 @@ const Save = (() => {
     const count = {}, uniq = {};
     for (const x of deck) {
       const c = getCard(x.id);
-      if (!c || !c.collectible) return { ok: false, msg: 'Carta non valida.' };
+      if (!c || !(c.collectible || c.special)) return { ok: false, msg: 'Carta non valida.' };
       const k = key(x.id, x.lvl);
       count[k] = (count[k] || 0) + 1;
       if (count[k] > owned(x.id, x.lvl)) return { ok: false, msg: `Non possiedi abbastanza copie di ${c.name} ${'★'.repeat(x.lvl)}.` };
