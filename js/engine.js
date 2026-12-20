@@ -354,7 +354,9 @@ const Engine = (() => {
         case 'maxhp': p.maxHp += e.n; p.hp += e.n; ev(G, { type: 'heal', ref: 'h' + ctx.pi, n: e.n }); break;
         case 'summon':
           for (let i = 0; i < e.n; i++) {
-            const cell = autoCell(G, ctx.pi, e.id);
+            // chi rinasce dopo la morte (per esempio lo scheletro dello Zombi) prende il posto di chi è morto
+            const back = i === 0 && ctx.at && !ctx.self && G.board[ctx.at.row] && !G.board[ctx.at.row][ctx.at.col] ? ctx.at : null;
+            const cell = back || autoCell(G, ctx.pi, e.id);
             if (!cell) break;
             placeUnit(G, ctx.pi, e.id, cell.row, cell.col, e.lvl || 1);
           }
