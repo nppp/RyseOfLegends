@@ -130,7 +130,7 @@ const Engine = (() => {
   }
   /* posto per una pedina evocata: zona di schieramento, poi la propria metà campo */
   function autoCell(G, pi, id) {
-    const ranged = getCard(id).kw.indexOf('distanza') !== -1;
+    const ranged = getCard(id).kw.indexOf('distanza') !== -1 || getCard(id).kw.indexOf('magia') !== -1;
     const cols = pi === 0 ? [0, 1, 2, 3, 4] : [9, 8, 7, 6, 5];
     const zone = cols.slice(0, ZONE);
     const order = (ranged ? zone : zone.slice().reverse()).concat(cols.slice(ZONE));
@@ -442,7 +442,7 @@ const Engine = (() => {
   function engaged(G, u, row, col) {
     const t = autoTarget(G, u, row, col);
     if (!t) return false;
-    if (has(u, 'distanza') || has(u, 'vigilanza')) return true;
+    if (has(u, 'distanza') || has(u, 'magia') || has(u, 'vigilanza')) return true;
     const d = dir(u.owner);
     let tc, tr = row;
     if (t[0] === 'h') tc = d > 0 ? COLS : -1;
@@ -514,7 +514,7 @@ const Engine = (() => {
     victims.forEach(v => {
       let n = u.atk + (bonus || 0);
       const vf = v[0] === 'u' ? refToUnit(G, v) : null;
-      if (u.ab.carica && vf && has(vf.u, 'distanza')) n *= 2;   // la carica travolge i tiratori
+      if (u.ab.carica && vf && (has(vf.u, 'distanza') || has(vf.u, 'magia'))) n *= 2;   // la carica travolge tiratori e maghi
       dealDamage(G, v, n, src);
     });
     if (tf && u.ab.indebolimento) {

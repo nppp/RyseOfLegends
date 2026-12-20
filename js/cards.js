@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: sale di 0.1 a ogni modifica pubblicata */
-const GAME_VERSION = '3.0';
+const GAME_VERSION = '3.1';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -14,6 +14,7 @@ const KEYWORDS = {
   contrattacco: { name: 'Contrattacco',   icon: '↩️', group: 'Attacco', desc: 'Quando un nemico la attacca da dentro il suo raggio d\'azione, risponde subito con un attacco.' },
   perforazione: { name: 'Perforazione',   icon: '📌', group: 'Attacco', desc: 'I suoi danni ignorano completamente l\'Armatura del bersaglio.' },
   spezza:       { name: 'Spezza-armatura',icon: '🔨', group: 'Attacco', desc: 'Annulla l\'Armatura del bersaglio colpito e gli impedisce di rianimarsi.' },
+  magia:        { name: 'Magia',          icon: '🔮', group: 'Attacco', desc: 'Creatura di sostegno: colpisce con la magia da lontano (Magia 3 = fino a 3 caselle, Magia 4 = fino a 4) e si ferma appena un nemico è a tiro. Non conta come abilità.' },
   distanza:     { name: 'Arco',           icon: '🏹', group: 'Attacco', desc: 'Si ferma appena un nemico è a tiro e lo colpisce da lontano: Arco corto 3 caselle, Arco 4, Assedio 5.' },
   furia:        { name: 'Furia',          icon: '💢', group: 'Attacco', desc: 'Attacca due volte nel suo turno.' },
   /* difesa e sopravvivenza */
@@ -39,27 +40,27 @@ const KEYWORDS = {
 /* abilità per creatura: si sommano a quelle di base. "nome" oppure "nome:N" per i valori */
 const ABILITY_SPEC = {
   // UMANI
-  hu_recluta: 'armatura:1', hu_arciere: 'distanza', hu_picchiere: 'vigilanza', hu_frate: '',
+  hu_recluta: 'armatura:1', hu_arciere: 'distanza', hu_picchiere: 'vigilanza', hu_frate: 'magia',
   hu_cavaliere: 'rapido,carica:1', hu_ingegnere: 'distanza,spezza', hu_berserker: 'fendente,rabbia:1',
   hu_paladino: 'martire,vigilanza', hu_grifone: 'rapido,carica:1', hu_giovanna: 'eroico:1,contrattacco',
   // ELFI
-  el_esploratore: 'distanza', el_lupo: 'rapido', el_danzatrice: 'furia', el_druido: '',
+  el_esploratore: 'distanza', el_lupo: 'rapido', el_danzatrice: 'furia', el_druido: 'magia',
   el_cervo: 'rapido,stordimento:1', el_pantera: 'rapido,perforazione', el_sentinella: 'armatura:1,vigilanza',
   el_ent: 'armatura:1,rigenera:2', el_aquila: 'perforazione', el_unicorno: 'cura:2,rapido,carica:1',
   // NON-MORTI
   un_scheletro: 'rianima', un_zombi: 'vigilanza', un_arciere: 'distanza', un_pipistrello: 'vampiro',
-  un_ghoul: 'veleno:1,rabbia:1', un_banshee: 'indebolimento:1,stordimento:1', un_negromante: 'distanza',
+  un_ghoul: 'veleno:1,rabbia:1', un_banshee: 'indebolimento:1,stordimento:1', un_negromante: 'magia',
   un_cavaliere: 'rapido,vampiro', un_golem: 'fendente,rianima', un_conte: 'vampiro,rianima,eroico:1',
   // GOBLIN
-  go_predone: 'rapido', go_fromboliere: 'distanza', go_bombarolo: '', go_sciamano: 'indebolimento:1',
+  go_predone: 'rapido', go_fromboliere: 'distanza', go_bombarolo: '', go_sciamano: 'magia,indebolimento:1',
   go_lupo: 'rapido,rabbia:1', go_orco: 'spezza,vigilanza', go_razzo: 'rapido',
   go_troll: 'rigenera:3', go_macchina: 'distanza,fendente', go_bruk: 'furia,rabbia:1,armatura:1',
   // DRAGHI
-  dr_coboldo: 'vigilanza', dr_draghetto: 'rabbia:1', dr_salamandra: 'fendente', dr_sacerdotessa: '',
+  dr_coboldo: 'vigilanza', dr_draghetto: 'rabbia:1', dr_salamandra: 'fendente', dr_sacerdotessa: 'magia',
   dr_drake: 'rapido,armatura:1', dr_viverna: 'veleno:1,perforazione', dr_guardiano: 'armatura:2,contrattacco',
   dr_rosso: 'fendente,rabbia:1', dr_fenice: 'rianima,eroico:1', dr_antico: 'fendente,armatura:1,rabbia:1',
   // ANGELI
-  an_novizio: 'vigilanza', an_spirito: 'scudo', an_arciere: 'distanza', an_sacerdotessa: 'cura:2',
+  an_novizio: 'vigilanza', an_spirito: 'scudo', an_arciere: 'distanza', an_sacerdotessa: 'magia,cura:2',
   an_valchiria: 'rapido,eroico:1', an_guardiano: 'muro,martire', an_inquisitore: 'spezza',
   an_arcangelo: 'fendente,contrattacco', an_leone: 'rapido,carica:2', an_serafino: 'cura:2,scudo,contrattacco',
 };
@@ -151,7 +152,7 @@ add('nonmorti', [
   ['un_pipistrello','Pipistrello Vampiro',     'common', 2, 2, 2, '🦇', [], { death: [heal(2, 'hero')] }],
   ['un_ghoul',      'Ghoul',                   'normal', 3, 3, 5, '👹'],
   ['un_banshee',    'Banshee',                 'normal', 3, 2, 3, '👻', [], { play: [dmg(1, 'allEnemyUnits')] }],
-  ['un_negromante', 'Negromante',              'normal', 4, 2, 5, '🧙', [], { range: 3, play: [summon('un_tok_scheletro')] }],
+  ['un_negromante', 'Negromante',              'normal', 4, 2, 5, '🧙', [], { range: 4, play: [summon('un_tok_scheletro')] }],
   ['un_cavaliere',  'Cavaliere della Morte',   'rare',   5, 4, 6, '🏇'],
   ['un_golem',      'Golem d\'Ossa',           'rare',   6, 5, 7, '🦴'],
   ['un_conte',      'Il Conte Vampiro',        'unique', 7, 5, 7, '🧛', [], { play: [dmg(2, 'enemyHero'), heal(2, 'hero')] }],
@@ -196,7 +197,7 @@ add('angeli', [
   ['an_novizio',    'Novizio Celeste',         'common', 1, 2, 4, '🙏'],
   ['an_spirito',    'Spirito di Luce',         'common', 1, 1, 2, '✨', [], { death: [heal(2, 'allFriendlyUnits')] }],
   ['an_arciere',    'Arciere di Luce',         'common', 2, 2, 4, '🏹'],
-  ['an_sacerdotessa','Sacerdotessa del Sole',  'common', 2, 1, 5, '☀️'],
+  ['an_sacerdotessa','Sacerdotessa del Sole',  'common', 2, 1, 5, '☀️', [], { range: 4 }],
   ['an_valchiria',  'Valchiria',               'normal', 4, 3, 5, '🦢', [], { play: [dmg(1, 'frontInRow')] }],
   ['an_guardiano',  'Guardiano del Tempio',    'normal', 3, 2, 9, '🗿'],
   ['an_inquisitore','Inquisitore',             'normal', 4, 4, 5, '🔥', [], { play: [dmg(2, 'randomEnemyUnit')] }],
@@ -255,7 +256,7 @@ function simplify(c) {
   const MAX = { common: 1, normal: 2, rare: 2, unique: 3 }[c.rarity];
   const ORDER = ['distanza', 'muro', 'cura', 'rapido', 'carica', 'rianima', 'veleno', 'vampiro', 'furia', 'fendente', 'stordimento',
     'rigenera', 'perforazione', 'spezza', 'eroico', 'rabbia', 'indebolimento', 'martire', 'scudo', 'armatura', 'vigilanza', 'contrattacco'];
-  const all = c.kw.concat(Object.keys(c.ab));
+  const all = c.kw.filter(k => k !== 'magia').concat(Object.keys(c.ab));   // la Magia è un modo di colpire, non conta come abilità
   all.sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y));
   all.slice(MAX).forEach((k, i) => {
     const extra = c.ab[k] ? Math.max(0, c.ab[k] - 1) : 0;
@@ -280,6 +281,7 @@ function roleOf(id) {
   const c = CARD_MAP[id];
   if (!c || c.type !== 'creature') return null;
   const has = k => c.kw.indexOf(k) !== -1 || (c.ab && c.ab[k]);
+  if (has('magia')) return 'guaritore';
   if (has('distanza')) return (c.range || 4) >= 5 ? 'assedio' : 'arciere';
   if (has('muro')) return 'torre';
   if (has('cura')) return 'guaritore';
@@ -321,7 +323,7 @@ function cardStats(id, lvl) {
   const kw = c.kw.slice();
   if (lvl >= 3 && c.up3) c.up3.forEach(k => { if (kw.indexOf(k) === -1) kw.push(k); });
   const speed = kw.indexOf('muro') !== -1 ? 0 : (kw.indexOf('rapido') !== -1 ? 3 : 2);
-  const range = kw.indexOf('distanza') !== -1 ? (c.range || 4) : 2;   // corpo a corpo: fino a 2 caselle, anche oltre un alleato
+  const range = kw.indexOf('distanza') !== -1 ? (c.range || 4) : kw.indexOf('magia') !== -1 ? (c.range || 3) : 2;   // corpo a corpo: fino a 2 caselle, anche oltre un alleato
   const ab = {};
   Object.keys(c.ab || {}).forEach(k => { ab[k] = c.ab[k] + (lvl >= 3 && k !== 'stordimento' ? 1 : 0); });
   const s = { atk, hp, kw, ab, speed, range, play: scaleEffects(c.play, lvl), death: scaleEffects(c.death, lvl), turn: scaleEffects(c.turn, lvl) };
@@ -575,7 +577,7 @@ function effectLabels(s, fac) {
 
 function abilityLabels(kw, ab, range) {
   const out = [];
-  (kw || []).forEach(k => out.push({ k, label: k === 'distanza' ? ({ 3: 'Arco corto', 5: 'Assedio' }[range] || 'Arco') : KEYWORDS[k].name }));
+  (kw || []).forEach(k => out.push({ k, label: k === 'distanza' ? ({ 3: 'Arco corto', 5: 'Assedio' }[range] || 'Arco') : k === 'magia' ? `Magia ${range}` : KEYWORDS[k].name }));
   Object.keys(ab || {}).forEach(k => out.push({ k, label: `${KEYWORDS[k].name} ${ab[k]}`, n: ab[k] }));
   return out;
 }

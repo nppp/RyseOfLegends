@@ -263,7 +263,7 @@ const Battle = (() => {
             if (!a || !b) return;
             if (e.ranged) {
               const u = Engine.refToUnit(G, e.ref);
-              projectile(a, b, u && Engine.has(u.u, 'distanza') ? '➵' : '✦');
+              projectile(a, b, u && Engine.has(u.u, 'distanza') ? '➵' : u && Engine.has(u.u, 'magia') ? '✨' : '✦');
             } else if (el) {
               const A = center(a), B = center(b);
               el.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${(B.x - A.x) * 0.45}px,${(B.y - A.y) * 0.45}px) scale(1.08)` }, { transform: 'translate(0,0)' }],
