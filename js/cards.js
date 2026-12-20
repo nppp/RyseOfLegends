@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: sale di 0.1 a ogni modifica pubblicata */
-const GAME_VERSION = '2.9';
+const GAME_VERSION = '3.0';
 
 const KEYWORDS = {
   /* attacco e danno */

@@ -203,12 +203,15 @@ const App = (() => {
     hud('hud-fortress', 'Il Fortino', 'hub');
     const s = Save.load(), f = s.hero, H = HEROES[f], L = Save.levelInfo();
     const pct = L.max ? 100 : Math.round(L.into / L.need * 100);
+    // si può guardare l'eroe a qualsiasi livello cliccando il percorso dei livelli
+    const VL = st.fortView && st.fortView.hero === f ? st.fortView.lvl : L.level;
+    const viewing = VL !== L.level;
     const abil = H.abilities.map(ab => {
-      const rank = abilityRank(ab, L.level), max = ab.ranks.length;
+      const rank = abilityRank(ab, VL), max = ab.ranks.length;
       const levels = ABILITY_RANK_LEVELS[ab.lvl];
       const next = rank < max ? `<div class="ab-next">Al livello ${levels[rank]}: ${R.esc(abilityText(ab, rank + 1, f))}</div>` : '<div class="ab-next done">Potenziata al massimo.</div>';
       return `<div class="ab-card ${rank ? '' : 'locked'}">
-        <div class="ab-top"><span class="ab-icon">${ab.icon}</span><div><b>${ab.name}</b><small>${{ power: 'Potere (ogni turno)', ultimate: 'Suprema (una per battaglia)', summonBuff: 'Bonus passivo', turnStart: 'Bonus passivo', battleStart: 'Bonus passivo', allyDeath: 'Bonus passivo' }[ab.type]}</small></div></div>
+        <div class="ab-top"><span class="ab-icon">${ab.icon}</span><div><b>${ab.name}</b><small>${{ power: 'Potere (si ricarica in qualche turno)', ultimate: 'Suprema (una per battaglia)', summonBuff: 'Bonus passivo', turnStart: 'Bonus passivo', battleStart: 'Bonus passivo', allyDeath: 'Bonus passivo' }[ab.type]}</small></div></div>
         <div class="ab-pips">${levels.map((lv, i) => `<span class="${i < rank ? 'on' : ''}" title="Livello ${lv}">${i < rank ? '●' : '○'}</span>`).join('')}<small>liv. ${levels.join(', ')}</small></div>
         <div class="ab-text">${rank ? R.esc(abilityText(ab, rank, f)) : `🔒 Si sblocca al livello ${ab.lvl}: ${R.esc(abilityText(ab, 1, f))}`}</div>
         ${next}
@@ -216,7 +219,7 @@ const App = (() => {
     }).join('');
     const track = Array.from({ length: HERO_MAX_LEVEL }, (_, i) => {
       const lv = i + 1;
-      return `<div class="lv-step ${lv <= L.level ? 'reached' : ''} ${lv === L.level ? 'now' : ''}"><span class="lv-num">${lv}</span><span class="lv-txt">${levelUnlockText(f, lv)}</span></div>`;
+      return `<div class="lv-step ${lv <= L.level ? 'reached' : ''} ${lv === L.level ? 'now' : ''} ${lv === VL ? 'viewing' : ''}" data-viewlvl="${lv}" title="Clicca per vedere l'eroe al livello ${lv}"><span class="lv-num">${lv}</span><span class="lv-txt">${levelUnlockText(f, lv)}</span></div>`;
     }).join('');
     $('fortress-body').innerHTML = `
       <div class="fort-top">
@@ -230,8 +233,8 @@ const App = (() => {
           </div>
         </div>
       </div>
-      <h3>Abilità dell'eroe</h3>
-      <div class="ab-grid">${abil}</div>
+      <h3>Abilità dell'eroe ${viewing ? `<span class="lv-viewing">👁️ anteprima al livello ${VL} (tu sei al livello ${L.level}) · salute ${heroHp(VL)} <button class="btn small" id="lv-back">Torna al mio livello</button></span>` : '<span class="lv-viewing hint">Clicca un livello del percorso per vedere come cambiano le abilità</span>'}</h3>
+      <div class="ab-grid ${viewing ? 'is-preview' : ''}">${abil}</div>
       <div class="fort-cols">
         <div><h3>Percorso dei livelli</h3><div class="lv-track">${track}</div></div>
         <div><h3>Cambia eroe</h3><p class="hint">Ogni eroe ha il suo livello: sale solo quello con cui combatti. Le creature restano tutte nel tuo inventario.</p>
@@ -240,6 +243,12 @@ const App = (() => {
           <div class="hero-preview" id="hero-preview"></div>
         </div>
       </div>`;
+    $('fortress-body').querySelectorAll('[data-viewlvl]').forEach(el => el.onclick = () => {
+      const lv = +el.dataset.viewlvl;
+      st.fortView = lv === L.level ? null : { hero: f, lvl: lv };
+      initFortress();
+    });
+    if ($('lv-back')) $('lv-back').onclick = () => { st.fortView = null; initFortress(); };
     $('fortress-body').querySelectorAll('[data-hero]').forEach(b => {
       b.onmouseenter = () => { const hl = Save.heroLevel(b.dataset.hero), k = buildHeroKit(b.dataset.hero, hl); $('hero-preview').innerHTML = `<b>${HEROES[b.dataset.hero].name} al livello ${hl}:</b>` + R.kitLines(k); };
       b.onclick = () => {

@@ -1049,3 +1049,10 @@ kbd { background: #2a3350; border: 1px solid #47507a; border-radius: 4px; paddin
 .code-good b { color: #8ef0a5; font-size: 17px; }
 .code-prizes { display: flex; gap: 14px; justify-content: center; margin: 8px 0; font-weight: 700; }
 .code-cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font-size: 11px; }
+/* fortino: anteprima dei livelli */
+.lv-step { cursor: pointer; transition: background .15s, transform .15s; }
+.lv-step:hover { background: rgba(243, 217, 139, .12); transform: translateX(3px); }
+.lv-step.viewing { outline: 2px solid var(--gold2, #d9b45f); background: rgba(217, 180, 95, .18); }
+.lv-viewing { font: 600 13px Inter, sans-serif; margin-left: 12px; color: var(--gold2, #d9b45f); }
+.lv-viewing .btn { margin-left: 8px; }
+.ab-grid.is-preview .ab-card { box-shadow: 0 0 0 1px rgba(243, 217, 139, .45), 0 0 14px rgba(243, 217, 139, .15); }
