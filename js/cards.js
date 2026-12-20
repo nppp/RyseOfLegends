@@ -5,8 +5,8 @@
    e una rarità (comune, normale, rara, unica).
    ========================================================== */
 
-/* versione del gioco: sale di 0.1 a ogni modifica pubblicata */
-const GAME_VERSION = '3.1';
+/* versione del gioco: 1.x mentre si prova il gameplay; il secondo numero sale di 1 a ogni modifica pubblicata (1.9, 1.10, 1.11...). La 2 arriverà con un'espansione */
+const GAME_VERSION = '1.21';
 
 const KEYWORDS = {
   /* attacco e danno */
