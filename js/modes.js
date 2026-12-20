@@ -120,7 +120,7 @@ const Modes = (() => {
     const n = f / 10;
     return { coins: 100 * n, rarity: n % 3 === 0 ? 'unique' : 'rare', lvl: n >= 4 ? 2 : 1 };
   }
-  function towerHp() { const t = towerState(), max = heroHp(playerLevel()); return t.hp == null ? max : Math.min(max, t.hp); }
+  function towerHp() { return heroHp(playerLevel()); }   // a ogni piano l'eroe riparte con la salute piena: a salire è la difficoltà
   function towerResult(won, hpLeft) {
     const t = towerState(), s = Save.load(), F = towerFloor(t.floor);
     const out = { won, coins: 0, xp: 0, card: null, levelUp: null, floor: t.floor, chest: null, reset: false };
@@ -131,7 +131,7 @@ const Modes = (() => {
         out.chest = C; out.coins += C.coins; out.card = giveCard(C.rarity, C.lvl); t.chests++;
       }
       t.best = Math.max(t.best, t.floor);
-      t.floor++; t.hp = Math.max(1, hpLeft);
+      t.floor++; t.hp = null;
     } else {
       out.xp = 5 + t.floor; s.stats.losses++;
       t.floor = 1; t.hp = null; out.reset = true;
