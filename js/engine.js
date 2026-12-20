@@ -394,7 +394,7 @@ const Engine = (() => {
         const s = cardStats(u.id, u.lvl);
         if (s.death) runEffects(G, s.death, { pi: u.owner, self: null, at: u._at });
         const k = G.players[u.owner].kit;
-        if (k.allyDeath.length && !getCard(u.id).token) runEffects(G, k.allyDeath, { pi: u.owner, self: null });
+        if (k.allyDeath.length && !getCard(u.id).token) runEffects(G, k.allyDeath, { pi: u.owner, self: null, at: u._at });   // lo scheletro dell'eroe Non-morti nasce dove è morta la creatura
       }
     }
     checkWin(G);
