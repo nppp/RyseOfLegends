@@ -6,7 +6,7 @@
    ========================================================== */
 
 /* versione del gioco: 1.x mentre si prova il gameplay; il secondo numero sale di 1 a ogni modifica pubblicata (1.9, 1.10, 1.11...). La 2 arriverà con un'espansione */
-const GAME_VERSION = '1.45';
+const GAME_VERSION = '1.46';
 
 const KEYWORDS = {
   /* attacco e danno */
@@ -249,6 +249,10 @@ addSpells([
 
 /* Occhio della Sentinella ★★★: oltre a Vigilanza e +1/+1, ogni colpo della creatura cura il tuo eroe */
 CARD_MAP.sp_sentinella.lvl3 = [{ t: 'grant', kw: 'protettrice', n: 2, to: 'target' }];
+/* bonus ★★★ degli altri incantesimi che donano abilità, per tenerli alla pari */
+CARD_MAP.sp_rappresaglia.lvl3 = [{ t: 'grant', kw: 'armatura', n: 1, to: 'target' }];   // risponde ai colpi e ne subisce meno
+CARD_MAP.sp_pelle.lvl3 = [{ t: 'grant', kw: 'rigenera', n: 1, to: 'target' }];          // la pietra si richiude
+CARD_MAP.sp_sangue.lvl3 = [buff(1, 0, 'target')];                                       // più attacco = più vita rubata
 
 /* carta speciale "Clessidra del Tempo": accorcia l'attesa delle carte in mano */
 CARD_MAP.cristallo = { id: 'cristallo', name: 'Clessidra del Tempo', type: 'spell', faction: 'umani', rarity: 'common', cost: 0, art: '⏳', kw: [], target: null,
@@ -362,7 +366,10 @@ function cardStats(id, lvl) {
       s.effects = s.effects.map(e => (e.t === 'grant' && e.n && lvl >= 3 ? Object.assign({}, e, { n: e.n + 1 }) : e));
       s.effects.push(buff(lvl >= 3 ? 1 : 0, 1, 'target'));
     }
-    if (lvl >= 3 && c.lvl3) s.effects = s.effects.concat(c.lvl3);
+    if (lvl >= 3 && c.lvl3) c.lvl3.forEach(x => {
+      const same = x.t === 'buff' && s.effects.find(e => e.t === 'buff' && e.to === x.to);   // un bonus in più si somma a quello che c'è già
+      if (same) { same.atk = (same.atk || 0) + (x.atk || 0); same.hp = (same.hp || 0) + (x.hp || 0); } else s.effects.push(x);
+    });
     s.text = c.collectible ? joinPhrases(s.effects, c.faction) : c.text;
     s.atk = s.hp = 0; s.speed = 0; s.range = 0;
   } else s.text = effectsText(s, c.faction);
