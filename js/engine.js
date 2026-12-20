@@ -470,33 +470,42 @@ const Engine = (() => {
     let { row, col } = f;
     const d = dir(u.owner);
     // movimento: si ferma se bloccata o appena un nemico è a tiro
-    let moved = 0;
-    if (u.speed > 0 && !engaged(G, u, row, col)) {
-      const from = col, fromRow = row;
+    const advance = steps => {
+      if (steps <= 0 || engaged(G, u, row, col)) return 0;
+      const from = col;
       let pos = col;
-      for (let s = 0; s < u.speed; s++) {
+      for (let s = 0; s < steps; s++) {
         const nc = pos + d;
         if (nc < 0 || nc >= COLS) break;
         const o = G.board[row][nc];
         if (o && !canPass(G, u, row, nc)) break;   // resta sempre nella sua riga: solo un nemico la blocca; gli alleati si scavalcano
-        pos = nc; moved++;
+        pos = nc;
         if (!o) {
           G.board[row][col] = null; G.board[row][pos] = u; col = pos;
           if (engaged(G, u, row, col)) break;
         }
       }
-      if (col !== from || row !== fromRow) ev(G, { type: 'move', ref: 'u' + uid, from, to: col, row, fromRow });
-      moved = Math.abs(col - from) + Math.abs(row - fromRow);
-    }
+      if (col !== from) ev(G, { type: 'move', ref: 'u' + uid, from, to: col, row, fromRow: row });
+      return Math.abs(col - from);
+    };
+    const moved = u.speed > 0 ? advance(u.speed) : 0;
     // attacco
     const times = has(u, 'furia') ? 2 : 1;
     let bonus = u.ab.carica ? u.ab.carica * Math.floor(moved / 2) : 0;
+    let killed = false;
     for (let t = 0; t < times && !G.over; t++) {
       if (!findUnit(G, uid)) break;
       const target = autoTarget(G, u, row, col);
       if (!target || u.atk + bonus <= 0) break;
+      const tf = target[0] === 'u' ? refToUnit(G, target) : null, tUid = tf ? tf.u.uid : null;
       strike(G, uid, row, col, target, bonus);
       bonus = 0;
+      if (tUid != null) { cleanup(G); if (!findUnit(G, tUid)) killed = true; }
+    }
+    // se ha ucciso, avanza con i passi che le restano (chi ha Vigilanza resta al suo posto)
+    if (killed && !G.over && findUnit(G, uid) && u.speed > moved && !has(u, 'vigilanza')) {
+      const f2 = findUnit(G, uid); row = f2.row; col = f2.col;
+      advance(u.speed - moved);
     }
     u.fresh = false;
     return true;
