@@ -865,11 +865,12 @@ const App = (() => {
       $('exp-side').innerHTML = `
         <div class="cs-map"><small>Avventura</small><b>Le Isole dei Pirati</b>
           <p>Salpa con un <b>mazzo preso a prestito</b> e attraversa le isole fino all'Isola del Teschio. A ogni bivio scegli la rotta: pirati, tesori, incontri misteriosi e fuochi da campo. Dopo ogni vittoria scegli <b>1 carta su 3</b> per rinforzare il mazzo.</p></div>
-        <div class="exp-rules glass-in"><div>❤️ La salute dell'eroe <b>non si ricarica</b> da sola: solo fuochi da campo e pozzi.</div>
+        <div class="exp-rules glass-in"><div>❤️ La salute dell'eroe passa da un'isola all'altra: si recupera vincendo, ai fuochi da campo e ai pozzi.</div>
           <div>💰 Il bottino raccolto diventa <b>dobloni</b> alla fine (metà se perdi).</div>
           <div>🏆 Vinci contro il capitano per 🪙 150 + bottino, tanta esperienza e, a volte, puoi <b>tenere una delle carte trovate</b>.</div>
-          <div>🃏 Il tuo mazzo vero non si tocca: ogni spedizione riparte da un mazzo di <b>14 carte</b>, che cresce di una carta a ogni vittoria.</div>
-          <div>⚖️ I pirati hanno un mazzo <b>grande come il tuo</b> (+1 i nemici temibili, +2 Capitan Teschio). Se finisci le carte prima di loro resti senza rinforzi: scegliere le carte dopo ogni vittoria conta!</div>
+          <div>🃏 Il tuo mazzo vero non si tocca: ogni spedizione riparte da un mazzo di <b>14 carte della tua razza</b>, che cresce di una carta a ogni vittoria.</div>
+          <div>⚖️ I pirati hanno un mazzo <b>alla pari con il tuo</b>: stesso numero di carte, stesse rarità e stesse stelle. I nemici temibili e Capitan Teschio hanno una carta in più e ne migliorano qualcuna. Più rinforzi il tuo mazzo, più forti diventano anche loro: conta scegliere bene!</div>
+          <div>❤️ Dopo ogni vittoria l'eroe recupera un po' di salute (il 30%).</div>
           <div>📅 Puoi partire per <b>una spedizione al giorno</b>; quella iniziata puoi finirla quando vuoi.</div></div>
         ${Modes.expCanStart() ? '<button class="btn big primary" id="exp-start">⛵ Salpa!</button>' : '<div class="tm-wait">⏳ Hai già fatto la spedizione di oggi. Torna domani!</div>'}`;
       if ($('exp-start')) $('exp-start').onclick = () => { if (!Modes.expCanStart()) return initExped(); Modes.expStart(); initExped(); };
@@ -924,7 +925,7 @@ const App = (() => {
     Battle.start({
       mode: 'exped',
       p0: { name: HEROES[e.hero].name, hero: e.hero, level: e.level, deck: e.deck, hp: e.hp },
-      p1: { name: en.name, hero: en.hero, level: en.level, portrait: en.type === 'boss' ? '☠️' : null, deck: Save.enemyDeck(en.factions, en.size, en.maxR, en.lv), isAI: true, difficulty: en.diff, hpBonus: en.hpBonus },
+      p1: { name: en.name, hero: en.hero, level: en.level, portrait: en.type === 'boss' ? '☠️' : null, deck: Modes.mirrorDeck(e, en.hero, en.size, en.upgrade), isAI: true, difficulty: en.diff, hpBonus: en.hpBonus },
       rows: fieldRows(Save.load()),
       bg: ['battle-exped', 'battle-m0'],
     }, (res) => {
@@ -1044,7 +1045,7 @@ const App = (() => {
         <li><b>Campagna</b>: 10 mappe da 10 sfide, ognuna con un boss finale. Ogni sfida superata dà monete, esperienza e una carta speciale.</li>
         <li><b>Arena dei Campioni</b>: ogni giorno 5 avversari nuovi. Vittoria +30 Gloria, sconfitta −10 (mai sotto il grado raggiunto). Gradi Bronzo, Argento, Oro e Leggenda, con un premio al primo arrivo e uno scrigno ogni settimana.</li>
         <li><b>La Torre Infinita</b>: piani sempre più difficili con il tuo mazzo, ogni piano vinto paga subito. Si può iniziare una scalata al giorno. Se perdi ricominci dal piano 1 tenendo i premi. Ogni 10 piani un Guardiano con un forziere e una carta.</li>
-        <li><b>Spedizioni</b>: una al giorno. Un percorso a bivi tra le isole fino a Capitan Teschio, con un mazzo preso a prestito di 14 carte che rinforzi scegliendo 1 carta su 3 dopo ogni vittoria; i nemici hanno un mazzo grande come il tuo. Il bottino diventa dobloni e a volte puoi tenere una carta trovata.</li>
+        <li><b>Spedizioni</b>: una al giorno. Un percorso a bivi tra le isole fino a Capitan Teschio, con un mazzo preso a prestito di 14 carte che rinforzi scegliendo 1 carta su 3 dopo ogni vittoria; i nemici hanno un mazzo alla pari con il tuo (stesse rarità e stelle). Il bottino diventa dobloni e a volte puoi tenere una carta trovata.</li>
       </ul>
       <h3>✨ Abilità</h3>
       <p>Una creatura può non avere abilità oppure averne più di una: le combinazioni la rendono più o meno forte. Le abilità con un numero (per esempio Armatura 1) crescono di 1 al livello ★★★. Ogni razza ha le sue abilità tipiche: i Non-morti si rianimano, gli Angeli infliggono danni sacri che impediscono la rianimazione, i Draghi volano e colpiscono ad area.</p>

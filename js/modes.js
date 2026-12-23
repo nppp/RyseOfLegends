@@ -193,10 +193,10 @@ const Modes = (() => {
     }
     // mazzo preso a prestito: comuni della tua razza e di un'altra, un paio di normali e una freccia
     const deck = [];
-    const com = shuffle(cardsOf([hero], 'common').concat(cardsOf([other], 'common')));
-    // 14 carte: 10 comuni, 3 normali e una freccia (al massimo 3 copie per carta)
-    for (let k = 0; deck.length < 10 && k < com.length * 3; k++) { const c = com[k % com.length]; if (deck.filter(d => d.id === c.id).length < 2) deck.push({ id: c.id, lvl: 1 }); }
-    shuffle(cardsOf([hero, other], 'normal')).slice(0, 3).forEach(c => deck.push({ id: c.id, lvl: 1 }));
+    const com = shuffle(cardsOf([hero], 'common'));   // il mazzo parte dalla tua razza: le carte dell'altra razza arrivano con le scelte
+    // 14 carte della tua razza: 10 comuni, 3 normali e una freccia (al massimo 3 copie per carta)
+    for (let k = 0; deck.length < 10 && k < com.length * 3; k++) { const c = com[k % com.length]; if (deck.filter(d => d.id === c.id).length < MAX_COPIES) deck.push({ id: c.id, lvl: 1 }); }
+    shuffle(cardsOf([hero], 'normal')).slice(0, 3).forEach(c => deck.push({ id: c.id, lvl: 1 }));
     deck.push({ id: 'sp_freccia', lvl: 1 });
     const maxHp = heroHp(L);
     s.expDay = dayKey();
@@ -221,8 +221,26 @@ const Modes = (() => {
       const pool = r === 'common' || Math.random() < .75 ? cardsOf(facs, r) : COLLECTIBLE.filter(c => c.rarity === r && c.type === 'creature');
       const spell = Math.random() < .15 ? pick(COLLECTIBLE.filter(c => c.type === 'spell' && c.rarity === (r === 'unique' ? 'rare' : r))) : null;
       const c = spell || pick(pool);
-      if (c && !out.some(o => o.id === c.id)) out.push({ id: c.id, lvl: e.level >= 7 && Math.random() < .3 ? 2 : 1 });
+      const pos = ISLES[e.pos] ? ISLES[e.pos].layer : 1;
+      if (c && !out.some(o => o.id === c.id)) out.push({ id: c.id, lvl: Math.random() < (kind === 'elite' ? .45 : kind === 'rare' ? .35 : .08 * pos) ? 2 : 1 });
     }
+    return out;
+  }
+  /* il mazzo dei pirati è uno "specchio" del tuo: per ogni tua carta prendono una carta della stessa rarità e dello stesso livello.
+     I nemici temibili e il capitano ne migliorano qualcuna (una stella o una rarità in più), ma restano alla tua portata. */
+  function mirrorDeck(e, fac, size, upgrade) {
+    const RO = RARITY_ORDER, out = [];
+    const src = e.deck.slice();
+    while (src.length < size) src.push(src[Math.floor(Math.random() * src.length)]);
+    shuffle(src).slice(0, size).forEach(x => {
+      const c = getCard(x.id); let rar = c.rarity, lvl = x.lvl;
+      if (Math.random() < upgrade) { if (Math.random() < .5 && lvl < 3) lvl++; else rar = RO[Math.min(RO.indexOf(rar) + 1, RO.length - 1)]; }
+      const ok = y => !y.special && y.rarity === rar && y.type === c.type && out.filter(o => o.id === y.id).length < (y.rarity === 'unique' ? 1 : MAX_COPIES);
+      let pool = COLLECTIBLE.filter(y => ok(y) && (y.type === 'spell' || y.faction === fac));
+      if (!pool.length) pool = COLLECTIBLE.filter(ok);
+      if (!pool.length) return;
+      out.push({ id: pick(pool).id, lvl });
+    });
     return out;
   }
   function enemyFor(k) {
@@ -231,12 +249,11 @@ const Modes = (() => {
     const names = { fight: ['Pirati della Baia', 'Bucanieri', 'Contrabbandieri', 'Naufraghi Furiosi'], elite: ['Il Nostromo Gigante', 'La Strega del Mare', 'Il Kraken Giovane'], boss: ['Capitan Teschio'] };
     return {
       name: pick(names[type] || names.fight), hero: fac, factions: [fac],
-      level: clamp(e.level - 1 + Math.floor(d / 2) + (type === 'elite' ? 1 : 0) + (type === 'boss' ? 3 : 0), 1, HERO_MAX_LEVEL),
+      level: clamp(e.level - 3 + Math.floor(d / 3) + (type === 'elite' ? 1 : 0) + (type === 'boss' ? 1 : 0), 1, HERO_MAX_LEVEL),
       // i nemici delle isole hanno un mazzo grande come il tuo (+1 i temibili, +2 il capitano): chi finisce le carte prima resta senza rinforzi
-      size: clamp(e.deck.length + (type === 'boss' ? 2 : type === 'elite' ? 1 : 0), 10, FOE_MAX),
-      lv: type === 'boss' ? [.5, .35, .15] : type === 'elite' ? [.6, .3, .1] : [.8, .18, .02],
-      maxR: type === 'boss' ? 'unique' : type === 'elite' ? 'rare' : d >= 3 ? 'rare' : 'normal',
-      diff: type === 'fight' && d < 3 ? 'normal' : 'hard', hpBonus: type === 'boss' ? 8 : 0, type,
+      size: clamp(e.deck.length + (type === 'boss' || type === 'elite' ? 1 : 0), 10, FOE_MAX),
+      upgrade: type === 'boss' ? .12 : type === 'elite' ? .1 : 0,
+      diff: type === 'fight' ? 'normal' : 'hard', hpBonus: 0, type,
     };
   }
   /* arriva su un'isola: i combattimenti si risolvono in battaglia, il resto subito */
@@ -294,7 +311,7 @@ const Modes = (() => {
   function expBattle(won, hpLeft) {
     const e = expState(), type = e.types[e.pos] || 'boss';
     if (!won) return expFinish(false);
-    e.hp = Math.max(1, hpLeft);
+    e.hp = Math.min(e.maxHp, Math.max(1, hpLeft) + Math.ceil(e.maxHp * .3));   // dopo ogni vittoria l'eroe recupera un po' di salute
     if (type === 'boss') return expFinish(true);
     e.loot += type === 'elite' ? 40 : 20;
     e.pending = { cards: offer(type === 'elite' ? 'elite' : 'normal'), why: 'Vittoria! Scegli una carta per il tuo mazzo.' };
@@ -326,5 +343,5 @@ const Modes = (() => {
 
   return { dayKey, weekKey, GRADES, ARENA_FIGHTS, GLORY_WIN, GLORY_LOSS, arenaState, gradeOf, arenaWeekly, arenaOpponents, arenaResult,
     towerState, towerFloor, towerChest, towerHp, towerResult, towerRestart, towerCanFight, towerBegin, TOWER_PER_DAY,
-    ISLES, NODE, EVENTS, expState, expCanStart, expStart, expAbandon, canGo, expMove, expEvent, expPick, expBattle, expFinish, expKeep, enemyFor };
+    ISLES, NODE, EVENTS, expState, expCanStart, expStart, mirrorDeck, expAbandon, canGo, expMove, expEvent, expPick, expBattle, expFinish, expKeep, enemyFor };
 })();
