@@ -101,16 +101,19 @@ const Modes = (() => {
   }
   function towerFloor(f) {
     const guardian = f % 10 === 0;
-    const l3 = Math.min(.4, f * .008), l2 = Math.min(.5, .12 + f * .014);
+    // la torre cresce rispetto a TE: si parte da avversari 3 livelli sotto il tuo eroe e ogni 3 piani salgono di un livello,
+    // con sempre più carte ★★/★★★, carte Uniche dal piano 4, computer in modalità difficile dal piano 5 e salute extra
+    const P = playerLevel();
+    const l3 = Math.min(.45, .03 + f * .022), l2 = Math.min(.55, .15 + f * .025);
     return {
       floor: f, guardian,
-      level: clamp(1 + Math.floor((f - 1) * 0.75) + (guardian ? 2 : 0), 1, HERO_MAX_LEVEL),
+      level: clamp(P - 3 + Math.floor(f / 3) + (guardian ? 2 : 0), 1, HERO_MAX_LEVEL),
       size: clamp(FOE_MIN + Math.floor(f / 10), FOE_MIN, FOE_MAX),
       lv: [+(1 - l2 - l3).toFixed(2), +l2.toFixed(2), +l3.toFixed(2)],
-      maxR: f < 5 ? 'normal' : f < 15 ? 'rare' : 'unique',
+      maxR: f < 4 ? 'rare' : 'unique',
       rows: f >= 10 ? 3 : 2,
-      diff: guardian || f >= 20 ? 'hard' : 'normal',
-      hpBonus: guardian ? 3 + Math.floor(f / 5) : 0,
+      diff: guardian || f >= 5 ? 'hard' : 'normal',
+      hpBonus: Math.floor(f / 4) + (guardian ? 5 : 0),
       hero: FACTION_ORDER[(f * 5 + 1) % 6],
       name: guardian ? ['Il Guardiano di Pietra', 'Il Signore delle Rune', 'La Strega del Vortice', 'Il Golem di Cristallo', 'L\'Arcimago della Torre'][(f / 10 - 1) % 5] : 'Piano ' + f,
       coins: 10 + 3 * f, xp: 15 + 4 * f,

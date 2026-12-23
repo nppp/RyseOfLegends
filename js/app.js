@@ -806,7 +806,7 @@ const App = (() => {
         <ul>
           <li><b>Ogni piano vinto paga subito</b> dobloni ed esperienza (sempre di più salendo). I premi sono tuoi per sempre, anche se poi perdi.</li>
           <li>Ogni <b>10 piani</b> c'è un <b>Guardiano</b> più forte: battendolo apri un <b>forziere</b> con dobloni extra e una carta (Rara, Unica ogni 30 piani, ★★ dal piano 40).</li>
-          <li>A ogni piano il tuo eroe parte con la <b>salute piena</b>: sono gli avversari a diventare sempre più forti (eroe di livello più alto, mazzo più grande, più carte ★★ e ★★★, dal piano 10 su 3 righe).</li>
+          <li>A ogni piano il tuo eroe parte con la <b>salute piena</b>: sono gli avversari a diventare sempre più forti. Si misurano con <b>il tuo eroe</b>: al piano 1 sono 3 livelli sotto di te, al piano 9 al tuo livello e poi ti superano (1 livello ogni 3 piani). Salendo hanno sempre più carte ★★ e ★★★, le carte Uniche dal piano 4, salute extra e dal piano 5 il computer gioca in modalità difficile.</li>
           <li>Se <b>perdi</b> non perdi niente di quello che hai vinto, ma la scalata finisce: si riparte dal <b>piano 1</b>. Il tuo <b>record</b> resta salvato.</li>
           <li>Puoi iniziare <b>una scalata al giorno</b>. Una scalata comincia quando affronti il piano 1 e finisce quando perdi: finché vinci puoi continuarla senza limiti, anche il giorno dopo. Conviene arrivare più in alto possibile, perché i piani alti e i forzieri pagano molto di più.</li>
         </ul>
